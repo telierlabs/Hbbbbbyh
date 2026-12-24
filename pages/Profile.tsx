@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { setMode, useTheme, ThemeMode } from '../services/themeMode';
 
 type Props = {
   user?: { name: string; email: string; photo?: string };
@@ -51,55 +52,59 @@ const Icon = ({ name }: { name: keyof typeof paths }) => (
 
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap');
-.pf{min-height:100vh;background:#000;color:#fff;font-family:Montserrat,system-ui,sans-serif}
+.pf{min-height:100vh;background:var(--bg);color:var(--text);font-family:Montserrat,system-ui,sans-serif}
 .pf *{box-sizing:border-box}
 .pf-wrap{max-width:480px;margin:0 auto}
 .pf button,.pf input{font:inherit;color:inherit}
 .pf button{cursor:pointer;background:none;border:0;padding:0}
-.pf :focus-visible{outline:2px solid #fff;outline-offset:2px}
-.pf-head{background:#181818;padding:12px 20px 52px}
+.pf :focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.pf-head{background:var(--surface);padding:12px 20px 52px}
 .pf-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
 .pf-top h1{font-size:15px;margin:0}
 .pf .pf-icon{width:44px;height:44px;display:grid;place-items:center;flex:none}
 .pf-user{display:flex;gap:18px;align-items:center;margin-top:18px}
 .pf-avatar{position:relative;flex:none;width:80px;height:80px}
-.pf-avatar>div{width:80px;height:80px;border-radius:50%;background:#000;border:1px solid #333;display:grid;place-items:center;font-size:28px;font-weight:700;overflow:hidden}
+.pf-avatar>div{width:80px;height:80px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:700;overflow:hidden}
 .pf-avatar img{width:100%;height:100%;object-fit:cover}
-.pf .pf-cam{position:absolute;right:-10px;bottom:-8px;width:44px;height:44px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;border:3px solid #181818}
+.pf .pf-cam{position:absolute;right:-10px;bottom:-8px;width:44px;height:44px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;border:3px solid var(--surface)}
 .pf-id{min-width:0;flex:1}
 .pf-name{display:flex;align-items:center;gap:4px}
 .pf-name h2{margin:0;font-size:20px;overflow-wrap:anywhere}
-.pf-name input{width:100%;min-width:0;background:#000;border:1px solid #444;border-radius:10px;padding:10px;font-size:15px}
-.pf-email{font-size:13px;color:#b3b3b3;overflow-wrap:anywhere}
-.pf-sheet{margin-top:-28px;background:#000;border-radius:28px 28px 0 0;padding:18px 20px 32px;display:flex;flex-direction:column;gap:20px}
+.pf-name input{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px}
+.pf-email{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.pf-sheet{margin-top:-28px;background:var(--bg);border-radius:28px 28px 0 0;padding:18px 20px 32px;display:flex;flex-direction:column;gap:20px}
 .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pf-stats div{background:#0f0f0f;border-radius:14px;padding:14px 4px;text-align:center;font-size:13px;color:#b3b3b3}
-.pf-stats b{display:block;font-size:20px;color:#fff}
-.pf-plan{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:#0f0f0f;border:1px solid #262626}
+.pf-stats div{background:var(--surface);border-radius:14px;padding:14px 4px;text-align:center;font-size:13px;color:var(--mute)}
+.pf-stats b{display:block;font-size:20px;color:var(--text)}
+.pf-plan{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 .pf-plan div{flex:1}
 .pf-plan strong{display:block;font-size:15px}
-.pf-plan span,.pf-row small,.pf-hint{font-size:13px;color:#b3b3b3}
-.pf .pf-up{background:#fff;color:#000;font-weight:700;border-radius:12px;height:44px;padding:0 18px}
-.pf .pf-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;border-bottom:1px solid #262626;text-align:left}
+.pf-plan span,.pf-row small,.pf-hint{font-size:13px;color:var(--mute)}
+.pf .pf-up{background:var(--text);color:var(--bg);font-weight:700;border-radius:12px;height:44px;padding:0 18px}
+.pf .pf-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;border-bottom:1px solid var(--line);text-align:left}
 .pf-row>span:nth-child(2){flex:1}
 .pf-row b{display:block;font-size:15px}
-.pf-badge{width:42px;height:42px;border-radius:12px;background:#0f0f0f;border:1px solid #262626;display:grid;place-items:center}
-.pf-switch{width:48px;height:28px;border-radius:14px;background:#3f3f3f;padding:3px;display:flex;flex:none}
-.pf-switch i{width:22px;height:22px;border-radius:50%;background:#d4d4d8}
-.pf-switch.on{background:#fff;justify-content:flex-end}
-.pf-switch.on i{background:#000}
+.pf-badge{width:42px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center}
+.pf-switch{width:48px;height:28px;border-radius:14px;background:var(--surface2);padding:3px;display:flex;flex:none}
+.pf-switch i{width:22px;height:22px;border-radius:50%;background:#fff}
+.pf-switch.on{background:#1f9d55;justify-content:flex-end}
+.pf-switch.on i{background:#fff}
 .pf h3{font-size:15px;margin:0 0 4px}
 .pf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.pf .pf-chips button{height:44px;padding:0 16px;border-radius:12px;border:1px solid #333;font-size:13px;font-weight:600}
-.pf .pf-chips button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
-.pf .pf-out{height:50px;border-radius:14px;background:#1c0d0d;color:#ff8a80;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center}
+.pf .pf-chips button{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:600}
+.pf .pf-chips button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.pf .pf-out{height:50px;border-radius:14px;background:transparent;border:1px solid #d9534f;color:#d9534f;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center}
 .pf{width:100vw;margin-left:calc(50% - 50vw);overflow-x:hidden;line-height:1.5;-webkit-font-smoothing:antialiased}
 .pf,.pf *{font-family:'Montserrat',system-ui,sans-serif!important;letter-spacing:0}
 .pf{font-weight:500;font-size:15px}
 .pf h1,.pf h2,.pf h3,.pf b,.pf strong{font-weight:700;line-height:1.4}
 .pf-row small{display:block;margin-top:2px}
 .pf .pf-up,.pf .pf-out,.pf .pf-chips button{border-radius:999px}
-.pf-stats div,.pf-plan{border-radius:20px}
+.pf-stats div{border-radius:24px}
+.pf-plan{border-radius:999px;padding-left:24px}
+.pf-theme{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:var(--surface)}
+.pf .pf-theme button{height:44px;border-radius:999px;font-size:14px}
+.pf .pf-theme button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 `;
 
 export default function Profile({
@@ -112,6 +117,7 @@ export default function Profile({
   onLogout,
 }: Props) {
   const navigate = useNavigate();
+  const { mode } = useTheme();
   const [name, setName] = useStored(`pf-name:${user.email}`, user.name);
   const [photo, setPhoto] = useStored(`pf-photo:${user.email}`, user.photo ?? '');
   const [breaking, setBreaking] = useStored(`pf-breaking:${user.email}`, false);
@@ -197,6 +203,16 @@ export default function Profile({
           </div>
 
           <div>
+            <h3>Tampilan</h3>
+            <div className="pf-theme">
+              {([['system', 'Sistem'], ['light', 'Terang'], ['dark', 'Gelap']] as [ThemeMode, string][]).map(([key, label]) => (
+                <button key={key} aria-pressed={mode === key} onClick={() => setMode(key)}>{label}</button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3>Notifikasi</h3>
             {settings.map((s) => (
               <button key={s.title} className="pf-row" role="switch" aria-checked={s.on}
                 onClick={() => s.set(!s.on)}>

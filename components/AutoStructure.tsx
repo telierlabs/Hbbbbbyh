@@ -65,17 +65,17 @@ const AutoStructure: React.FC<Props> = ({ blocks, title, onApply }) => {
 
   if (state === 'idle') {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 12px', background: '#f7f7f8', border: '1px solid #ececec', borderRadius: '12px' }}>
-        <button type="button" onClick={run} style={{ ...f, padding: '9px 16px', borderRadius: '10px', border: 'none', background: '#111', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>✨ Susun otomatis</button>
-        <span style={{ ...f, fontSize: '11px', color: '#888', lineHeight: 1.45, flex: 1, minWidth: '180px' }}>Tempel artikel di blok Teks, lalu klik ini. Sistem usul tabel, garis waktu, kutipan, dll. Lu tinggal centang.</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 12px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px' }}>
+        <button type="button" onClick={run} style={{ ...f, padding: '9px 16px', borderRadius: '10px', border: 'none', background: 'var(--text)', color: 'var(--bg)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>✨ Susun otomatis</button>
+        <span style={{ ...f, fontSize: '11px', color: 'var(--mute)', lineHeight: 1.45, flex: 1, minWidth: '180px' }}>Tempel artikel di blok Teks, lalu klik ini. Sistem usul tabel, garis waktu, kutipan, dll. Lu tinggal centang.</span>
       </div>
     );
   }
 
   if (state === 'loading') {
     return (
-      <div style={{ ...f, padding: '16px', textAlign: 'center', fontSize: '12px', color: '#666', background: '#f7f7f8', border: '1px solid #ececec', borderRadius: '12px' }}>
-        <span style={{ display: 'inline-block', width: '12px', height: '12px', border: '2px solid #ccc', borderTopColor: '#111', borderRadius: '50%', animation: 'spin 0.8s linear infinite', marginRight: '8px', verticalAlign: '-2px' }} />
+      <div style={{ ...f, padding: '16px', textAlign: 'center', fontSize: '12px', color: 'var(--mute)', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px' }}>
+        <span style={{ display: 'inline-block', width: '12px', height: '12px', border: '2px solid var(--line)', borderTopColor: '#111', borderRadius: '50%', animation: 'spin 0.8s linear infinite', marginRight: '8px', verticalAlign: '-2px' }} />
         Membaca artikel dan menyusun usulan…
       </div>
     );
@@ -84,26 +84,26 @@ const AutoStructure: React.FC<Props> = ({ blocks, title, onApply }) => {
   const items = res?.items || [];
   const nSel = items.filter(i => sel[i.id]).length;
   return (
-    <div style={{ border: '1px solid #e0e0e3', borderRadius: '14px', overflow: 'hidden', background: '#fff' }}>
-      <div style={{ padding: '10px 14px', background: res?.mode === 'ai' ? '#eefbf3' : '#fff7e8', borderBottom: '1px solid #f0f0f0' }}>
+    <div style={{ border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden', background: 'var(--bg)' }}>
+      <div style={{ padding: '10px 14px', background: res?.mode === 'ai' ? 'var(--surface)' : '#fff7e8', borderBottom: '1px solid var(--line)' }}>
         <div style={{ ...mono, fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: res?.mode === 'ai' ? '#2a9d5c' : '#b97a00', marginBottom: '3px' }}>{res?.mode === 'ai' ? '✓ Mode AI' : '⚠ Mode aturan'} · {items.length} usulan</div>
-        <div style={{ ...f, fontSize: '11px', color: '#555', lineHeight: 1.5 }}>{res?.note}</div>
+        <div style={{ ...f, fontSize: '11px', color: 'var(--mute)', lineHeight: 1.5 }}>{res?.note}</div>
       </div>
 
       <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        {items.length === 0 && <div style={{ ...f, fontSize: '12px', color: '#888', textAlign: 'center', padding: '14px 0' }}>Tidak ada blok yang layak untuk artikel ini. Bisa jadi artikelnya memang cukup berupa teks.</div>}
+        {items.length === 0 && <div style={{ ...f, fontSize: '12px', color: 'var(--mute)', textAlign: 'center', padding: '14px 0' }}>Tidak ada blok yang layak untuk artikel ini. Bisa jadi artikelnya memang cukup berupa teks.</div>}
 
         {items.map(s => (
-          <div key={s.id} style={{ border: `1px solid ${sel[s.id] ? '#111' : '#ececec'}`, borderRadius: '12px', overflow: 'hidden', opacity: sel[s.id] ? 1 : 0.55 }}>
-            <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px 12px', background: '#fafafa', cursor: 'pointer' }}>
+          <div key={s.id} style={{ border: `1px solid ${sel[s.id] ? '#111' : 'var(--line)'}`, borderRadius: '12px', overflow: 'hidden', opacity: sel[s.id] ? 1 : 0.55 }}>
+            <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '10px 12px', background: 'var(--surface)', cursor: 'pointer' }}>
               <input type="checkbox" checked={!!sel[s.id]} onChange={e => setSel(p => ({ ...p, [s.id]: e.target.checked }))} style={{ marginTop: '3px', width: '16px', height: '16px', accentColor: '#111' }} />
               <span style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ ...f, fontSize: '12.5px', fontWeight: 700, color: '#111' }}>{BLOCK_LABEL[s.type]}</span>
-                <span style={{ ...f, display: 'block', fontSize: '11px', color: '#777', marginTop: '2px', lineHeight: 1.45 }}>{s.reason}</span>
-                <span style={{ ...mono, display: 'block', fontSize: '9px', letterSpacing: '0.06em', color: '#aaa', marginTop: '4px' }}>SETELAH: “{(paras[s.after]?.text || '').slice(0, 56)}…”</span>
+                <span style={{ ...f, fontSize: '12.5px', fontWeight: 700, color: 'var(--text)' }}>{BLOCK_LABEL[s.type]}</span>
+                <span style={{ ...f, display: 'block', fontSize: '11px', color: 'var(--mute)', marginTop: '2px', lineHeight: 1.45 }}>{s.reason}</span>
+                <span style={{ ...mono, display: 'block', fontSize: '9px', letterSpacing: '0.06em', color: 'var(--mute)', marginTop: '4px' }}>SETELAH: “{(paras[s.after]?.text || '').slice(0, 56)}…”</span>
               </span>
             </label>
-            <div style={{ padding: '0 12px', background: '#fff', overflow: 'hidden' }}>
+            <div style={{ padding: '0 12px', background: 'var(--bg)', overflow: 'hidden' }}>
               <div style={{ margin: '-6px 0' }}><DataBlockView block={{ type: s.type, content: '', data: s.data }} /></div>
             </div>
           </div>
@@ -116,12 +116,12 @@ const AutoStructure: React.FC<Props> = ({ blocks, title, onApply }) => {
         )}
 
         <div style={{ display: 'flex', gap: '8px' }}>
-          <button type="button" onClick={apply} style={{ ...f, flex: 1, padding: '11px', borderRadius: '10px', border: 'none', background: '#111', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
+          <button type="button" onClick={apply} style={{ ...f, flex: 1, padding: '11px', borderRadius: '10px', border: 'none', background: 'var(--text)', color: 'var(--bg)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
             {nSel ? `Terapkan ${nSel} blok` : 'Tutup'}
           </button>
-          <button type="button" onClick={close} style={{ ...f, padding: '11px 16px', borderRadius: '10px', border: '1px solid #e0e0e0', background: '#fff', color: '#666', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>Batal</button>
+          <button type="button" onClick={close} style={{ ...f, padding: '11px 16px', borderRadius: '10px', border: '1px solid var(--line)', background: 'var(--bg)', color: 'var(--mute)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>Batal</button>
         </div>
-        <div style={{ ...f, fontSize: '10px', color: '#aaa', lineHeight: 1.5 }}>Saat diterapkan, teks dirapikan jadi paragraf terpisah. Semua blok tetap bisa diedit, digeser, atau dihapus setelahnya.</div>
+        <div style={{ ...f, fontSize: '10px', color: 'var(--mute)', lineHeight: 1.5 }}>Saat diterapkan, teks dirapikan jadi paragraf terpisah. Semua blok tetap bisa diedit, digeser, atau dihapus setelahnya.</div>
       </div>
     </div>
   );

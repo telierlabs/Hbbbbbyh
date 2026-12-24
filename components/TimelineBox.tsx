@@ -7,8 +7,8 @@ import { UI } from '../theme';
 // Di latar putih, warna teks memakai abu GELAP (#555), bukan abu muda (#aaa) yang sulit dibaca.
 
 const F = UI.font;
-const INK = '#111111';
-const SUB = '#555555';
+const INK = 'var(--text)';
+const SUB = 'var(--dim)';
 
 // Chip kecil di atas artikel: "Bagian dari: ... · N update"
 export const TimelineChip: React.FC<{ timeline: Timeline }> = ({ timeline }) => (
@@ -28,10 +28,10 @@ export const TimelineBox: React.FC<{ timeline: Timeline; currentArticleId: strin
   const lastKey = items[0].key;
 
   return (
-    <div style={{ border: '1px solid #ececec', borderRadius: '14px', overflow: 'hidden', marginTop: '12px', fontFamily: F }}>
-      <div onClick={() => setOpen(!open)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '14px 16px', background: '#fafafa', borderBottom: open ? '1px solid #f0f0f0' : 'none', cursor: 'pointer' }}>
+    <div style={{ border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden', marginTop: '12px', fontFamily: F }}>
+      <div onClick={() => setOpen(!open)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '14px 16px', background: 'var(--surface)', borderBottom: open ? '1px solid var(--line)' : 'none', cursor: 'pointer' }}>
         <div style={{ minWidth: 0 }}>
-          <span style={{ fontSize: '12px', fontWeight: 600, background: INK, color: '#fff', padding: '4px 10px', borderRadius: '6px' }}>News Timeline</span>
+          <span style={{ fontSize: '12px', fontWeight: 600, background: INK, color: 'var(--bg)', padding: '4px 10px', borderRadius: '6px' }}>News Timeline</span>
           <p style={{ fontSize: '16px', fontWeight: 600, color: INK, margin: '10px 0 0', lineHeight: 1.4 }}>{timeline.title}</p>
           <p style={{ fontSize: '13px', fontWeight: 500, color: SUB, margin: '4px 0 0' }}>{items.length} update · terbaru → awal</p>
         </div>
@@ -52,7 +52,7 @@ export const TimelineBox: React.FC<{ timeline: Timeline; currentArticleId: strin
                   {current ? (
                     <span style={{ fontSize: '15px', fontWeight: 600, color: INK, lineHeight: 1.45 }}>{it.title}</span>
                   ) : (
-                    <Link to={`/news/${it.articleId}`} style={{ fontSize: '15px', fontWeight: 500, color: '#333', lineHeight: 1.45, textDecoration: 'none' }}>{it.title}</Link>
+                    <Link to={`/news/${it.articleId}`} style={{ fontSize: '15px', fontWeight: 500, color: 'var(--dim)', lineHeight: 1.45, textDecoration: 'none' }}>{it.title}</Link>
                   )}
                 </li>
               );
@@ -75,7 +75,7 @@ export const TimelineNav: React.FC<{ timeline: Timeline; currentArticleId: strin
 
   const cell = (it: typeof prev | undefined, label: string, align: 'left' | 'right') => (
     it ? (
-      <Link to={`/news/${it.articleId}`} style={{ fontFamily: F, textDecoration: 'none', border: '1px solid #e5e5e5', borderRadius: '12px', padding: '12px', display: 'block', minWidth: 0, textAlign: align }}>
+      <Link to={`/news/${it.articleId}`} style={{ fontFamily: F, textDecoration: 'none', border: '1px solid var(--line)', borderRadius: '12px', padding: '12px', display: 'block', minWidth: 0, textAlign: align }}>
         <span style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: SUB, marginBottom: '6px' }}>{label}</span>
         <span style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: '14px', fontWeight: 600, color: INK, lineHeight: 1.4 }}>{it.title}</span>
       </Link>

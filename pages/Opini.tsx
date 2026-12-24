@@ -93,7 +93,7 @@ const Opini: React.FC = () => {
         .tn-opini{
           --ink:#141414; --soft:#3f3f3f; --mute:#6b6b6b; --line:#e4e4e2; --tint:#f6f6f4; --accent:#c81e2c;
           font-family:'Inter',system-ui,sans-serif; font-size:16px; line-height:1.6;
-          color:var(--ink); background:#fff; -webkit-font-smoothing:antialiased;
+          color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased;
         }
         .tn-opini *, .tn-opini *::before, .tn-opini *::after{ box-sizing:border-box; }
         .tn-opini h1, .tn-opini h2{ font-family:'Fraunces',Georgia,serif; font-weight:600; margin:0; letter-spacing:-0.01em; }
@@ -121,7 +121,7 @@ const Opini: React.FC = () => {
           font-size:14.5px; color:var(--soft); transition:border-color .15s ease, background .15s ease;
         }
         .tn-opini .type-chip:hover span{ border-color:var(--mute); }
-        .tn-opini .type-chip input:checked + span{ background:var(--ink); border-color:var(--ink); color:#fff; font-weight:500; }
+        .tn-opini .type-chip input:checked + span{ background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:500; }
         .tn-opini .type-chip input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
 
         /* Field */
@@ -134,7 +134,7 @@ const Opini: React.FC = () => {
         .tn-opini .opt{ color:var(--mute); font-weight:400; }
         .tn-opini input[type=text], .tn-opini input[type=email], .tn-opini input[type=tel],
         .tn-opini input[type=date], .tn-opini textarea{
-          width:100%; padding:12px 14px; font:inherit; font-size:16px; color:var(--ink); background:#fff;
+          width:100%; padding:12px 14px; font:inherit; font-size:16px; color:var(--ink); background:var(--bg);
           border:1px solid var(--line); border-radius:8px; transition:border-color .15s ease;
         }
         .tn-opini input:focus, .tn-opini textarea:focus{ outline:none; border-color:var(--ink); }
@@ -167,7 +167,7 @@ const Opini: React.FC = () => {
         /* Kirim */
         .tn-opini .submit-bar{ padding-top:32px; padding-bottom:56px; border-top:1px solid var(--line); }
         .tn-opini .submit-btn{
-          width:100%; padding:16px; border:0; border-radius:8px; background:var(--ink); color:#fff;
+          width:100%; padding:16px; border:0; border-radius:8px; background:var(--ink); color:var(--bg);
           font:inherit; font-weight:600; cursor:pointer; transition:opacity .15s ease;
         }
         .tn-opini .submit-btn:hover:not(:disabled){ opacity:.88; }
@@ -184,8 +184,8 @@ const Opini: React.FC = () => {
           padding:12px 22px; border-radius:8px; font:inherit; font-weight:500; cursor:pointer;
           text-decoration:none; display:inline-block; border:1px solid var(--line);
         }
-        .tn-opini .btn-solid{ background:var(--ink); border-color:var(--ink); color:#fff; }
-        .tn-opini .btn-outline{ background:#fff; color:var(--ink); }
+        .tn-opini .btn-solid{ background:var(--ink); border-color:var(--ink); color:var(--bg); }
+        .tn-opini .btn-outline{ background:var(--bg); color:var(--ink); }
       `}</style>
 
       {submitted ? (

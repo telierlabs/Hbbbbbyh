@@ -27,7 +27,7 @@ const WorldClock: React.FC = () => {
   }, []);
 
   return (
-    <div style={{ background: '#000', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid #111' }}>
+    <div style={{ background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--line)' }}>
       <div className="tn-container" style={{ padding: '0 20px 12px' }}>
         <span className="tn-sec-header" style={TX.sec}>World Clock</span>
       </div>
@@ -41,9 +41,9 @@ const WorldClock: React.FC = () => {
                 type="button"
                 className="wc-tile"
                 onClick={() => navigate(`/world/${c.code}`)}
-                style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '168px', textAlign: 'left', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: '12px', padding: '16px 14px', cursor: 'pointer', transition: 'border-color 0.2s' }}
-                onMouseEnter={e => (e.currentTarget.style.borderColor = '#3a3a3a')}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}
+                style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '168px', textAlign: 'left', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', padding: '16px 14px', cursor: 'pointer', transition: 'border-color 0.2s' }}
+                onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+                onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
               >
                 <span style={{ ...TX.title, display: 'block', fontSize: '15px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: '10px' }}>{c.name}</span>
                 <span style={{ ...TX.num, display: 'block', fontSize: '30px', lineHeight: 1, color: UI.text, marginBottom: '10px' }}>{p.t}</span>

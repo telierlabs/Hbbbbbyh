@@ -54,7 +54,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         {/* HERO PENUH */}
         {hero ? (
@@ -72,11 +72,11 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
         ) : (
           <div style={{ padding: '120px 20px 32px', textAlign: 'center' }}>
             <p style={{ ...TX.desc, fontSize: '16px', margin: '0 0 14px' }}>Belum ada berita untuk kategori {displayName}.</p>
-            <button type="button" onClick={() => navigate('/')} style={{ fontFamily: UI.font, background: '#fff', color: '#000', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' }}>← Kembali ke Beranda</button>
+            <button type="button" onClick={() => navigate('/')} style={{ fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' }}>← Kembali ke Beranda</button>
           </div>
         )}
 
-        <div style={{ background: '#000', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
+        <div style={{ background: 'var(--bg)', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
           <div className="cat-container">
 
             {/* JELAJAHI: Top Stories, kategori lain, timeline yang sedang berkembang */}
@@ -87,7 +87,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             {/* BERITA TERBARU kategori */}
             <SecTitle label={`Berita Terbaru · ${displayName}`} right={regular.length > 0 ? `${regular.length} berita` : undefined} />
             {feed.length === 0 ? (
-              <div style={{ padding: '40px 0 48px', textAlign: 'center', border: '1px dashed #1e1e1e', borderRadius: '12px' }}>
+              <div style={{ padding: '40px 0 48px', textAlign: 'center', border: '1px dashed var(--line)', borderRadius: '12px' }}>
                 <p style={{ ...TX.desc, fontSize: '15px', margin: 0 }}>Belum ada berita lain di kategori ini.</p>
               </div>
             ) : (
@@ -95,7 +95,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
                 <ArticleFeed items={feed.slice(0, limit)} />
                 {feed.length > limit && (
                   <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
-                    <button type="button" onClick={() => setLimit(n => n + PAGE)} style={{ fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid #2a2a2a', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}>
+                    <button type="button" onClick={() => setLimit(n => n + PAGE)} style={{ fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid var(--line)', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}>
                       Muat lebih banyak ({feed.length - limit})
                     </button>
                   </div>

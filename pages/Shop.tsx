@@ -73,7 +73,7 @@ const C = {
   bg:     '#000',
   s1:     '#111',
   s2:     '#181818',
-  border: '#242424',
+  border: 'var(--line)',
   text:   UI.text,
   sub:    UI.textDim,
   dim:    UI.textMute,
@@ -139,7 +139,7 @@ export const ProductCard: React.FC<{ product: ShopProduct; compact?: boolean }> 
           <span style={{
             position: 'absolute', top: '10px', left: '10px',
             padding: '5px 10px', borderRadius: '6px',
-            background: C.red, color: '#fff',
+            background: C.red, color: 'var(--text)',
             ...sans, fontSize: '12px', fontWeight: 600,
           }}>
             {product.badge}
@@ -179,9 +179,9 @@ export const ProductCard: React.FC<{ product: ShopProduct; compact?: boolean }> 
         <div style={{
           minHeight: '46px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: '#fff',
+          background: 'var(--text)',
           borderRadius: '10px',
-          ...sans, fontSize: '15px', fontWeight: 600, color: '#000',
+          ...sans, fontSize: '15px', fontWeight: 600, color: 'var(--bg)',
         }}>
           Beli Sekarang
         </div>
@@ -223,8 +223,8 @@ const Shop: React.FC = () => {
       document.head.appendChild(meta);
     }
     meta.content = '#000000';
-    document.documentElement.style.backgroundColor = '#000000';
-    document.body.style.backgroundColor = '#000000';
+    document.documentElement.style.backgroundColor = 'var(--bg)';
+    document.body.style.backgroundColor = 'var(--bg)';
     window.scrollTo(0, 0);
   }, []);
 
@@ -246,7 +246,7 @@ const Shop: React.FC = () => {
       <style>{`
         .cat-pill{transition:all 0.15s;cursor:pointer}
         .cat-pill:active{transform:scale(0.96)}
-        .shop-back:active{background:#1a1a1a}
+        .shop-back:active{background:var(--surface2)}
         .shop-pills::-webkit-scrollbar{display:none}
         .shop-search::placeholder{color:${UI.textMute}}
       `}</style>
@@ -257,7 +257,7 @@ const Shop: React.FC = () => {
         <div style={{
           position: 'sticky', top: 0, zIndex: 40,
           paddingTop: 'env(safe-area-inset-top, 0px)',
-          background: '#000',
+          background: 'var(--bg)',
         }}>
           <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 12px' }}>
 
@@ -269,7 +269,7 @@ const Shop: React.FC = () => {
                 className="shop-back"
                 style={{
                   width: '44px', height: '44px', borderRadius: '50%',
-                  background: 'transparent', border: 'none', color: '#fff',
+                  background: 'transparent', border: 'none', color: 'var(--text)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
                 }}
               >
@@ -295,8 +295,8 @@ const Shop: React.FC = () => {
                 style={{
                   width: '100%', height: '48px',
                   padding: '0 44px 0 46px',
-                  background: '#141414',
-                  border: '1px solid #2a2a2a',
+                  background: 'var(--surface)',
+                  border: '1px solid var(--line)',
                   borderRadius: '100px',
                   color: C.text,
                   ...sans, fontSize: '16px', fontWeight: 500, outline: 'none',
@@ -324,10 +324,10 @@ const Shop: React.FC = () => {
                     style={{
                       flex: '0 0 auto',
                       height: '40px', padding: '0 18px', borderRadius: '100px',
-                      background: active ? '#fff' : '#141414',
-                      border: `1px solid ${active ? '#fff' : '#2a2a2a'}`,
+                      background: active ? 'var(--text)' : 'var(--surface)',
+                      border: `1px solid ${active ? '#fff' : 'var(--line)'}`,
                       ...sans, fontSize: '14px', fontWeight: active ? 600 : 500,
-                      color: active ? '#000' : UI.textDim,
+                      color: active ? 'var(--bg)' : UI.textDim,
                       whiteSpace: 'nowrap',
                     }}
                   >

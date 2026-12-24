@@ -8,7 +8,7 @@ import { TX } from '../theme';
 const WorldQuiz: React.FC = () => {
   const navigate = useNavigate();
   return (
-    <div style={{ background: '#000', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid #111' }}>
+    <div style={{ background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--line)' }}>
       <div className="tn-container" style={{ padding: '0 20px 12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
           <span className="tn-sec-header" style={TX.sec}>World Quiz</span>
@@ -25,9 +25,9 @@ const WorldQuiz: React.FC = () => {
               type="button"
               className="wq-card"
               onClick={() => navigate(`/quiz/${c.kind}`)}
-              style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '220px', textAlign: 'left', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: '12px', padding: '18px 16px', cursor: 'pointer', transition: 'border-color 0.2s' }}
-              onMouseEnter={e => (e.currentTarget.style.borderColor = '#3a3a3a')}
-              onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}
+              style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '220px', textAlign: 'left', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', padding: '18px 16px', cursor: 'pointer', transition: 'border-color 0.2s' }}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+              onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
             >
               {/* simbol ikon saja yang memakai font mono (bentuk simbolnya bagus), bukan teks */}
               <span style={{ fontFamily: "'Share Tech Mono', monospace", display: 'block', fontSize: '24px', color: '#3dff8b', marginBottom: '12px' }}>{c.icon}</span>

@@ -6,7 +6,8 @@ import {
   GoogleAuthProvider, OAuthProvider
 } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { isDarkPath, THEME, UI } from '../theme';
+import { UI } from '../theme';
+import { useTheme } from '../services/themeMode';
 import {
   BookmarkItem, fetchBookmarks, removeBookmark, subscribeToBookmarks
 } from '../services/articleService';
@@ -275,36 +276,20 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
   // ── TEMA HEADER ───────────────────────────────────────────────────────────
   // isDark  : halaman latar hitam (home, shop, quiz, dll)  → icon putih
   // !isDark : halaman latar putih (detail artikel, about, dll) → icon hitam
-  const isDark = isDarkPath(location.pathname);
-  const T      = isDark ? THEME.dark : THEME.light;
-  const isTop  = !scrolled;
+  const { theme } = useTheme();
+  const isTop = !scrolled;
+  // Di puncak Beranda header berada di atas hero yang selalu terang.
+  const overHero = location.pathname === '/' && isTop;
+  const iconDark = overHero || theme === 'light';
+  const fg = iconDark ? '#111111' : '#f2f2f2';
+  const fgContrast = iconDark ? '#ffffff' : '#111111';
+  const logoDark = iconDark;
+  const headerBg = overHero ? 'transparent' : 'var(--bg)';
+  const blurOn = false;
+  const blurFx = 'none';
 
-  // Icon: putih di halaman gelap, hitam di halaman terang
-  const iconDark = !isDark;
-  const fg           = iconDark ? '#111111' : '#ffffff';
-  const fgContrast   = iconDark ? '#ffffff' : '#111111';
-
-  // Logo: di halaman gelap (home, world, dll) posisi atas logo HITAM (di atas hero terang),
-  // jadi PUTIH hanya setelah scroll. Halaman terang: selalu hitam.
-  const logoDark = isDark ? isTop : true;
-
-  // Background header
-  let headerBg: string;
-  if (isDark) {
-    headerBg = isTop
-      ? 'linear-gradient(to bottom, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.28) 55%, rgba(0,0,0,0) 100%)'
-      : 'rgba(0,0,0,0.55)';
-  } else {
-    headerBg = isTop ? '#ffffff' : 'rgba(255,255,255,0.45)';
-  }
-  const blurOn = !isTop;
-  const blurFx = 'blur(22px) saturate(1.5)';
-
-  // Warna status bar HP (theme-color) disamakan dengan warna paling atas header
-  // supaya tidak ada garis/celah di PWA Android.
-  const statusColor = isAdminPage
-    ? '#ffffff'
-    : isDark ? '#000000' : '#ffffff';
+  // Warna status bar HP disamakan dengan latar halaman.
+  const statusColor = isAdminPage ? '#ffffff' : theme === 'dark' ? '#121212' : '#ffffff';
 
   // Pencarian hanya bekerja di Beranda & Kategori. Di halaman lain, buka pencarian = pindah ke Beranda dulu.
   const isSearchable = location.pathname === '/' || location.pathname.startsWith('/category/');
@@ -492,7 +477,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
           paddingTop: 'env(safe-area-inset-top, 0px)',
         } as React.CSSProperties}
       >
-        <div className="w-full mx-auto px-6 md:px-10 lg:px-14 2xl:max-w-[2000px]">
+        <div className="w-full mx-auto px-4 md:px-10 lg:px-14 2xl:max-w-[2000px]">
           <div className="flex justify-between items-center h-16 md:h-20 lg:h-24">
             {showSearch ? (
               <div className="flex items-center gap-2 flex-1">
@@ -509,16 +494,16 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
               </div>
             ) : (
               <>
-                <Link to="/" className="hover:opacity-75 transition-opacity flex-shrink-0">
+                <Link to="/" className="hover:opacity-75 transition-opacity min-w-0 mr-2">
                   {/* Logo aslinya hitam transparan: dibalik jadi putih kalau latarnya gelap */}
                   <img
                     src="/IMG_20260220_144200.png" alt="TelierNews"
-                    className="h-10 md:h-12 lg:h-14 w-auto object-contain transition-[filter] duration-300"
+                    className="max-h-10 md:max-h-12 lg:max-h-14 max-w-full h-auto object-contain transition-[filter] duration-300"
                     style={{ filter: logoDark ? 'none' : 'brightness(0) invert(1)' }}
                   />
                 </Link>
 
-                <div className="flex items-center space-x-1 lg:space-x-2">
+                <div className="flex items-center flex-shrink-0 lg:space-x-2">
                   {isAdminPage ? (
                     isLoggedIn && (
                       <button onClick={handleLogout} className="px-4 py-2 lg:px-5 lg:py-2.5 text-sm lg:text-base font-medium border border-red-500 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all">
@@ -528,7 +513,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                   ) : (
                     <>
                       {/* Search */}
-                      <button onClick={handleSearchToggle} aria-label="Cari" className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
+                      <button onClick={handleSearchToggle} aria-label="Cari" className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
                         <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
@@ -538,7 +523,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       <button
                         onClick={() => navigate('/shop')}
                         aria-label="Shop"
-                        className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center"
+                        className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center"
                         title="Shop"
                         style={{ opacity: isShopPage ? 1 : undefined }}
                       >
@@ -558,7 +543,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       <button
                         onClick={() => setShowBookmarks(true)}
                         aria-label="Bookmark"
-                        className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center relative"
+                        className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center relative"
                       >
                         <svg className="w-5 h-5 lg:w-6 lg:h-6" fill={bmCount > 0 ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
@@ -578,14 +563,14 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       </button>
 
                       {/* Profile */}
-                      <button onClick={handleProfileClick} aria-label="Profil" className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
+                      <button onClick={handleProfileClick} aria-label="Profil" className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
                         <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                       </button>
 
                       {/* Menu */}
-                      <button onClick={onMenuToggle} aria-label="Menu" className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
+                      <button onClick={onMenuToggle} aria-label="Menu" className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
                         <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 17h16" />
                         </svg>

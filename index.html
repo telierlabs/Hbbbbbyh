@@ -46,8 +46,12 @@
         .smooth-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
         .smooth-scroll::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
     </style>
+    <link rel="stylesheet" href="/theme.css">
+    <script>
+      try { var m = localStorage.getItem('tn_theme'); document.documentElement.dataset.theme = (m === 'light' || m === 'dark') ? m : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
+    </script>
 </head>
-<body class="text-black antialiased" style="background:#000">
+<body class="antialiased" style="background:var(--bg);color:var(--text)">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
 </body>

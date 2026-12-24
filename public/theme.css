@@ -1,0 +1,20 @@
+/* Satu sumber warna. Ubah di sini, semua halaman ikut. */
+:root{--bg:#ffffff;--surface:#f4f4f5;--surface2:#e9e9ec;--line:#e4e4e7;--text:#111111;--dim:#45454a;--mute:#66666c;color-scheme:light}
+:root[data-theme="dark"]{--bg:#121212;--surface:#1e1e1e;--surface2:#2a2a2a;--line:#2e2e2e;--text:#f2f2f2;--dim:#c4c4c8;--mute:#98989e;color-scheme:dark}
+/* teks tidak tebal, tanpa blur */
+#root,#root *{font-weight:500!important}
+#root *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* kelas Tailwind mengikuti tema */
+#root .bg-white{background-color:var(--bg)}
+#root .bg-gray-50,#root .bg-slate-50,#root .bg-gray-100,#root .bg-gray-50\/50{background-color:var(--surface)}
+#root .bg-gray-200{background-color:var(--surface2)}
+#root .text-black,#root .text-gray-800{color:var(--text)}
+#root .text-gray-700,#root .text-gray-600{color:var(--dim)}
+#root .text-gray-500{color:var(--mute)}
+#root .border-gray-100,#root .border-gray-200,#root .border-gray-300{border-color:var(--line)}
+#root .border-black{border-color:var(--text)}
+#root .tn-light .bg-black{background-color:var(--text)}
+#root .tn-light .bg-black.text-white,#root .tn-light .bg-black .text-white{color:var(--bg)}
+#root .tn-dark .bg-black{background-color:var(--bg)}
+#root .tn-dark .text-white{color:var(--text)}
+#root .tn-dark .text-gray-300,#root .tn-dark .text-gray-400{color:var(--dim)}

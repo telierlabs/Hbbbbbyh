@@ -29,15 +29,15 @@ const Subscribe: React.FC = () => {
         .sub-page { animation: sub-fade 0.3s ease; }
       `}</style>
 
-      <div className="sub-page" style={{ background: '#000', minHeight: '100vh', ...sans as any }}>
+      <div className="sub-page" style={{ background: 'var(--bg)', minHeight: '100vh', ...sans as any }}>
 
         {/* HEADER */}
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 200, height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', background: 'rgba(0,0,0,0.9)', backdropFilter: 'blur(20px)', borderBottom: '1px solid #141414' }}>
-          <button onClick={() => navigate(-1)} style={{ display: 'flex', alignItems: 'center', gap: '5px', ...mono as any, fontSize: '9px', color: '#333', letterSpacing: '0.1em', background: 'none', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 200, height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', background: 'rgba(0,0,0,0.9)', backdropFilter: 'blur(20px)', borderBottom: '1px solid var(--line)' }}>
+          <button onClick={() => navigate(-1)} style={{ display: 'flex', alignItems: 'center', gap: '5px', ...mono as any, fontSize: '9px', color: 'var(--mute)', letterSpacing: '0.1em', background: 'none', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}>
             <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
             Kembali
           </button>
-          <span style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#fff' }}>TelierNews</span>
+          <span style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--text)' }}>TelierNews</span>
           <div style={{ width: '60px' }} />
         </div>
 

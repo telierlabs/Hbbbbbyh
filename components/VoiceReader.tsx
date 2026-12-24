@@ -71,8 +71,8 @@ const VoiceReader: React.FC<VoiceReaderProps> = ({ text }) => {
       <div style={{
         display: 'flex', alignItems: 'center', gap: '12px',
         padding: '10px 14px',
-        border: `1px solid ${active ? '#222' : '#efefef'}`,
-        borderRadius: '50px', transition: 'border-color 0.3s', background: '#fff',
+        border: `1px solid ${active ? '#222' : 'var(--line)'}`,
+        borderRadius: '50px', transition: 'border-color 0.3s', background: 'var(--bg)',
       }}>
 
         {/* PLAY / PAUSE / RESUME */}
@@ -80,7 +80,7 @@ const VoiceReader: React.FC<VoiceReaderProps> = ({ text }) => {
           onClick={!isPlaying ? handlePlay : isPaused ? handleResume : handlePause}
           style={{
             width: '38px', height: '38px', borderRadius: '50%',
-            background: '#111', border: 'none', cursor: 'pointer', flexShrink: 0,
+            background: 'var(--text)', border: 'none', cursor: 'pointer', flexShrink: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             position: 'relative', transition: 'transform 0.15s',
           }}
@@ -107,7 +107,7 @@ const VoiceReader: React.FC<VoiceReaderProps> = ({ text }) => {
             <div key={i} style={{
               width: '3px', borderRadius: '2px', flexShrink: 0,
               height: `${h}px`,
-              background: active ? '#111' : '#e4e4e4',
+              background: active ? 'var(--text)' : 'var(--surface2)',
               opacity: active ? (0.25 + (h / 44) * 0.75) : 1,
               transition: active ? 'none' : 'height 0.4s ease, background 0.3s',
             }} />
@@ -118,7 +118,7 @@ const VoiceReader: React.FC<VoiceReaderProps> = ({ text }) => {
         {isPlaying && (
           <button onClick={handleStop} style={{
             width: '28px', height: '28px', borderRadius: '8px',
-            border: '1px solid #ececec', background: '#f7f7f7',
+            border: '1px solid var(--line)', background: 'var(--surface)',
             cursor: 'pointer', display: 'flex', alignItems: 'center',
             justifyContent: 'center', flexShrink: 0,
           }}>

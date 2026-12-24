@@ -40,20 +40,20 @@ const Quiz: React.FC = () => {
   };
 
   const optStyle = (opt: string): React.CSSProperties => {
-    const base: React.CSSProperties = { fontFamily: UI.font, width: '100%', textAlign: 'left', padding: '14px 16px', borderRadius: '10px', fontSize: '16px', fontWeight: 500, background: '#080808', border: '1px solid #1e1e1e', color: UI.text, cursor: picked ? 'default' : 'pointer', transition: 'border-color 0.2s, background 0.2s' };
+    const base: React.CSSProperties = { fontFamily: UI.font, width: '100%', textAlign: 'left', padding: '14px 16px', borderRadius: '10px', fontSize: '16px', fontWeight: 500, background: 'var(--surface)', border: '1px solid var(--line)', color: UI.text, cursor: picked ? 'default' : 'pointer', transition: 'border-color 0.2s, background 0.2s' };
     if (!picked || !q) return base;
     if (opt === q.answer) return { ...base, borderColor: '#3dff8b', background: 'rgba(61,255,139,0.08)', color: '#3dff8b' };
     if (opt === picked) return { ...base, borderColor: '#ff5252', background: 'rgba(255,82,82,0.08)', color: '#ff7a7a' };
     return { ...base, color: UI.textMute };
   };
 
-  const btnLight: React.CSSProperties = { fontFamily: UI.font, background: '#fff', color: '#000', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' };
-  const btnDark: React.CSSProperties = { fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid #2a2a2a', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' };
+  const btnLight: React.CSSProperties = { fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' };
+  const btnDark: React.CSSProperties = { fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid var(--line)', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' };
 
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         {/* HERO */}
         <div className="qz-hero-bg" style={{ ...gridBg, padding: '100px 0 22px' }}>

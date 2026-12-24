@@ -10,7 +10,7 @@ interface NewsCardProps { article: NewsArticle; variant?: CardVariant; }
 
 const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
 const m: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
-export const metaStyle: React.CSSProperties = { ...m, fontSize: '13px', fontWeight: 500, color: '#C2C2CA' };
+export const metaStyle: React.CSSProperties = { ...m, fontSize: '13px', fontWeight: 500, color: 'var(--dim)' };
 
 const getRelativeTime = (dateStr: string): string => {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -59,7 +59,7 @@ const ViewsBadge: React.FC<{ articleId: string }> = ({ articleId }) => {
         <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
       </svg>
-      <span style={{ ...mono, fontSize: '10px', color: '#aaa' }}>{formatViews(views)}</span>
+      <span style={{ ...mono, fontSize: '10px', color: 'var(--dim)' }}>{formatViews(views)}</span>
     </div>
   );
 };
@@ -127,11 +127,11 @@ export const BmBtn: React.FC<{ article: NewsArticle }> = ({ article }) => {
       disabled={loading}
       style={{
         width: '28px', height: '28px', borderRadius: '7px',
-        border: saved ? '1px solid #fff' : '1px solid #2a2a2a',
-        background: saved ? '#222' : 'transparent',
+        border: saved ? '1px solid #fff' : '1px solid var(--line)',
+        background: saved ? 'var(--surface2)' : 'transparent',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         cursor: loading ? 'wait' : 'pointer',
-        color: saved ? '#fff' : '#555',
+        color: saved ? 'var(--text)' : 'var(--mute)',
         transition: 'all 0.2s', flexShrink: 0,
         opacity: loading ? 0.6 : 1,
       }}
@@ -145,9 +145,9 @@ export const BmBtn: React.FC<{ article: NewsArticle }> = ({ article }) => {
 
 const FeaturedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
   <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', marginBottom: '12px' }} className="group">
-    <div style={{ background: '#080808', border: '1px solid #1e1e1e', borderRadius: '16px', overflow: 'hidden', transition: 'border-color 0.25s' }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = '#333')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px', overflow: 'hidden', transition: 'border-color 0.25s' }}
+      onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+      onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}>
       <div style={{ position: 'relative', width: '100%', paddingTop: '56%', overflow: 'hidden' }}>
         <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.65)', transition: 'transform 0.6s' }}
@@ -159,11 +159,11 @@ const FeaturedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
       </div>
       <div style={{ padding: '10px 16px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ ...mono, fontSize: '10px', color: '#aaa' }}>{formatDate(article.publishedAt)} · {getRelativeTime(article.publishedAt)}</span>
+          <span style={{ ...mono, fontSize: '10px', color: 'var(--dim)' }}>{formatDate(article.publishedAt)} · {getRelativeTime(article.publishedAt)}</span>
           <ViewsBadge articleId={article.id} />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ ...mono, fontSize: '10px', color: '#666' }}>{article.author}</span>
+          <span style={{ ...mono, fontSize: '10px', color: 'var(--mute)' }}>{article.author}</span>
           <BmBtn article={article} />
         </div>
       </div>
@@ -173,9 +173,9 @@ const FeaturedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
 
 const SmallCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
   <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', height: '100%' }} className="group">
-    <div style={{ background: '#080808', border: '1px solid #1e1e1e', borderRadius: '14px', overflow: 'hidden', transition: 'border-color 0.25s', height: '100%' }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = '#333')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}>
+    <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden', transition: 'border-color 0.25s', height: '100%' }}
+      onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+      onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}>
       <div style={{ position: 'relative', width: '100%', paddingTop: '68%', overflow: 'hidden' }}>
         <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.7)', transition: 'transform 0.5s' }}
@@ -184,10 +184,10 @@ const SmallCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
         <div style={{ position: 'absolute', top: '8px', left: '8px' }}><Badge cat={article.category} /></div>
       </div>
       <div style={{ padding: '10px 12px 12px' }}>
-        <div style={{ ...m, fontSize: '13px', fontWeight: 600, color: '#fff', lineHeight: 1.4, marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
+        <div style={{ ...m, fontSize: '13px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ ...mono, fontSize: '10px', color: '#aaa' }}>{getRelativeTime(article.publishedAt)}</span>
+            <span style={{ ...mono, fontSize: '10px', color: 'var(--dim)' }}>{getRelativeTime(article.publishedAt)}</span>
             <ViewsBadge articleId={article.id} />
           </div>
           <BmBtn article={article} />
@@ -199,9 +199,9 @@ const SmallCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
 
 const HorizontalCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
   <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', marginBottom: '10px' }} className="group">
-    <div style={{ display: 'flex', background: '#080808', border: '1px solid #1e1e1e', borderRadius: '14px', overflow: 'hidden', transition: 'border-color 0.25s' }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = '#333')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}>
+    <div style={{ display: 'flex', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden', transition: 'border-color 0.25s' }}
+      onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+      onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}>
       <div style={{ position: 'relative', width: '120px', flexShrink: 0, overflow: 'hidden', minHeight: '96px' }}>
         <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer"
           style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.7)', transition: 'transform 0.5s', display: 'block', position: 'absolute', inset: 0 }}
@@ -210,10 +210,10 @@ const HorizontalCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
         <div style={{ position: 'absolute', top: '8px', left: '8px' }}><Badge cat={article.category} /></div>
       </div>
       <div style={{ flex: 1, padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
-        <div style={{ ...m, fontSize: '14px', fontWeight: 600, color: '#fff', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
+        <div style={{ ...m, fontSize: '14px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ ...mono, fontSize: '10px', color: '#aaa' }}>{getRelativeTime(article.publishedAt)}</span>
+            <span style={{ ...mono, fontSize: '10px', color: 'var(--dim)' }}>{getRelativeTime(article.publishedAt)}</span>
             <ViewsBadge articleId={article.id} />
           </div>
           <BmBtn article={article} />
@@ -227,9 +227,9 @@ const DefaultCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
   const bullets = getBullets(article.summary);
   return (
     <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', marginBottom: '12px' }} className="group">
-      <div style={{ background: '#080808', border: '1px solid #1e1e1e', borderRadius: '14px', overflow: 'hidden', transition: 'border-color 0.25s' }}
-        onMouseEnter={e => (e.currentTarget.style.borderColor = '#333')}
-        onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden', transition: 'border-color 0.25s' }}
+        onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+        onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}>
         <div style={{ position: 'relative', width: '100%', paddingTop: '52%', overflow: 'hidden' }}>
           <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer"
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.75)', transition: 'transform 0.5s' }}
@@ -239,26 +239,26 @@ const DefaultCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
         </div>
         <div style={{ padding: '14px 16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ ...mono, fontSize: '10px', color: '#aaa' }}>{formatDate(article.publishedAt)}</span>
+            <span style={{ ...mono, fontSize: '10px', color: 'var(--dim)' }}>{formatDate(article.publishedAt)}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <ViewsBadge articleId={article.id} />
-              <span style={{ ...mono, fontSize: '10px', color: '#aaa' }}>{getRelativeTime(article.publishedAt)}</span>
+              <span style={{ ...mono, fontSize: '10px', color: 'var(--dim)' }}>{getRelativeTime(article.publishedAt)}</span>
             </div>
           </div>
-          <div style={{ ...m, fontSize: '15px', fontWeight: 700, color: '#fff', lineHeight: 1.4, marginBottom: '10px' }}>{article.title}</div>
+          <div style={{ ...m, fontSize: '15px', fontWeight: 700, color: 'var(--text)', lineHeight: 1.4, marginBottom: '10px' }}>{article.title}</div>
           <ul style={{ listStyle: 'none', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
             {bullets.map((b, i) => (
               <li key={i} style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
-                <span style={{ color: '#555', fontSize: '13px', flexShrink: 0 }}>›</span>
-                <span style={{ ...m, fontSize: '13px', color: '#aaa', lineHeight: 1.6 }}>{b}</span>
+                <span style={{ color: 'var(--mute)', fontSize: '13px', flexShrink: 0 }}>›</span>
+                <span style={{ ...m, fontSize: '13px', color: 'var(--dim)', lineHeight: 1.6 }}>{b}</span>
               </li>
             ))}
           </ul>
-          <div style={{ height: '1px', background: '#1a1a1a', marginBottom: '10px' }} />
+          <div style={{ height: '1px', background: 'var(--surface2)', marginBottom: '10px' }} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ ...mono, fontSize: '9px', color: '#555', letterSpacing: '0.2em', textTransform: 'uppercase', border: '1px solid #222', padding: '2px 8px', borderRadius: '3px' }}>TelierNews</span>
+            <span style={{ ...mono, fontSize: '9px', color: 'var(--mute)', letterSpacing: '0.2em', textTransform: 'uppercase', border: '1px solid var(--line)', padding: '2px 8px', borderRadius: '3px' }}>TelierNews</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ ...mono, fontSize: '10px', color: '#666' }}>{article.author}</span>
+              <span style={{ ...mono, fontSize: '10px', color: 'var(--mute)' }}>{article.author}</span>
               <BmBtn article={article} />
             </div>
           </div>

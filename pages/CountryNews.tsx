@@ -16,8 +16,8 @@ const PAGE = 7;
 
 const SecTitle: React.FC<{ label: string; right?: string }> = ({ label, right }) => (
   <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: '14px' }}>
-    <span className="cn-sec" style={{ ...m, fontSize: '16px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#fff' }}>{label}</span>
-    {right && <span style={{ ...mono, fontSize: '11px', color: '#aaa', letterSpacing: '0.1em' }}>{right}</span>}
+    <span className="cn-sec" style={{ ...m, fontSize: '16px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--text)' }}>{label}</span>
+    {right && <span style={{ ...mono, fontSize: '11px', color: 'var(--dim)', letterSpacing: '0.1em' }}>{right}</span>}
   </div>
 );
 
@@ -53,15 +53,15 @@ const CountryNews: React.FC<CountryNewsProps> = ({ articles }) => {
   if (!country) return <Navigate to="/world" replace />;
 
   const chip: React.CSSProperties = {
-    ...mono, flexShrink: 0, padding: '8px 14px', borderRadius: '999px', border: '1px solid #2a2a2a',
-    background: 'transparent', color: '#aaa', fontSize: '11px', letterSpacing: '0.1em',
+    ...mono, flexShrink: 0, padding: '8px 14px', borderRadius: '999px', border: '1px solid var(--line)',
+    background: 'transparent', color: 'var(--dim)', fontSize: '11px', letterSpacing: '0.1em',
     textTransform: 'uppercase', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'all 0.2s',
   };
 
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         {/* HERO: nama negara + peta yang di-zoom */}
         <div
@@ -72,18 +72,18 @@ const CountryNews: React.FC<CountryNewsProps> = ({ articles }) => {
             <button
               type="button"
               onClick={() => navigate('/world')}
-              style={{ ...mono, background: 'none', border: 'none', padding: '4px 0', marginBottom: '14px', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#666', cursor: 'pointer' }}
+              style={{ ...mono, background: 'none', border: 'none', padding: '4px 0', marginBottom: '14px', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--mute)', cursor: 'pointer' }}
             >
               ← The World Right Now
             </button>
-            <p style={{ ...mono, fontSize: '10px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#888', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <p style={{ ...mono, fontSize: '10px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--mute)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00c853', animation: 'tn-pulse 2s ease-in-out infinite' }} />
               Country desk · {country.code.toUpperCase()}
             </p>
             <h1 className="cn-hero-title" style={{ ...m, fontSize: 'clamp(30px,9vw,56px)', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.01em', color: '#000', margin: '0 0 8px', textTransform: 'uppercase' }}>
               {country.name}
             </h1>
-            <p style={{ ...mono, fontSize: '11px', letterSpacing: '0.12em', color: '#666', margin: '0 0 6px' }}>
+            <p style={{ ...mono, fontSize: '11px', letterSpacing: '0.12em', color: 'var(--mute)', margin: '0 0 6px' }}>
               {regular.length} BERITA · {deepDives.length} DEEP DIVE
             </p>
           </div>
@@ -101,14 +101,14 @@ const CountryNews: React.FC<CountryNewsProps> = ({ articles }) => {
           </svg>
         </div>
 
-        <div style={{ background: '#000', padding: '0 20px 80px', marginTop: '-30px', position: 'relative', zIndex: 2 }}>
+        <div style={{ background: 'var(--bg)', padding: '0 20px 80px', marginTop: '-30px', position: 'relative', zIndex: 2 }}>
           <div className="cn-container">
 
             {/* BERITA TERBARU {NEGARA} */}
             <SecTitle label={`Berita Terbaru · ${country.name}`} right={regular.length > 0 ? `${regular.length} BERITA` : undefined} />
             {regular.length === 0 ? (
-              <div style={{ padding: '40px 0 48px', textAlign: 'center', border: '1px dashed #1e1e1e', borderRadius: '12px', marginBottom: '8px' }}>
-                <p style={{ ...m, color: '#aaa', fontSize: '13px', margin: 0, padding: '0 16px', lineHeight: 1.6 }}>
+              <div style={{ padding: '40px 0 48px', textAlign: 'center', border: '1px dashed var(--line)', borderRadius: '12px', marginBottom: '8px' }}>
+                <p style={{ ...m, color: 'var(--dim)', fontSize: '13px', margin: 0, padding: '0 16px', lineHeight: 1.6 }}>
                   Belum ada berita untuk {country.name}.
                 </p>
               </div>
@@ -120,7 +120,7 @@ const CountryNews: React.FC<CountryNewsProps> = ({ articles }) => {
                     <button
                       type="button"
                       onClick={() => setLimit(n => n + PAGE)}
-                      style={{ ...mono, background: 'transparent', color: '#fff', border: '1px solid #2a2a2a', borderRadius: '10px', padding: '11px 22px', fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase', cursor: 'pointer' }}
+                      style={{ ...mono, background: 'transparent', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: '10px', padding: '11px 22px', fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase', cursor: 'pointer' }}
                     >
                       Muat lebih banyak ({regular.length - limit})
                     </button>
@@ -149,8 +149,8 @@ const CountryNews: React.FC<CountryNewsProps> = ({ articles }) => {
                     type="button"
                     onClick={() => navigate(`/world/${c.code}`)}
                     style={chip}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#fff'; e.currentTarget.style.color = '#fff'; }}
-                    onMouseLeave={e => { e.currentTarget.style.borderColor = '#2a2a2a'; e.currentTarget.style.color = '#aaa'; }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#fff'; e.currentTarget.style.color = 'var(--text)'; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--line)'; e.currentTarget.style.color = 'var(--dim)'; }}
                   >
                     {c.name} · {counts[c.code] || 0}
                   </button>

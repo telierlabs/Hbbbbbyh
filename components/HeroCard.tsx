@@ -50,7 +50,7 @@ const HeroCard: React.FC<HeroCardProps> = ({ image, alt, tags, eyebrow, title, s
           <h1 className="hc-title" style={{ fontFamily: UI.font, fontWeight: 600, lineHeight: 1.25, letterSpacing: '-0.01em', color: UI.text, margin: 0 }}>{title}</h1>
           {summary && <p className="hc-sum" style={{ fontFamily: UI.font, color: UI.textSoft, lineHeight: 1.55, margin: 0 }}>{summary}</p>}
           <div className="hc-foot">
-            <span style={{ fontFamily: UI.font, background: '#fff', color: '#000', fontSize: '14px', fontWeight: 600, padding: '10px 16px', borderRadius: '8px' }}>{cta}</span>
+            <span style={{ fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)', fontSize: '14px', fontWeight: 600, padding: '10px 16px', borderRadius: '8px' }}>{cta}</span>
             {meta && <span style={{ ...TX.meta }}>{meta}</span>}
           </div>
         </div>
@@ -63,9 +63,9 @@ const HeroCard: React.FC<HeroCardProps> = ({ image, alt, tags, eyebrow, title, s
         </div>
       </div>
       <style>{`
-        .hc { --hh: 64px; --pad: 20px; position: relative; overflow: hidden; cursor: pointer; background: #111; width: 100%; box-sizing: border-box;
+        .hc { --hh: 64px; --pad: 20px; position: relative; overflow: hidden; cursor: pointer; background: var(--surface); width: 100%; box-sizing: border-box;
               height: calc(var(--hh) + 56.25vw); min-height: 440px; max-height: 88vh; }
-        .hc-back { position: absolute; top: calc(var(--hh) + 6px); left: var(--pad); display: inline-flex; align-items: center; gap: 6px; color: #fff; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 8px 14px 8px 10px; cursor: pointer; min-height: 40px; }
+        .hc-back { position: absolute; top: calc(var(--hh) + 6px); left: var(--pad); display: inline-flex; align-items: center; gap: 6px; color: var(--text); background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 8px 14px 8px 10px; cursor: pointer; min-height: 40px; }
         .hc-body { position: absolute; left: var(--pad); right: var(--pad); bottom: 44px; display: flex; flex-direction: column; gap: 10px; }
         .hc-tags { display: flex; gap: 6px; flex-wrap: wrap; }
         .hc-eye { display: none; }

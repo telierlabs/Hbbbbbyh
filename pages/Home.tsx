@@ -149,7 +149,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
     const s = strips[idx];
     if (!s) return null;
     return (
-      <div key={`strip-${s.cat}`} style={{ background: '#000', padding: '24px 20px', borderBottom: '1px solid #111' }}>
+      <div key={`strip-${s.cat}`} style={{ background: 'var(--bg)', padding: '24px 20px', borderBottom: '1px solid var(--line)' }}>
         <div className="tn-container">
           <SecHeader label={s.cat} actionLabel="Lihat semua" onAction={() => navigate(`/category/${encodeURIComponent(s.cat)}`)} />
           <div className="tn-strip-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -204,7 +204,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000' }}>
+      <div style={{ background: 'var(--bg)' }}>
 
         {!categoryName && !isSearching && (
           <>
@@ -243,12 +243,12 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {/* DIVIDER */}
             <div style={{ background: '#f5f5f7', lineHeight: 0 }}>
               <svg viewBox="0 0 1440 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style={{ display: 'block', width: '100%', height: '65px' }}>
-                <path d="M0,140 L0,35 L700,35 Q780,35 820,8 Q850,0 1440,0 L1440,140 Z" fill="#000" />
+                <path d="M0,140 L0,35 L700,35 Q780,35 820,8 Q850,0 1440,0 L1440,140 Z" fill="var(--bg)" />
               </svg>
             </div>
 
             {/* STATS + EMAIL */}
-            <div style={{ background: '#000' }}>
+            <div style={{ background: 'var(--bg)' }}>
               <div className="tn-container">
                 <div className="tn-stats-row" style={{ padding: '16px 20px 0', marginTop: '-52px', position: 'relative', zIndex: 2 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
@@ -256,12 +256,12 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                       {!subscribed ? (
                         <div className="tn-subscribe-box" style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxWidth: '260px' }}>
                           <input className="tn-subscribe-input" type="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') handleSubscribe(); }} placeholder="Masukkan email kamu..."
-                            style={{ width: '100%', padding: '12px 14px', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: '10px', fontSize: '15px', color: UI.text, fontFamily: UI.font, outline: 'none' }} />
-                          <button className="tn-subscribe-btn" onClick={handleSubscribe} style={{ width: 'fit-content', padding: '10px 18px', background: '#fff', color: '#000', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', fontFamily: UI.font }}>Langganan</button>
+                            style={{ width: '100%', padding: '12px 14px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', fontSize: '15px', color: UI.text, fontFamily: UI.font, outline: 'none' }} />
+                          <button className="tn-subscribe-btn" onClick={handleSubscribe} style={{ width: 'fit-content', padding: '10px 18px', background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', fontFamily: UI.font }}>Langganan</button>
                         </div>
                       ) : (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                          <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             <svg width="12" height="12" fill="none" stroke={UI.textDim} viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                           </div>
                           <span style={metaStyle}>Terima kasih! Kamu sudah terdaftar.</span>
@@ -273,7 +273,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                         <span className="tn-stat-number" style={{ ...TX.num, fontSize: '30px', color: UI.text, letterSpacing: '-0.01em', display: 'block', lineHeight: 1 }}>{articles.length || '—'}</span>
                         <span className="tn-stat-label" style={{ ...m, fontSize: '13px', fontWeight: 500, color: UI.textDim, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Artikel</span>
                       </div>
-                      <div style={{ width: '100%', height: '1px', background: '#1e1e1e' }} />
+                      <div style={{ width: '100%', height: '1px', background: 'var(--surface2)' }} />
                       <div>
                         <span className="tn-stat-number" style={{ ...TX.num, fontSize: '30px', color: UI.text, letterSpacing: '-0.01em', display: 'block', lineHeight: 1 }}>{clock}</span>
                         <span className="tn-stat-label" style={{ ...m, fontSize: '13px', fontWeight: 500, color: UI.textDim, letterSpacing: '0.08em', textTransform: 'uppercase' }}>WIB</span>
@@ -283,9 +283,8 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                 </div>
 
                 {/* EXPLORE */}
-                <div className="tn-explore-row" style={{ padding: '28px 20px 24px', display: 'flex', alignItems: 'flex-start', gap: '28px', borderBottom: '1px solid #1a1a1a' }}>
-                  <h2 className="tn-explore-title" style={{ ...m, color: UI.text, fontSize: 'clamp(16px,3.5vw,22px)', fontWeight: 600, lineHeight: 1.2, textTransform: 'uppercase', flexShrink: 0, paddingLeft: '14px', borderLeft: '1px solid #2a2a2a', position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '-1px', top: 0, bottom: 0, width: '60px', background: 'linear-gradient(to right,rgba(0,0,0,0.9) 0%,rgba(0,0,0,0.4) 50%,transparent 100%)', pointerEvents: 'none' }} />
+                <div className="tn-explore-row" style={{ padding: '28px 20px 24px', display: 'flex', alignItems: 'flex-start', gap: '28px', borderBottom: '1px solid var(--line)' }}>
+                  <h2 className="tn-explore-title" style={{ ...m, color: UI.text, fontSize: 'clamp(16px,3.5vw,22px)', fontWeight: 600, lineHeight: 1.2, textTransform: 'uppercase', flexShrink: 0, WebkitMaskImage: 'linear-gradient(to right,rgba(0,0,0,0.15),#000 45%)', maskImage: 'linear-gradient(to right,rgba(0,0,0,0.15),#000 45%)' }}>
                     EXPLORE THE FUTURE<br />OF DIGITAL NEWS
                   </h2>
                   <p className="tn-explore-desc" style={{ ...m, color: UI.textDim, fontSize: '15px', lineHeight: 1.65, paddingTop: '3px', margin: 0 }}>Teknologi, geopolitik, dan masa depan — dalam satu tempat.</p>
@@ -295,7 +294,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
 
             {/* TRENDING — pakai BmBtn (Firebase-aware) */}
             {trendingArticles.length > 0 && (
-              <div style={{ background: '#000', paddingTop: '20px', paddingBottom: '20px', borderBottom: '1px solid #111' }}>
+              <div style={{ background: 'var(--bg)', paddingTop: '20px', paddingBottom: '20px', borderBottom: '1px solid var(--line)' }}>
                 <div className="tn-container" style={{ padding: '0 20px 12px' }}>
                   <SecHeader label="Top Stories" />
                 </div>
@@ -308,9 +307,9 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                           key={article.id}
                           className="tn-trending-card"
                           onClick={() => navigate(`/news/${article.id}`)}
-                          style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '250px', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px', cursor: 'pointer', transition: 'border-color 0.2s' }}
-                          onMouseEnter={e => (e.currentTarget.style.borderColor = '#3a3a3a')}
-                          onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}
+                          style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '250px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '14px', cursor: 'pointer', transition: 'border-color 0.2s' }}
+                          onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+                          onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                         >
                           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
                             <div className="tn-trending-num" style={{ ...TX.num, fontSize: '28px', color: UI.textDim, lineHeight: 1, flexShrink: 0, minWidth: '26px' }}>{idx + 1}</div>
@@ -333,14 +332,14 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             )}
 
             {/* BERITA TERBARU */}
-            <div style={{ background: '#000', padding: '24px 20px 28px', borderBottom: '1px solid #111' }}>
+            <div style={{ background: 'var(--bg)', padding: '24px 20px 28px', borderBottom: '1px solid var(--line)' }}>
               <div className="tn-container">
                 <SecHeader label="Berita Terbaru" />
                 {activeTopics.length > 0 && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
                     <span style={metaStyle}>Filter aktif:</span>
                     {activeTopics.map(t => (
-                      <span key={t} style={{ ...m, fontSize: '12px', fontWeight: 600, color: UI.text, padding: '4px 10px', background: '#1a1a1a', borderRadius: '6px', border: '1px solid #333' }}>{t}</span>
+                      <span key={t} style={{ ...m, fontSize: '12px', fontWeight: 600, color: UI.text, padding: '4px 10px', background: 'var(--surface2)', borderRadius: '6px', border: '1px solid var(--line)' }}>{t}</span>
                     ))}
                   </div>
                 )}
@@ -361,7 +360,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
 
             {/* LATEST — daftar ringkas */}
             {listLatest.length > 0 && (
-              <div style={{ background: '#000', padding: '24px 20px', borderBottom: '1px solid #111' }}>
+              <div style={{ background: 'var(--bg)', padding: '24px 20px', borderBottom: '1px solid var(--line)' }}>
                 <div className="tn-container">
                   <SecHeader label="Latest" />
                   <div className="tn-latest-list">
@@ -369,7 +368,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                       <div
                         key={a.id}
                         onClick={() => navigate(`/news/${a.id}`)}
-                        style={{ display: 'grid', gridTemplateColumns: '84px 1fr', gap: '12px', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid #1a1a1a', cursor: 'pointer' }}
+                        style={{ display: 'grid', gridTemplateColumns: '84px 1fr', gap: '12px', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid var(--line)', cursor: 'pointer' }}
                       >
                         <span style={{ ...metaStyle, paddingTop: '2px' }}>{timeAgo(a.publishedAt)}</span>
                         <span style={{ ...m, fontSize: '16px', fontWeight: 600, color: UI.text, lineHeight: 1.45 }}>{a.title}</span>
@@ -381,14 +380,14 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             )}
 
             {/* THE WORLD RIGHT NOW */}
-            <div style={{ background: '#000', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid #111' }}>
+            <div style={{ background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--line)' }}>
               <div className="tn-container" style={{ padding: '0 20px' }}>
                 <div
                   className="tn-world-card"
                   onClick={() => navigate('/world')}
-                  style={{ position: 'relative', overflow: 'hidden', background: '#0a0a0a', backgroundImage: 'linear-gradient(rgba(255,255,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px)', backgroundSize: '28px 28px', border: '1px solid #1e1e1e', borderRadius: '12px', padding: '20px 20px 16px', cursor: 'pointer', transition: 'border-color 0.2s' }}
-                  onMouseEnter={e => (e.currentTarget.style.borderColor = '#3a3a3a')}
-                  onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}
+                  style={{ position: 'relative', overflow: 'hidden', background: 'var(--surface)', backgroundImage: 'linear-gradient(rgba(255,255,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px)', backgroundSize: '28px 28px', border: '1px solid var(--line)', borderRadius: '12px', padding: '20px 20px 16px', cursor: 'pointer', transition: 'border-color 0.2s' }}
+                  onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+                  onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                     <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#3dff8b', animation: 'tn-pulse 2s ease-in-out infinite' }} />
@@ -416,7 +415,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
 
             {/* DEEP DIVE */}
             {deepDiveArticles.length > 0 && (
-              <div style={{ background: '#000', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid #111' }}>
+              <div style={{ background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--line)' }}>
                 <div className="tn-container" style={{ padding: '0 20px' }}>
                   <SecHeader label="Deep Dive" actionLabel="Lihat semua" onAction={() => navigate('/deep-dive')} />
                 </div>
@@ -427,11 +426,11 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                         key={article.id}
                         className="tn-dd-card"
                         onClick={() => navigate(`/news/${article.id}`)}
-                        style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '280px', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column' }}
-                        onMouseEnter={e => (e.currentTarget.style.borderColor = '#3a3a3a')}
-                        onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}
+                        style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '280px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column' }}
+                        onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+                        onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                       >
-                        <div style={{ position: 'relative', aspectRatio: '16/10', background: '#111' }}>
+                        <div style={{ position: 'relative', aspectRatio: '16/10', background: 'var(--surface)' }}>
                           <img src={article.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                           <span style={{ ...m, position: 'absolute', top: '10px', left: '10px', fontSize: '12px', fontWeight: 600, color: UI.text, background: 'rgba(0,0,0,0.7)', border: '1px solid rgba(255,255,255,0.3)', padding: '4px 10px', borderRadius: '6px' }}>Deep Dive</span>
                           <span style={{ ...m, position: 'absolute', bottom: '10px', right: '10px', fontSize: '12px', fontWeight: 500, color: UI.text, background: 'rgba(0,0,0,0.7)', padding: '4px 10px', borderRadius: '6px' }}>{readMinutes(article)} mnt baca</span>
@@ -461,7 +460,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             <WorldQuiz />
 
             {/* NEWSLETTER */}
-            <div style={{ background: '#000' }}>
+            <div style={{ background: 'var(--bg)' }}>
               <div className="tn-container" style={{ padding: olderArticles.length > 0 ? '24px 20px 28px' : '24px 20px 80px' }}>
                 <NewsletterStrip flush={false} />
               </div>
@@ -469,7 +468,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
 
             {/* BERITA SEBELUMNYA — berita lama, di bawah Newsletter */}
             {olderArticles.length > 0 && (
-              <div style={{ background: '#000', padding: '28px 20px 80px', borderTop: '1px solid #111' }}>
+              <div style={{ background: 'var(--bg)', padding: '28px 20px 80px', borderTop: '1px solid var(--line)' }}>
                 <div className="tn-container">
                   <SecHeader label="Berita Sebelumnya" />
                   <div className="tn-feed-columns">
@@ -480,7 +479,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                       <button
                         type="button"
                         onClick={() => setOlderLimit(n => n + HOME_FEED_PAGE)}
-                        style={{ ...m, background: 'transparent', color: UI.text, border: '1px solid #2a2a2a', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}
+                        style={{ ...m, background: 'transparent', color: UI.text, border: '1px solid var(--line)', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}
                       >
                         Muat lebih banyak ({olderArticles.length - olderLimit})
                       </button>
@@ -494,13 +493,13 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
 
         {/* FEED (kategori & pencarian saja) */}
         {(categoryName || isSearching) && (
-        <div style={{ background: '#000', padding: '0 20px 80px' }}>
+        <div style={{ background: 'var(--bg)', padding: '0 20px 80px' }}>
           <div className="tn-container" style={{ paddingTop: '28px' }}>
 
             {categoryName && !isSearching && (
               <>
                 <NewsletterStrip flush={false} />
-                <div style={{ borderTop: '1px solid #1a1a1a', paddingTop: '24px', marginBottom: '20px' }}>
+                <div style={{ borderTop: '1px solid var(--line)', paddingTop: '24px', marginBottom: '20px' }}>
                   <h1 style={{ ...m, color: UI.text, fontSize: 'clamp(24px,5vw,34px)', fontWeight: 600, textTransform: 'capitalize', marginBottom: '6px' }}>
                     {categoryName.replace(/%20/g, ' ')}
                   </h1>

@@ -39,7 +39,7 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         {/* HERO PENUH */}
         <HeroCard
@@ -54,7 +54,7 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
           onClick={() => navigate(`/news/${latest.articleId}`)}
         />
 
-        <div style={{ background: '#000', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
+        <div style={{ background: 'var(--bg)', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
           <div className="sp-container">
             <TopStoriesRow items={topStories} />
             <CategoryChips articles={articles} />
@@ -62,7 +62,7 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
             <ExploreTitle label={`Kronologi · ${items.length} update`} />
             {groups.map(g => (
               <div key={g.day} style={{ marginBottom: '28px' }}>
-                <div style={{ ...TX.title, fontSize: '15px', paddingBottom: '8px', marginBottom: '16px', borderBottom: '1px solid #1e1e1e' }}>{g.day}</div>
+                <div style={{ ...TX.title, fontSize: '15px', paddingBottom: '8px', marginBottom: '16px', borderBottom: '1px solid var(--line)' }}>{g.day}</div>
                 <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                   {g.list.map((it, idx) => {
                     const isLast = it.key === lastKey;

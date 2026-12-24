@@ -49,7 +49,7 @@ const World: React.FC<WorldProps> = ({ articles }) => {
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         {/* HERO: peta bumi */}
         <div
@@ -75,7 +75,7 @@ const World: React.FC<WorldProps> = ({ articles }) => {
               {COUNTRIES.length} negara · {activeCountries} aktif · {articles.length} berita
             </span>
             <span style={{ ...TX.lightMeta, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#00c853', border: '1px solid #000', display: 'inline-block' }} /> Ada berita
+              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#00c853', border: '1px solid var(--line)', display: 'inline-block' }} /> Ada berita
               <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#f5f5f7', border: '1px solid #666', display: 'inline-block', marginLeft: '8px' }} /> Belum ada
             </span>
           </div>
@@ -89,13 +89,13 @@ const World: React.FC<WorldProps> = ({ articles }) => {
           </svg>
         </div>
 
-        <div style={{ background: '#000', padding: '0 20px 80px', marginTop: '-30px', position: 'relative', zIndex: 2 }}>
+        <div style={{ background: 'var(--bg)', padding: '0 20px 80px', marginTop: '-30px', position: 'relative', zIndex: 2 }}>
           <div className="wd-container">
 
             {/* BERITA TERBARU (global) */}
             <SecTitle label="Berita Terbaru" right={latest.length > 0 ? `${latest.length} berita` : undefined} />
             {latest.length === 0 ? (
-              <div style={{ padding: '40px 0 48px', textAlign: 'center', border: '1px dashed #1e1e1e', borderRadius: '12px', marginBottom: '8px' }}>
+              <div style={{ padding: '40px 0 48px', textAlign: 'center', border: '1px dashed var(--line)', borderRadius: '12px', marginBottom: '8px' }}>
                 <p style={{ ...TX.desc, margin: 0, padding: '0 16px', lineHeight: 1.6 }}>
                   Belum ada berita.
                 </p>
@@ -108,7 +108,7 @@ const World: React.FC<WorldProps> = ({ articles }) => {
                     <button
                       type="button"
                       onClick={() => setLimit(n => n + PAGE)}
-                      style={{ fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid #2a2a2a', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}
+                      style={{ fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid var(--line)', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}
                     >
                       Muat lebih banyak ({latest.length - limit})
                     </button>
@@ -131,13 +131,13 @@ const World: React.FC<WorldProps> = ({ articles }) => {
                       tabIndex={0}
                       onClick={() => navigate(`/world/${c.code}`)}
                       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/world/${c.code}`); } }}
-                      style={{ background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: '12px', padding: '16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: '16px', outline: 'none' }}
-                      onMouseEnter={e => (e.currentTarget.style.borderColor = '#3a3a3a')}
-                      onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}
+                      style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', padding: '16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: '16px', outline: 'none' }}
+                      onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+                      onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span style={{ ...TX.tag, border: '1px solid #2a2a2a', padding: '3px 8px', borderRadius: '6px' }}>{c.code.toUpperCase()}</span>
-                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: n > 0 ? '#3dff8b' : '#3a3a3a' }} />
+                        <span style={{ ...TX.tag, border: '1px solid var(--line)', padding: '3px 8px', borderRadius: '6px' }}>{c.code.toUpperCase()}</span>
+                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: n > 0 ? '#3dff8b' : 'var(--surface2)' }} />
                       </div>
                       <div>
                         <div className="wd-card-name" style={{ ...TX.title, marginBottom: '6px' }}>{c.name}</div>

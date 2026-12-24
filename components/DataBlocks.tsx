@@ -94,18 +94,18 @@ const BlockTitle: React.FC<{ type: string; title?: string; extra?: string }> = (
   if (!clean(title)) return null;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '9px', marginBottom: '10px' }}>
-      <span style={{ width: '22px', height: '22px', borderRadius: '7px', background: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <span style={{ width: '22px', height: '22px', borderRadius: '7px', background: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[type] || ICONS.stats} /></svg>
       </span>
-      <span style={{ ...m, fontSize: '14px', fontWeight: 700, color: '#111', lineHeight: 1.35 }}>
-        {title}{extra ? <span style={{ fontWeight: 500, color: '#888' }}> {extra}</span> : null}
+      <span style={{ ...m, fontSize: '14px', fontWeight: 700, color: 'var(--text)', lineHeight: 1.35 }}>
+        {title}{extra ? <span style={{ fontWeight: 500, color: 'var(--mute)' }}> {extra}</span> : null}
       </span>
     </div>
   );
 };
 
 const Source: React.FC<{ text?: string }> = ({ text }) => clean(text)
-  ? <div style={{ ...mono, fontSize: '9px', letterSpacing: '0.06em', color: '#999', textAlign: 'right', marginTop: '6px' }}>Sumber: {clean(text)}</div>
+  ? <div style={{ ...mono, fontSize: '9px', letterSpacing: '0.06em', color: 'var(--mute)', textAlign: 'right', marginTop: '6px' }}>Sumber: {clean(text)}</div>
   : null;
 
 const wrap: React.CSSProperties = { margin: '22px 0' };
@@ -119,12 +119,12 @@ const StatsView: React.FC<{ d: any }> = ({ d }) => {
       {items.map((it: any, i: number) => {
         const big = (clean(it.value) + clean(it.unit)).length <= 6;
         return (
-          <div key={i} style={{ background: '#111', borderRadius: '12px', padding: '12px 11px 11px', color: '#fff', minWidth: 0 }}>
-            <div style={{ ...mono, fontSize: '9px', letterSpacing: '0.08em', color: '#9a9aa2', textTransform: 'uppercase', marginBottom: '6px', lineHeight: 1.3 }}>{clean(it.label)}</div>
+          <div key={i} style={{ background: 'var(--text)', borderRadius: '12px', padding: '12px 11px 11px', color: 'var(--bg)', minWidth: 0 }}>
+            <div style={{ ...mono, fontSize: '9px', letterSpacing: '0.08em', color: 'var(--mute)', textTransform: 'uppercase', marginBottom: '6px', lineHeight: 1.3 }}>{clean(it.label)}</div>
             <div style={{ ...m, fontWeight: 800, fontSize: big ? '22px' : '17px', lineHeight: 1.1, letterSpacing: '-0.01em', wordBreak: 'break-word' }}>
               {clean(it.value)}{clean(it.unit) && <span style={{ fontSize: '11px', fontWeight: 600, color: '#bdbdc5', marginLeft: '4px' }}>{clean(it.unit)}</span>}
             </div>
-            {clean(it.note) && <div style={{ ...m, fontSize: '10px', color: '#8a8a92', marginTop: '4px', lineHeight: 1.3 }}>{clean(it.note)}</div>}
+            {clean(it.note) && <div style={{ ...m, fontSize: '10px', color: 'var(--mute)', marginTop: '4px', lineHeight: 1.3 }}>{clean(it.note)}</div>}
           </div>
         );
       })}
@@ -140,16 +140,16 @@ const TableView: React.FC<{ d: any }> = ({ d }) => {
   return (
     <div style={wrap}>
       <BlockTitle type="table" title={d.title} />
-      <div style={{ overflowX: 'auto', border: '1px solid #e8e8ea', borderRadius: '12px', background: '#fff', WebkitOverflowScrolling: 'touch' }}>
+      <div style={{ overflowX: 'auto', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--bg)', WebkitOverflowScrolling: 'touch' }}>
         <table style={{ ...m, width: '100%', borderCollapse: 'collapse', fontSize: '12px', minWidth: cols.length > 3 ? `${cols.length * 120}px` : undefined }}>
           <thead>
-            <tr>{cols.map((c, i) => <th key={i} style={{ background: '#f4f4f5', textAlign: 'left', padding: '9px 11px', fontWeight: 700, fontSize: '11px', color: '#333', borderBottom: '1px solid #e8e8ea', whiteSpace: 'nowrap' }}>{clean(c)}</th>)}</tr>
+            <tr>{cols.map((c, i) => <th key={i} style={{ background: 'var(--surface)', textAlign: 'left', padding: '9px 11px', fontWeight: 700, fontSize: '11px', color: 'var(--dim)', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' }}>{clean(c)}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map((r, ri) => (
               <tr key={ri}>
                 {cols.map((_, ci) => (
-                  <td key={ci} style={{ padding: '9px 11px', color: '#222', fontWeight: ci === 0 ? 600 : 400, borderTop: ri === 0 ? 'none' : '1px solid #f0f0f2', lineHeight: 1.4, verticalAlign: 'top' }}>{clean(r[ci])}</td>
+                  <td key={ci} style={{ padding: '9px 11px', color: 'var(--text)', fontWeight: ci === 0 ? 600 : 400, borderTop: ri === 0 ? 'none' : '1px solid var(--line)', lineHeight: 1.4, verticalAlign: 'top' }}>{clean(r[ci])}</td>
                 ))}
               </tr>
             ))}
@@ -220,7 +220,7 @@ const ChartView: React.FC<{ d: any }> = ({ d }) => {
 
   return (
     <div style={wrap}>
-      <div style={{ border: '1px solid #e8e8ea', borderRadius: '12px', background: '#fafafa', padding: '14px 12px 10px' }}>
+      <div style={{ border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--surface)', padding: '14px 12px 10px' }}>
         <BlockTitle type="chart" title={d.title} extra={clean(d.unit) ? `(${clean(d.unit)})` : ''} />
         <div ref={ref} style={{ width: '100%' }}>
           <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} style={{ display: 'block', overflow: 'visible' }} role="img" aria-label={clean(d.title) || 'Grafik'}>
@@ -264,7 +264,7 @@ const TimelineView: React.FC<{ d: any }> = ({ d }) => {
   if (!items.length) return null;
   return (
     <div style={wrap}>
-      <div style={{ background: '#f6f6f7', borderRadius: '12px', padding: '14px 14px 12px' }}>
+      <div style={{ background: 'var(--surface)', borderRadius: '12px', padding: '14px 14px 12px' }}>
         <BlockTitle type="timeline" title={d.title} />
         <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {items.map((it: any, i: number) => {
@@ -273,8 +273,8 @@ const TimelineView: React.FC<{ d: any }> = ({ d }) => {
               <li key={i} style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'minmax(76px, 30%) 1fr', gap: '10px', padding: `0 0 ${last ? 0 : 14}px 20px` }}>
                 {!last && <span style={{ position: 'absolute', left: '3.5px', top: '12px', bottom: '-2px', width: '2px', background: '#111' }} />}
                 <span style={{ position: 'absolute', left: 0, top: '3px', width: '9px', height: '9px', borderRadius: '50%', background: '#111' }} />
-                <span style={{ ...m, fontSize: '12px', fontWeight: 700, color: '#111', lineHeight: 1.4 }}>{clean(it.date)}</span>
-                <span style={{ ...m, fontSize: '12.5px', color: '#444', lineHeight: 1.5 }}>{clean(it.text)}</span>
+                <span style={{ ...m, fontSize: '12px', fontWeight: 700, color: 'var(--text)', lineHeight: 1.4 }}>{clean(it.date)}</span>
+                <span style={{ ...m, fontSize: '12.5px', color: 'var(--dim)', lineHeight: 1.5 }}>{clean(it.text)}</span>
               </li>
             );
           })}
@@ -288,11 +288,11 @@ const TimelineView: React.FC<{ d: any }> = ({ d }) => {
 const QuoteView: React.FC<{ d: any }> = ({ d }) => {
   if (!clean(d.text)) return null;
   return (
-    <div style={{ ...wrap, background: '#f4f4f5', borderRadius: '12px', padding: '14px 16px', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-      <span aria-hidden style={{ fontFamily: 'Georgia, serif', fontSize: '44px', fontWeight: 700, lineHeight: '0.8', color: '#111', marginTop: '6px' }}>“</span>
+    <div style={{ ...wrap, background: 'var(--surface)', borderRadius: '12px', padding: '14px 16px', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+      <span aria-hidden style={{ fontFamily: 'Georgia, serif', fontSize: '44px', fontWeight: 700, lineHeight: '0.8', color: 'var(--text)', marginTop: '6px' }}>“</span>
       <div style={{ minWidth: 0 }}>
-        <div style={{ ...m, fontSize: '13.5px', color: '#222', lineHeight: 1.6 }}>{clean(d.text)}</div>
-        {clean(d.source) && <div style={{ ...mono, fontSize: '10px', letterSpacing: '0.06em', color: '#777', marginTop: '8px' }}>— {clean(d.source)}</div>}
+        <div style={{ ...m, fontSize: '13.5px', color: 'var(--text)', lineHeight: 1.6 }}>{clean(d.text)}</div>
+        {clean(d.source) && <div style={{ ...mono, fontSize: '10px', letterSpacing: '0.06em', color: 'var(--mute)', marginTop: '8px' }}>— {clean(d.source)}</div>}
       </div>
     </div>
   );
@@ -310,12 +310,12 @@ const CauseView: React.FC<{ d: any }> = ({ d }) => {
           const last = i === steps.length - 1 && steps.length > 1;
           return (
             <React.Fragment key={i}>
-              <div style={{ display: 'flex', gap: '11px', alignItems: 'flex-start', padding: '12px 13px', borderRadius: '12px', background: last ? '#111' : '#f6f6f7', border: last ? '1px solid #111' : '1px solid #e8e8ea' }}>
-                <span style={{ ...m, flexShrink: 0, width: '22px', height: '22px', borderRadius: '50%', background: last ? '#fff' : '#111', color: last ? '#111' : '#fff', fontSize: '11px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
+              <div style={{ display: 'flex', gap: '11px', alignItems: 'flex-start', padding: '12px 13px', borderRadius: '12px', background: last ? 'var(--text)' : 'var(--surface)', border: last ? '1px solid #111' : '1px solid var(--line)' }}>
+                <span style={{ ...m, flexShrink: 0, width: '22px', height: '22px', borderRadius: '50%', background: last ? 'var(--bg)' : 'var(--text)', color: last ? 'var(--text)' : 'var(--bg)', fontSize: '11px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
                 <div style={{ minWidth: 0 }}>
-                  {clean(s.tag) && <div style={{ ...mono, fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: last ? '#9a9aa2' : '#888', marginBottom: '3px' }}>{clean(s.tag)}</div>}
-                  <div style={{ ...m, fontSize: '13.5px', fontWeight: 700, lineHeight: 1.4, color: last ? '#fff' : '#111' }}>{clean(s.text)}</div>
-                  {clean(s.note) && <div style={{ ...m, fontSize: '12px', lineHeight: 1.5, color: last ? '#bdbdc5' : '#666', marginTop: '3px' }}>{clean(s.note)}</div>}
+                  {clean(s.tag) && <div style={{ ...mono, fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: last ? 'var(--mute)' : 'var(--mute)', marginBottom: '3px' }}>{clean(s.tag)}</div>}
+                  <div style={{ ...m, fontSize: '13.5px', fontWeight: 700, lineHeight: 1.4, color: last ? 'var(--bg)' : 'var(--text)' }}>{clean(s.text)}</div>
+                  {clean(s.note) && <div style={{ ...m, fontSize: '12px', lineHeight: 1.5, color: last ? '#bdbdc5' : 'var(--mute)', marginTop: '3px' }}>{clean(s.note)}</div>}
                 </div>
               </div>
               {i < steps.length - 1 && (
@@ -413,7 +413,7 @@ const MapView: React.FC<{ d: any }> = ({ d }) => {
   return (
     <div style={wrap}>
       <BlockTitle type="map" title={d.title} />
-      <div ref={ref} style={{ background: '#0b0b0c', borderRadius: '12px', overflow: 'hidden', position: 'relative' }}>
+      <div ref={ref} style={{ background: 'var(--text)', borderRadius: '12px', overflow: 'hidden', position: 'relative' }}>
         <svg viewBox={`${vbX} ${vbY} ${vbW} ${vbH}`} width="100%" style={{ display: 'block' }} role="img" aria-label={clean(d.title) || 'Peta lokasi kejadian'}>
           <path d={getLandPath()} fill="none" stroke="#3a3a40" strokeWidth={MAP_STEP * 0.62} strokeLinecap="round" />
           {placed.map((p, i) => {

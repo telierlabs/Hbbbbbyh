@@ -35,6 +35,7 @@ import { NewsArticle } from './types';
 import { fetchArticles, addArticle, deleteArticle, updateArticle } from './services/articleService';
 import PageTracker from './components/PageTracker';
 import { isDarkPath } from './theme';
+import { useTheme } from './services/themeMode';
 
 // Header + menu hamburger + banner notifikasi dipisah ke komponen sendiri.
 // State "menu terbuka" ada DI SINI, bukan di AppContent. Dulu setiap buka/tutup menu
@@ -119,10 +120,12 @@ const AppContent = () => {
     if (success) await loadArticles();
   };
 
+  useTheme(); // pasang tema di semua halaman, termasuk yang tanpa header
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
+      <div className="min-h-screen flex items-center justify-center " style={{ background: 'var(--bg)' }}>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: 'var(--text)' }}></div>
       </div>
     );
   }
@@ -136,11 +139,11 @@ const AppContent = () => {
     'pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))]';
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: isDarkPage ? '#000' : '#fff' }}>
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
       <PageTracker articles={articles} />
       <ChromeLayer showChrome={!isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} />
 
-      <main className={`flex-grow ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
+      <main className={`flex-grow ${isDarkPage ? 'tn-dark' : 'tn-light'} ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
         <Routes>
           <Route path="/"                element={<Home articles={articles} searchQuery={searchQuery} />} />
           {/* Kategori punya halaman sendiri; kalau sedang search, tetap pakai hasil pencarian di Home */}

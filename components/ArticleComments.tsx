@@ -22,9 +22,9 @@ interface ArticleCommentsProps {
 
 // Halaman artikel berlatar PUTIH: teks pakai abu GELAP supaya terbaca (bukan #bbb / #ccc)
 const F = "'Montserrat', sans-serif";
-const INK = '#111111';
-const SUB = '#555555';
-const FAINT = '#666666';
+const INK = 'var(--text)';
+const SUB = 'var(--dim)';
+const FAINT = 'var(--mute)';
 
 const getRelativeTime = (ts: Timestamp | null): string => {
   if (!ts) return 'baru saja';
@@ -134,11 +134,11 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
   };
 
   return (
-    <div style={{ marginTop: '40px', paddingTop: '32px', borderTop: '1px solid #f0f0f0', fontFamily: F }}>
+    <div style={{ marginTop: '40px', paddingTop: '32px', borderTop: '1px solid var(--line)', fontFamily: F }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
         <span style={{ fontSize: '18px', fontWeight: 600, color: INK }}>Diskusi</span>
         {comments.length > 0 && (
-          <span style={{ fontSize: '13px', fontWeight: 600, color: SUB, background: '#f0f0f0', padding: '2px 10px', borderRadius: '20px', fontVariantNumeric: 'tabular-nums' }}>{comments.length}</span>
+          <span style={{ fontSize: '13px', fontWeight: 600, color: SUB, background: 'var(--surface)', padding: '2px 10px', borderRadius: '20px', fontVariantNumeric: 'tabular-nums' }}>{comments.length}</span>
         )}
       </div>
 
@@ -151,7 +151,7 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
         <div style={{ marginBottom: '28px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
           {comments.map((c) => (
             <div key={c.id} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-              <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: '#ececec', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px', fontWeight: 600, color: SUB }}>
+              <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: 'var(--surface2)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px', fontWeight: 600, color: SUB }}>
                 {c.name?.charAt(0).toUpperCase() || '?'}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -162,13 +162,13 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
                   </div>
                   {canDelete(c) && (
                     <button onClick={() => handleDelete(c.id)} disabled={deletingId === c.id}
-                      style={{ minHeight: '32px', padding: '0 12px', border: '1px solid #ffd6d6', background: '#fff5f5', color: '#d62f2f', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: F, opacity: deletingId === c.id ? 0.5 : 1, flexShrink: 0 }}>
+                      style={{ minHeight: '32px', padding: '0 12px', border: '1px solid #ffd6d6', background: 'var(--surface)', color: '#d62f2f', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: F, opacity: deletingId === c.id ? 0.5 : 1, flexShrink: 0 }}>
                       {deletingId === c.id ? '...' : 'Hapus'}
                     </button>
                   )}
                 </div>
-                <div style={{ background: '#f4f4f5', borderRadius: '0 12px 12px 12px', padding: '12px 14px' }}>
-                  <p style={{ fontSize: '15px', color: '#222', lineHeight: 1.6, margin: 0, overflowWrap: 'anywhere' }}>{c.text}</p>
+                <div style={{ background: 'var(--surface)', borderRadius: '0 12px 12px 12px', padding: '12px 14px' }}>
+                  <p style={{ fontSize: '15px', color: 'var(--text)', lineHeight: 1.6, margin: 0, overflowWrap: 'anywhere' }}>{c.text}</p>
                 </div>
               </div>
             </div>
@@ -177,11 +177,11 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
       )}
 
       <form onSubmit={handleSubmit}>
-        <div style={{ background: '#f4f4f5', borderRadius: '16px', padding: '16px', border: '1px solid #e8e8ea' }}>
+        <div style={{ background: 'var(--surface)', borderRadius: '16px', padding: '16px', border: '1px solid var(--line)' }}>
           {!isLoggedIn && (
             <input type="text" value={name} onChange={e => setName(e.target.value)}
               placeholder="Nama kamu (opsional)" maxLength={40}
-              style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px solid #d8d8dc', padding: '0 0 10px', marginBottom: '12px', fontSize: '16px', color: '#222', outline: 'none', fontFamily: F }} />
+              style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px solid var(--line)', padding: '0 0 10px', marginBottom: '12px', fontSize: '16px', color: 'var(--text)', outline: 'none', fontFamily: F }} />
           )}
           {isLoggedIn && (
             <div style={{ fontSize: '14px', fontWeight: 500, color: SUB, marginBottom: '10px' }}>
@@ -190,11 +190,11 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
           )}
           <textarea value={text} onChange={e => setText(e.target.value)}
             placeholder="Tulis komentar atau pertanyaan..." maxLength={500} rows={3}
-            style={{ width: '100%', background: 'transparent', border: 'none', resize: 'none', fontSize: '16px', color: '#222', outline: 'none', fontFamily: F, lineHeight: 1.6 }} />
+            style={{ width: '100%', background: 'transparent', border: 'none', resize: 'none', fontSize: '16px', color: 'var(--text)', outline: 'none', fontFamily: F, lineHeight: 1.6 }} />
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px' }}>
             <span style={{ fontSize: '13px', fontWeight: 500, color: FAINT, fontVariantNumeric: 'tabular-nums' }}>{text.length}/500</span>
             <button type="submit" disabled={loading || !text.trim()}
-              style={{ minHeight: '44px', padding: '0 22px', borderRadius: '22px', background: text.trim() ? '#000' : '#d8d8dc', color: text.trim() ? '#fff' : '#666', border: 'none', cursor: text.trim() ? 'pointer' : 'default', fontSize: '15px', fontWeight: 600, fontFamily: F, transition: 'all 0.2s' }}>
+              style={{ minHeight: '44px', padding: '0 22px', borderRadius: '22px', background: text.trim() ? 'var(--text)' : 'var(--surface2)', color: text.trim() ? 'var(--bg)' : 'var(--mute)', border: 'none', cursor: text.trim() ? 'pointer' : 'default', fontSize: '15px', fontWeight: 600, fontFamily: F, transition: 'all 0.2s' }}>
               {loading ? 'Mengirim...' : submitted ? '✓ Terkirim' : 'Kirim'}
             </button>
           </div>

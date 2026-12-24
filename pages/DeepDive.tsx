@@ -39,11 +39,11 @@ const DDCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
   return (
     <div
       onClick={() => navigate(`/news/${article.id}`)}
-      style={{ background: '#080808', border: '1px solid #1e1e1e', borderRadius: '14px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.25s', display: 'flex', flexDirection: 'column', height: '100%' }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = '#333')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}
+      style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.25s', display: 'flex', flexDirection: 'column', height: '100%' }}
+      onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+      onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
     >
-      <div style={{ position: 'relative', width: '100%', paddingTop: '58%', overflow: 'hidden', background: '#111' }}>
+      <div style={{ position: 'relative', width: '100%', paddingTop: '58%', overflow: 'hidden', background: 'var(--surface)' }}>
         <img
           src={article.imageUrl}
           alt={article.title}
@@ -63,7 +63,7 @@ const DDCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
         <span style={TX.meta}>{article.category}</span>
         <div style={{ ...TX.title, fontSize: '17px', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
         <div style={{ ...TX.desc, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.summary}</div>
-        <div style={{ height: '1px', background: '#1a1a1a', marginTop: 'auto' }} />
+        <div style={{ height: '1px', background: 'var(--surface2)', marginTop: 'auto' }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <span style={{ ...TX.meta, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {article.author} · {formatDate(article.publishedAt)}
@@ -109,9 +109,9 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
     minHeight: '40px',
     padding: '0 16px',
     borderRadius: '999px',
-    border: `1px solid ${active ? '#fff' : '#2a2a2a'}`,
-    background: active ? '#fff' : 'transparent',
-    color: active ? '#000' : UI.textDim,
+    border: `1px solid ${active ? '#fff' : 'var(--line)'}`,
+    background: active ? 'var(--text)' : 'transparent',
+    color: active ? 'var(--bg)' : UI.textDim,
     fontSize: '14px',
     fontWeight: active ? 600 : 500,
     cursor: 'pointer',
@@ -122,7 +122,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         {/* HERO PENUH */}
         {hero ? (
@@ -140,12 +140,12 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
         ) : (
           <div style={{ padding: '120px 20px 32px', textAlign: 'center' }}>
             <p style={{ ...TX.desc, fontSize: '16px', margin: '0 0 14px' }}>Belum ada artikel Deep Dive.</p>
-            <button type="button" onClick={() => navigate('/')} style={{ fontFamily: UI.font, background: '#fff', color: '#000', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' }}>← Kembali ke Home</button>
+            <button type="button" onClick={() => navigate('/')} style={{ fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' }}>← Kembali ke Home</button>
           </div>
         )}
 
         {deepDives.length > 0 && (
-          <div style={{ background: '#000', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
+          <div style={{ background: 'var(--bg)', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
             <div className="ddp-container">
 
               {/* JELAJAHI: Top Stories + timeline yang sedang berkembang */}
