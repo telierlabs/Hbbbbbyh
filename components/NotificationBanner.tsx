@@ -95,11 +95,8 @@ const NotificationBanner: React.FC<NotificationBannerProps> = ({ hidden = false 
           bottom: 'calc(90px + env(safe-area-inset-bottom, 0px))',
           left: '16px', right: '16px',
           zIndex: 150, maxWidth: '400px', margin: '0 auto',
-          background: 'rgba(13,13,13,0.88)',
-          backdropFilter: UI.blur,
-          WebkitBackdropFilter: UI.blur,
-          border: `1px solid ${UI.line}`,
-          borderRadius: '18px', padding: '18px',
+          background: 'var(--surface2)',
+          borderRadius: '28px', padding: '18px',
           boxShadow: '0 8px 28px rgba(0,0,0,0.5)',
           animation: 'tn-notif-up 0.28s ease',
           fontFamily: UI.font,
@@ -121,8 +118,8 @@ const NotificationBanner: React.FC<NotificationBannerProps> = ({ hidden = false 
             type="button"
             onClick={handleDismiss}
             style={{
-              flex: 1, minHeight: '46px', borderRadius: '12px',
-              background: 'transparent', border: `1px solid ${UI.line}`,
+              flex: 1, minHeight: '46px', borderRadius: '999px',
+              background: 'var(--surface)', border: 'none',
               color: UI.text, fontSize: '15px', fontWeight: 500,
               fontFamily: UI.font, cursor: 'pointer',
             }}
@@ -134,9 +131,9 @@ const NotificationBanner: React.FC<NotificationBannerProps> = ({ hidden = false 
             onClick={handleAllow}
             disabled={loading}
             style={{
-              flex: 1.6, minHeight: '46px', borderRadius: '12px',
-              background: '#fff', border: 'none',
-              color: '#000', fontSize: '15px', fontWeight: 600,
+              flex: 1.6, minHeight: '46px', borderRadius: '999px',
+              background: 'var(--text)', border: 'none',
+              color: 'var(--bg)', fontSize: '15px', fontWeight: 600,
               fontFamily: UI.font, cursor: 'pointer',
               opacity: loading ? 0.7 : 1,
             }}

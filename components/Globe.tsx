@@ -1,0 +1,94 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { COUNTRIES } from '../countries';
+
+// Nama negara di data peta yang beda dengan nama di countries.ts
+const CODE: Record<string, string> = {
+  Indonesia: 'id', 'United States of America': 'us', 'United States': 'us', China: 'cn', Japan: 'jp', Russia: 'ru',
+  India: 'in', 'United Kingdom': 'gb', Germany: 'de', Australia: 'au', Singapore: 'sg', Malaysia: 'my',
+  'South Korea': 'kr', France: 'fr', Brazil: 'br', Ukraine: 'ua', 'Saudi Arabia': 'sa',
+};
+
+const load = (src: string) => new Promise<void>((ok, fail) => {
+  let s = document.querySelector(`script[src="${src}"]`) as HTMLScriptElement | null;
+  if (s?.dataset.done) return ok();
+  if (!s) { s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s); }
+  s.addEventListener('load', () => { s!.dataset.done = '1'; ok(); });
+  s.addEventListener('error', () => { s!.remove(); fail(new Error(src)); });
+});
+
+const stars = Array.from({ length: 46 }, (_, i) => ({
+  left: `${(i * 61.8) % 100}%`, top: `${(i * 37.3 + 7) % 100}%`, size: i % 7 === 0 ? 2 : 1,
+  opacity: 0.3 + (i % 5) * 0.14, delay: `${(i % 9) * 0.45}s`,
+}));
+
+const Globe: React.FC<{ counts: Record<string, number> }> = ({ counts }) => {
+  const navigate = useNavigate();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [sel, setSel] = useState('Indonesia');
+  const [now, setNow] = useState(Date.now());
+  const [failed, setFailed] = useState(false);
+
+  // Skrip globe baru diunduh saat kartunya hampir kelihatan, supaya Beranda tetap ringan
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    let globe: { destroy: () => void } | null = null;
+    let dead = false;
+    const boot = async () => {
+      try {
+        await load('/globe/d3-array.min.js');
+        await load('/globe/d3-geo.min.js');
+        await load('/globe/world.js');
+        await load('/globe/globe-engine.js');
+        if (!dead) globe = (window as any).TNGlobe(el, { texture: '/globe/earth.jpg', selected: 'Indonesia', time: () => Date.now(), onPick: setSel });
+      } catch { if (!dead) setFailed(true); }
+    };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); boot(); } }, { rootMargin: '300px' });
+    io.observe(el);
+    const timer = setInterval(() => setNow(Date.now()), 10000);
+    return () => { dead = true; io.disconnect(); clearInterval(timer); globe?.destroy(); };
+  }, []);
+
+  const code = CODE[sel];
+  const country = COUNTRIES.find(c => c.code === code);
+  const name = country?.name || sel;
+  const clock = country
+    ? new Intl.DateTimeFormat('en-GB', { timeZone: country.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now)
+    : '';
+  const count = code ? counts[code] || 0 : 0;
+
+  return (
+    <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 28, background: 'radial-gradient(120% 70% at 50% 40%, #0b1222, #020307 75%)', color: '#fff' }}>
+      <style>{`
+        @keyframes tnTw{50%{opacity:.15}}
+        @keyframes tnFall{0%{transform:translate(60px,-42px) rotate(-35deg);opacity:0}8%{opacity:.8}35%,100%{transform:translate(-220px,154px) rotate(-35deg);opacity:0}}
+        @media (prefers-reduced-motion: reduce){.tn-space{animation:none!important}}
+      `}</style>
+      {stars.map((s, i) => (
+        <span key={i} aria-hidden="true" className="tn-space" style={{ position: 'absolute', left: s.left, top: s.top, width: s.size, height: s.size, borderRadius: '50%', background: '#fff', opacity: s.opacity, animation: `tnTw 4s ease-in-out ${s.delay} infinite` }} />
+      ))}
+      {[[80, 6, 0], [55, 2, 2.2], [94, 34, 4.1]].map(([l, t, d]) => (
+        <span key={l} aria-hidden="true" className="tn-space" style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, width: 70, height: 1, background: 'linear-gradient(90deg,#fff,rgba(255,255,255,0))', opacity: 0, animation: `tnFall 6s linear ${d}s infinite` }} />
+      ))}
+      <div style={{ position: 'relative', padding: '24px 20px 0' }}>
+        <h2 style={{ margin: '0 0 8px', fontSize: 21 }}>The World Right Now</h2>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: '#b4b9c6' }}>Pilih negara, baca kabar terbarunya dari seluruh dunia.</p>
+      </div>
+      <canvas ref={canvas} role="img" aria-label={`Globe dunia, ${name} dipilih`} style={{ position: 'relative', display: 'block', width: '100%', maxWidth: 520, margin: '0 auto', aspectRatio: '1 / 1.04', touchAction: 'pan-y', cursor: 'grab' }} />
+      {failed && <p style={{ position: 'relative', textAlign: 'center', fontSize: 13, padding: '0 20px 12px' }}>Globe gagal dimuat.</p>}
+      <button type="button" onClick={() => navigate(code ? `/world/${code}` : '/world')} style={{ position: 'relative', width: 'calc(100% - 24px)', margin: '0 12px 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 14px 14px 22px', borderRadius: 999, background: 'rgba(255,255,255,0.09)', border: 'none', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: 15 }}>Berita {name}</span>
+          {country && <span style={{ display: 'block', fontSize: 12, color: '#b4b9c6', marginTop: 4 }}>{count} berita</span>}
+        </span>
+        <span style={{ fontSize: 20, fontVariantNumeric: 'tabular-nums' }}>{clock}</span>
+        <span style={{ width: 44, height: 44, flexShrink: 0, borderRadius: '50%', background: '#fff', color: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </span>
+      </button>
+    </div>
+  );
+};
+
+export default Globe;

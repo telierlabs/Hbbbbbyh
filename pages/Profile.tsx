@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth } from '../services/firebase';
+import { fetchBookmarks } from '../services/articleService';
 import { setMode, useTheme, ThemeMode } from '../services/themeMode';
 
 type Props = {
   user?: { name: string; email: string; photo?: string };
   stats?: { read: number; saved: number; comments: number };
-  categories?: string[];
   onBack?: () => void;
   onUpgrade?: () => void;
   onHelp?: () => void;
@@ -64,7 +66,7 @@ const css = `
 .pf .pf-icon{width:44px;height:44px;display:grid;place-items:center;flex:none}
 .pf-user{display:flex;gap:18px;align-items:center;margin-top:18px}
 .pf-avatar{position:relative;flex:none;width:80px;height:80px}
-.pf-avatar>div{width:80px;height:80px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:700;overflow:hidden}
+.pf-avatar>div{width:80px;height:80px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:500;overflow:hidden}
 .pf-avatar img{width:100%;height:100%;object-fit:cover}
 .pf .pf-cam{position:absolute;right:-10px;bottom:-8px;width:44px;height:44px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;border:3px solid var(--surface)}
 .pf-id{min-width:0;flex:1}
@@ -80,7 +82,7 @@ const css = `
 .pf-plan div{flex:1}
 .pf-plan strong{display:block;font-size:15px}
 .pf-plan span,.pf-row small,.pf-hint{font-size:13px;color:var(--mute)}
-.pf .pf-up{background:var(--text);color:var(--bg);font-weight:700;border-radius:12px;height:44px;padding:0 18px}
+.pf .pf-up{background:var(--text);color:var(--bg);font-weight:500;border-radius:12px;height:44px;padding:0 18px}
 .pf .pf-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;border-bottom:1px solid var(--line);text-align:left}
 .pf-row>span:nth-child(2){flex:1}
 .pf-row b{display:block;font-size:15px}
@@ -93,11 +95,11 @@ const css = `
 .pf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pf .pf-chips button{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:600}
 .pf .pf-chips button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
-.pf .pf-out{height:50px;border-radius:14px;background:transparent;border:1px solid #d9534f;color:#d9534f;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center}
+.pf .pf-out{height:50px;border-radius:14px;background:transparent;border:1px solid #d9534f;color:#d9534f;font-weight:500;display:flex;gap:8px;align-items:center;justify-content:center}
 .pf{width:100vw;margin-left:calc(50% - 50vw);overflow-x:hidden;line-height:1.5;-webkit-font-smoothing:antialiased}
 .pf,.pf *{font-family:'Montserrat',system-ui,sans-serif!important;letter-spacing:0}
 .pf{font-weight:500;font-size:15px}
-.pf h1,.pf h2,.pf h3,.pf b,.pf strong{font-weight:700;line-height:1.4}
+.pf h1,.pf h2,.pf h3,.pf b,.pf strong{font-weight:500;line-height:1.4}
 .pf-row small{display:block;margin-top:2px}
 .pf .pf-up,.pf .pf-out,.pf .pf-chips button{border-radius:999px}
 .pf-stats div{border-radius:24px}
@@ -107,22 +109,41 @@ const css = `
 .pf .pf-theme button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 `;
 
-export default function Profile({
-  user = { name: 'KARMA yuga', email: 'karmayuga33@gmail.com' },
-  stats = { read: 0, saved: 3, comments: 0 },
-  categories = ['Politik', 'Ekonomi', 'Teknologi', 'Olahraga', 'Hiburan'],
+// value = nama kategori di data berita, label = yang ditampilkan
+const TOPICS: [string, string][] = [
+  ['Technology', 'Teknologi'], ['Geopolitics', 'Geopolitik'], ['Politics', 'Politik'], ['Science', 'Sains'],
+  ['Business', 'Bisnis'], ['Markets', 'Market'], ['Artificial Intelligence', 'Artificial Intelligence'], ['Wealth', 'Wealth'],
+];
+
+export default function Profile(props: Props) {
+  const [account, setAccount] = useState<{ uid: string; name: string; email: string; photo?: string } | null | undefined>(undefined);
+  const [saved, setSaved] = useState(0);
+  useEffect(() => onAuthStateChanged(auth, (u) => {
+    setAccount(u ? { uid: u.uid, name: u.displayName || u.email?.split('@')[0] || 'Pengguna', email: u.email || '', photo: u.photoURL || undefined } : null);
+    fetchBookmarks(u?.uid || null).then((b) => setSaved(b.length)).catch(() => setSaved(0));
+  }), []);
+  if (account === undefined) return <div style={{ minHeight: '100vh', background: 'var(--bg)' }} />;
+  return <ProfileView key={account?.uid || 'tamu'} {...props} user={account || { name: 'Tamu', email: '' }} guest={!account} stats={{ read: 0, saved, comments: 0 }} />;
+}
+
+function ProfileView({
+  user = { name: 'Tamu', email: '' },
+  stats = { read: 0, saved: 0, comments: 0 },
+  guest,
   onBack,
   onUpgrade,
   onHelp,
   onLogout,
-}: Props) {
+}: Props & { guest?: boolean }) {
   const navigate = useNavigate();
   const { mode } = useTheme();
   const [name, setName] = useStored(`pf-name:${user.email}`, user.name);
   const [photo, setPhoto] = useStored(`pf-photo:${user.email}`, user.photo ?? '');
   const [breaking, setBreaking] = useStored(`pf-breaking:${user.email}`, false);
   const [newsletter, setNewsletter] = useStored(`pf-news:${user.email}`, false);
-  const [picked, setPicked] = useStored<string[]>(`pf-cats:${user.email}`, []);
+  const [picked, setPicked] = useStored<string[]>('tn_topics', []);
+  const [filterOpen, setFilterOpen] = useState(false);
+  useEffect(() => { window.dispatchEvent(new Event('topics-updated')); }, [picked]);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -230,16 +251,30 @@ export default function Profile({
 
           <div>
             <h3>Filter Berita</h3>
-            <div className="pf-hint">Kosongkan pilihan untuk menampilkan semua berita.</div>
-            <div className="pf-chips">
-              <button aria-pressed={picked.length === 0} onClick={() => setPicked([])}>Semua Kategori</button>
-              {categories.map((c) => (
-                <button key={c} aria-pressed={picked.includes(c)} onClick={() => toggleCategory(c)}>{c}</button>
-              ))}
-            </div>
+            <button className="pf-row" onClick={() => setFilterOpen(true)}>
+              <span><b>Kategori</b><small>{picked.length ? TOPICS.filter(([v]) => picked.includes(v)).map(([, l]) => l).join(', ') : 'Semua berita'}</small></span>
+              <Icon name="next" />
+            </button>
           </div>
 
-          <button className="pf-out" onClick={onLogout}><Icon name="out" />Keluar</button>
+          {guest
+            ? <button className="pf-up" onClick={() => navigate('/login')}>Masuk</button>
+            : <button className="pf-out" onClick={onLogout ?? (async () => { await signOut(auth); localStorage.removeItem('admin_secret_code'); navigate('/'); })}><Icon name="out" />Keluar</button>}
+
+          {filterOpen && (
+            <div onClick={() => setFilterOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 210, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'flex-end' }}>
+              <div role="dialog" aria-label="Kategori" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0', padding: '20px 20px calc(20px + env(safe-area-inset-bottom, 0px))' }}>
+                <h3>Kategori</h3>
+                <div className="pf-chips">
+                  <button aria-pressed={picked.length === 0} onClick={() => setPicked([])}>Semua</button>
+                  {TOPICS.map(([v, l]) => (
+                    <button key={v} aria-pressed={picked.includes(v)} onClick={() => toggleCategory(v)}>{l}</button>
+                  ))}
+                </div>
+                <button className="pf-up" style={{ width: '100%', marginTop: 20 }} onClick={() => setFilterOpen(false)}>Selesai</button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

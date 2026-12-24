@@ -7,6 +7,7 @@ import {
 } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import { UI } from '../theme';
+import { Person } from './NewsCard';
 import { useTheme } from '../services/themeMode';
 import {
   BookmarkItem, fetchBookmarks, removeBookmark, subscribeToBookmarks
@@ -95,8 +96,8 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
         onClick={e => e.stopPropagation()}
         style={{
           position: 'absolute', top: 0, right: 0, bottom: 0,
-          width: '92%', maxWidth: '420px',
-          background: UI.glassSheet,
+          width: '100%', maxWidth: '480px',
+          background: 'var(--bg)',
           overflowY: 'auto', overscrollBehavior: 'contain',
           touchAction: 'pan-y',
           willChange: 'transform',
@@ -107,7 +108,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
       >
         {/* TOP BAR */}
         <div style={{
-          position: 'sticky', top: 0, background: UI.glassBar, zIndex: 5,
+          position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 5,
           padding: 'calc(env(safe-area-inset-top, 0px) + 8px) 20px 8px',
           minHeight: '64px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -119,8 +120,8 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
             type="button"
             onClick={onClose}
             style={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              minHeight: '44px', padding: '0 4px',
+              background: 'var(--surface)', border: 'none', cursor: 'pointer', borderRadius: '999px',
+              minHeight: '44px', padding: '0 20px',
               fontFamily: UI.font, fontSize: '16px', fontWeight: 500, color: UI.text,
             }}
           >
@@ -160,7 +161,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
                 onClick={() => onNavigate('/')}
                 style={{
                   marginTop: '24px', minHeight: '48px', padding: '0 24px',
-                  background: '#fff', color: '#000', border: 'none', borderRadius: '12px',
+                  background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '999px',
                   fontFamily: UI.font, fontSize: '15px', fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -173,58 +174,27 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
                 {items.length} artikel tersimpan
               </p>
 
-              {visible.map((bm) => (
-                <div
-                  key={bm.id}
-                  style={{
-                    display: 'flex', gap: '14px', alignItems: 'flex-start',
-                    padding: '14px 0',
-                  }}
-                >
-                  <img
-                    src={bm.imageUrl}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    width={76}
-                    height={76}
-                    onClick={() => onNavigate(`/news/${bm.id}`)}
-                    style={{
-                      width: '76px', height: '76px', borderRadius: '12px',
-                      objectFit: 'cover', flexShrink: 0, background: '#111', cursor: 'pointer',
-                    }}
-                  />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: '13px', fontWeight: 500, color: UI.textSoft, margin: '0 0 4px' }}>
-                      {bm.category}
-                    </p>
-                    <p
-                      onClick={() => onNavigate(`/news/${bm.id}`)}
-                      style={{
-                        fontSize: '16px', fontWeight: 500, color: UI.text, lineHeight: 1.35,
-                        margin: 0, cursor: 'pointer',
-                        display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-                      }}
-                    >
-                      {bm.title}
-                    </p>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-                      <span style={{ fontSize: '13px', color: UI.textMute }}>{formatDate(bm.publishedAt)}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(bm.id)}
-                        style={{
-                          background: 'none', border: 'none', cursor: 'pointer',
-                          minHeight: '40px', padding: '0 0 0 14px',
-                          fontFamily: UI.font, fontSize: '14px', fontWeight: 500, color: UI.danger,
-                        }}
-                      >
-                        Hapus
-                      </button>
-                    </div>
+              {Array.from(new Set(visible.map(b => b.category))).map(cat => (
+                <section key={cat} style={{ marginTop: '26px' }}>
+                  <h2 style={{ fontSize: '18px', margin: '0 0 12px', color: UI.text }}>{cat}</h2>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', borderRadius: '24px', overflow: 'hidden' }}>
+                    {visible.filter(b => b.category === cat).map(bm => (
+                      <article key={bm.id} style={{ background: 'var(--surface)', borderRadius: '6px', padding: '16px' }}>
+                        <div onClick={() => onNavigate(`/news/${bm.id}`)} style={{ display: 'flex', gap: '14px', cursor: 'pointer' }}>
+                          <img src={bm.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ width: '76px', height: '76px', borderRadius: '16px', objectFit: 'cover', flexShrink: 0 }} />
+                          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <div style={{ fontSize: '16px', lineHeight: 1.45, color: UI.text, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{bm.title}</div>
+                            <Person name={bm.author} />
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '12px' }}>
+                          <span style={{ fontSize: '14px', color: UI.textMute }}>{formatDate(bm.publishedAt)}</span>
+                          <button type="button" onClick={() => handleDelete(bm.id)} style={{ height: '40px', padding: '0 20px', borderRadius: '999px', border: 'none', background: 'var(--surface2)', color: UI.danger, fontFamily: UI.font, fontSize: '14px', cursor: 'pointer' }}>Hapus</button>
+                        </div>
+                      </article>
+                    ))}
                   </div>
-                </div>
+                </section>
               ))}
 
               {items.length > limit && (

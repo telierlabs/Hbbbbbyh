@@ -97,7 +97,7 @@ const CountryNews: React.FC<CountryNewsProps> = ({ articles }) => {
         {/* DIVIDER */}
         <div style={{ background: '#f5f5f7', lineHeight: 0 }}>
           <svg viewBox="0 0 1440 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style={{ display: 'block', width: '100%', height: '65px' }}>
-            <path d="M0,140 L0,35 L700,35 Q780,35 820,8 Q850,0 1440,0 L1440,140 Z" fill="#000" />
+            <path d="M0,140 L0,35 L700,35 Q780,35 820,8 Q850,0 1440,0 L1440,140 Z" fill="var(--bg)" />
           </svg>
         </div>
 

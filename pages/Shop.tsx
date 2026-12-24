@@ -70,7 +70,7 @@ export const getProductsByArticleTag = (articleCategory: string): ShopProduct[] 
 
 // Warna: ikut token bersama di theme.ts supaya konsisten dengan halaman lain
 const C = {
-  bg:     '#000',
+  bg:     'var(--bg)',
   s1:     '#111',
   s2:     '#181818',
   border: 'var(--line)',
@@ -222,7 +222,7 @@ const Shop: React.FC = () => {
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
-    meta.content = '#000000';
+    meta.content = document.documentElement.dataset.theme === 'light' ? '#ffffff' : '#121212';
     document.documentElement.style.backgroundColor = 'var(--bg)';
     document.body.style.backgroundColor = 'var(--bg)';
     window.scrollTo(0, 0);

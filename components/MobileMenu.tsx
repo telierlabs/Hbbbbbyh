@@ -53,9 +53,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
           onClick={onClose}
           style={{
             position: 'fixed', inset: 0, zIndex: 190,
-            background: UI.scrim,
-            backdropFilter: UI.blur,
-            WebkitBackdropFilter: UI.blur,
+            background: 'rgba(0,0,0,0.5)',
             touchAction: 'none',
           }}
         />
@@ -68,9 +66,9 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
         aria-label="Menu"
         style={{
           position: 'fixed', top: 0, right: 0, bottom: 0,
-          width: '88%', maxWidth: '380px',
+          width: '62%', minWidth: '240px', maxWidth: '320px',
           zIndex: 191,
-          background: UI.glassMenu,
+          background: 'var(--bg)',
           overflowY: 'auto',
           overscrollBehavior: 'contain',
           transform: isOpen ? 'translate3d(0,0,0)' : 'translate3d(100%,0,0)',
@@ -122,7 +120,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 }}
               >
                 <span style={{
-                  fontSize: '20px', fontWeight: 500,
+                  fontSize: '17px', fontWeight: 500,
                   color: active ? UI.text : UI.textDim,
                   letterSpacing: '-0.01em',
                 }}>
@@ -156,7 +154,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 }}
               >
                 <span style={{
-                  fontSize: '17px', fontWeight: 400,
+                  fontSize: '15px',
                   color: active ? UI.text : UI.textDim,
                 }}>
                   {label}
