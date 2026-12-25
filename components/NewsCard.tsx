@@ -6,7 +6,7 @@ import { auth } from '../services/firebase';
 import { NewsArticle } from '../types';
 import { fetchViews, formatViews, saveBookmark, removeBookmark, isBookmarked, BookmarkItem } from '../services/articleService';
 
-export type CardVariant = 'featured' | 'small' | 'horizontal' | 'default';
+export type CardVariant = 'featured' | 'small' | 'horizontal' | 'feed' | 'default';
 interface NewsCardProps { article: NewsArticle; variant?: CardVariant; }
 
 const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
@@ -271,9 +271,32 @@ const DefaultCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
   );
 };
 
+// Kartu besar (Berita Lainnya): foto, judul, penulis, tanggal, lalu baris ikon.
+const FeedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
+  <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden' }}>
+    <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer" loading="lazy" decoding="async" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />
+    <div style={{ padding: '14px 16px 12px' }}>
+      <div style={{ ...m, fontSize: '16px', color: 'var(--text)', lineHeight: 1.45, marginBottom: '12px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+        <Person name={article.author} />
+        <span style={{ ...m, fontSize: '11px', color: 'var(--mute)', whiteSpace: 'nowrap' }}>{formatDate(article.publishedAt)}, {new Date(article.publishedAt).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' })}</span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '8px' }}>
+        <ViewsBadge articleId={article.id} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginLeft: 'auto', marginRight: '-8px' }}>
+          <ListenIcon article={article} />
+          <ShareIconButton article={article} />
+          <BmBtn article={article} style={{ margin: 0 }} />
+        </div>
+      </div>
+    </div>
+  </Link>
+);
+
 const NewsCard: React.FC<NewsCardProps> = ({ article, variant = 'default' }) => {
   if (variant === 'featured') return <FeaturedCard article={article} />;
   if (variant === 'small') return <SmallCard article={article} />;
+  if (variant === 'feed') return <FeedCard article={article} />;
   if (variant === 'horizontal') return <HorizontalCard article={article} />;
   return <DefaultCard article={article} />;
 };

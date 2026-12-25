@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
+import { useSmoothLocation } from './services/transition';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Newsletter from './pages/Newsletter';
-import { TtsDock } from './components/ArticleActions';
 import { stopSpeech } from './services/tts';
 import Timelines from './pages/Timelines';
 import Header from './components/Header';
@@ -74,29 +74,11 @@ const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch }) => {
 });
 
 const AppContent = () => {
-  const location = useLocation();
+  // `location` di sini = halaman yang sedang tampil (ganti lewat crossfade)
   const [articles,     setArticles]     = useState<NewsArticle[]>([]);
   const [loading,      setLoading]      = useState(true);
   const [searchQuery,  setSearchQuery]  = useState('');
-  const navType = useNavigationType();
-
-  // Tombol kembali: balik ke posisi scroll terakhir, bukan loncat ke atas
-  useEffect(() => {
-    const key = `tn_y:${location.key}`;
-    let timer = 0;
-    if (navType === 'POP') {
-      const y = Number(sessionStorage.getItem(key) || 0);
-      if (y) timer = window.setTimeout(() => window.scrollTo(0, y), 60);
-    } else window.scrollTo(0, 0);
-    let last = 0;
-    const save = () => { last = window.scrollY; };
-    const t0 = window.setTimeout(() => window.addEventListener('scroll', save, { passive: true }), 120);
-    return () => {
-      clearTimeout(timer); clearTimeout(t0);
-      window.removeEventListener('scroll', save);
-      sessionStorage.setItem(key, String(last));
-    };
-  }, [location.key, loading]);
+  const location = useSmoothLocation();
 
   const isHomePage   = location.pathname === '/';
   const isNewsDetail = location.pathname.startsWith('/news/');
@@ -168,9 +150,8 @@ const AppContent = () => {
       <ChromeLayer showChrome={!isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} />
 
       <main className={`flex-grow ${isDarkPage ? 'tn-dark' : 'tn-light'} ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
-        {isHomePage && <TtsDock />}
         <div key={location.pathname} className="tn-page">
-        <Routes>
+        <Routes location={location}>
           <Route path="/"                element={<Home articles={articles} searchQuery={searchQuery} />} />
           {/* Kategori punya halaman sendiri; kalau sedang search, tetap pakai hasil pencarian di Home */}
           <Route path="/category/:categoryName" element={searchQuery.trim() ? <Home articles={articles} searchQuery={searchQuery} /> : <Category articles={articles} />} />

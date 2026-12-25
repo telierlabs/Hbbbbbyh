@@ -20,6 +20,36 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
   const touchStartY = useRef(0);
 
   const current = items[idx];
+  const [saving, setSaving] = useState(false);
+
+  // Tombol back HP menutup foto, bukan pindah halaman
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!window.history.state?.tnViewer) window.history.pushState({ ...window.history.state, tnViewer: true }, '');
+    const pop = () => closeRef.current();
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, []);
+  const close = () => window.history.back();
+
+  const download = async () => {
+    if (saving) return; setSaving(true);
+    try {
+      const res = await fetch(current.url, { referrerPolicy: 'no-referrer' });
+      if (!res.ok) throw new Error('gagal');
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const ext = (blob.type.split('/')[1] || (current.type === 'video' ? 'mp4' : 'jpg')).replace('jpeg', 'jpg');
+      link.href = href; link.download = `teliernews-${Date.now()}.${ext}`;
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 4000);
+    } catch {
+      // server gambar menolak diunduh langsung: buka file aslinya, simpan dari sana
+      window.open(current.url, '_blank', 'noopener');
+    } finally { setSaving(false); }
+  };
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -28,7 +58,7 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') close();
       if (e.key === 'ArrowRight') go(1);
       if (e.key === 'ArrowLeft') go(-1);
     };
@@ -50,7 +80,7 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
         display: 'flex', flexDirection: 'column',
         animation: 'iv-in 0.2s ease',
       }}
-      onClick={() => { if (!zoomed) onClose(); }}
+      onClick={() => { if (!zoomed) close(); }}
     >
       <style>{`
         @keyframes iv-in { from{opacity:0} to{opacity:1} }
@@ -87,8 +117,13 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
               }
             </button>
           )}
+          <button type="button" aria-label="Unduh" onClick={download}
+            style={{ height: '36px', padding: '0 16px', borderRadius: '999px', background: '#fff', border: 'none', color: '#111', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontFamily: "'Montserrat', sans-serif" }}>
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
+            {saving ? 'Mengunduh' : 'Unduh'}
+          </button>
           <button
-            onClick={onClose}
+            aria-label="Tutup" onClick={close}
             style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
           >
             <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -105,7 +140,7 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
           const dx = e.changedTouches[0].clientX - touchStartX.current;
           const dy = Math.abs(e.changedTouches[0].clientY - touchStartY.current);
           if (Math.abs(dx) > 50 && dy < 80 && !zoomed) go(dx < 0 ? 1 : -1);
-          if (dy > 100 && Math.abs(dx) < 50) onClose();
+          if (dy > 100 && Math.abs(dx) < 50) close();
         }}
       >
         {current.type === 'image' ? (

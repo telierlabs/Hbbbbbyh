@@ -5,10 +5,11 @@ import { articleText, stopSpeech, toggleSpeech, ttsSupported, useTts } from '../
 const font = "'Montserrat', sans-serif";
 const base: React.CSSProperties = { border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontFamily: font, padding: 0 };
 
-export const EarbudsIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
+export const HeadphoneIcon: React.FC<{ size?: number }> = ({ size = 21 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-    <path d="M10 7.5a3.5 3.5 0 10-3.5 3.5H7v8a1.5 1.5 0 003 0z" />
-    <path d="M14 7.5a3.5 3.5 0 113.5 3.5H17v8a1.5 1.5 0 01-3 0z" />
+    <path d="M4 15v-3a8 8 0 0116 0v3" />
+    <rect x="3.5" y="13.5" width="4.5" height="7" rx="2.2" />
+    <rect x="16" y="13.5" width="4.5" height="7" rx="2.2" />
   </svg>
 );
 const PauseIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5" /><rect x="14" y="5" width="4" height="14" rx="1.5" /></svg>;
@@ -30,8 +31,8 @@ export const ListenIcon: React.FC<{ article: NewsArticle }> = ({ article }) => {
   return (
     <button type="button" aria-label={playing ? 'Jeda' : 'Dengarkan berita'}
       onClick={e => { halt(e); toggleSpeech(article.id, articleText(article)); }}
-      style={{ ...base, width: 36, height: 36, borderRadius: '50%', background: mine ? 'var(--text)' : 'transparent', color: mine ? 'var(--bg)' : 'var(--mute)' }}>
-      {playing ? <PauseIcon /> : <EarbudsIcon />}
+      style={{ ...base, width: 36, height: 36, borderRadius: '50%', background: 'transparent', color: mine ? 'var(--text)' : 'var(--mute)' }}>
+      {playing ? <PauseIcon /> : <HeadphoneIcon />}
     </button>
   );
 };
@@ -62,7 +63,7 @@ export const ListenPill: React.FC<{ id: string; text: string }> = ({ id, text })
     <>
       <button type="button" onClick={() => toggleSpeech(id, text)}
         style={{ ...base, flex: 1, minWidth: 0, height: 46, gap: 8, borderRadius: 999, position: 'relative', overflow: 'hidden', background: 'var(--text)', color: 'var(--bg)', fontSize: 14, whiteSpace: 'nowrap' }}>
-        {playing ? <PauseIcon /> : mine ? <PlayIcon /> : <EarbudsIcon />}
+        {playing ? <PauseIcon /> : mine ? <PlayIcon /> : <HeadphoneIcon size={19} />}
         {playing ? 'Jeda' : mine ? 'Lanjut' : 'Dengarkan'}
         {mine && <span style={{ position: 'absolute', left: 0, bottom: 0, height: 4, width: `${progress}%`, background: 'var(--mute)', transition: 'width .4s' }} />}
       </button>
@@ -72,17 +73,5 @@ export const ListenPill: React.FC<{ id: string; text: string }> = ({ id, text })
         </button>
       )}
     </>
-  );
-};
-
-// Pil kecil melayang di Home: supaya suara bisa distop walau kartunya sudah ke-scroll.
-export const TtsDock: React.FC = () => {
-  const tts = useTts();
-  if (tts.status === 'idle') return null;
-  return (
-    <button type="button" onClick={stopSpeech}
-      style={{ ...base, position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))', zIndex: 60, height: 44, gap: 10, padding: '0 20px', borderRadius: 999, background: 'var(--text)', color: 'var(--bg)', fontSize: 13, whiteSpace: 'nowrap', boxShadow: '0 8px 24px rgba(0,0,0,.35)' }}>
-      <EarbudsIcon size={17} /> Stop suara
-    </button>
   );
 };

@@ -13,7 +13,7 @@ const TimelineCards: React.FC<{ articles: NewsArticle[]; excludeId?: string; tit
   const pad = inline ? '0' : '20px'; // inline = dipakai di dalam halaman yang sudah punya padding sendiri
 
   return (
-    <div style={inline ? { marginBottom: '36px' } : { background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--line)' }}>
+    <div style={inline ? { marginBottom: '36px' } : { background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px' }}>
       <div className="tn-container" style={{ padding: `0 ${pad} 12px` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span className="tn-sec-header" style={TX.sec}>{title}</span>

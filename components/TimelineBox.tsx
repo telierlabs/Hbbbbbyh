@@ -29,7 +29,7 @@ export const TimelineBox: React.FC<{ timeline: Timeline; currentArticleId: strin
 
   return (
     <div style={{ border: 'none', borderRadius: '14px', overflow: 'hidden', marginTop: '12px', fontFamily: F }}>
-      <div onClick={() => setOpen(!open)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '14px 16px', background: 'var(--surface)', borderBottom: open ? '1px solid var(--line)' : 'none', cursor: 'pointer' }}>
+      <div onClick={() => setOpen(!open)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '14px 16px', background: 'var(--surface)', cursor: 'pointer' }}>
         <div style={{ minWidth: 0 }}>
           <span style={{ fontSize: '12px', fontWeight: 600, background: INK, color: 'var(--bg)', padding: '4px 10px', borderRadius: '6px' }}>News Timeline</span>
           <p style={{ fontSize: '16px', fontWeight: 600, color: INK, margin: '10px 0 0', lineHeight: 1.4 }}>{timeline.title}</p>

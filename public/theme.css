@@ -28,4 +28,7 @@ img{max-width:100%}
 /* pindah halaman: pudar halus, tanpa gerakan "jatuh" */
 @keyframes tn-page-in{from{opacity:0}to{opacity:1}}
 .tn-page{animation:tn-page-in .24s ease-out}
+/* browser modern: halaman lama memudar ke halaman baru, tidak kedip kosong */
+html.tn-vt .tn-page{animation:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:ease}
 button,[role=button],a{-webkit-tap-highlight-color:transparent}

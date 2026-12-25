@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { NewsArticle, ArticlePage, CarouselItem } from '../types';
 import { ListenPill, ShareIconButton } from '../components/ArticleActions';
-import { BmBtn } from '../components/NewsCard';
+import NewsCard, { BmBtn } from '../components/NewsCard';
 import { articleText } from '../services/tts';
 import ArticleComments from '../components/ArticleComments';
 import { askAboutArticle, generateInsightPoints } from '../services/geminiService';
@@ -184,10 +184,10 @@ const ArticleCarousel: React.FC<{
       {items.length > 1 && idx > 0 && <button onClick={() => go(idx - 1)} style={{ position: 'absolute', top: '50%', left: '12px', transform: 'translateY(-50%)', width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 3 }}><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg></button>}
       {items.length > 1 && idx < items.length - 1 && <button onClick={() => go(idx + 1)} style={{ position: 'absolute', top: '50%', right: '12px', transform: 'translateY(-50%)', width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 3 }}><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg></button>}
       {items.length > 1 && <div style={{ position: 'absolute', bottom: '14px', right: '16px', display: 'flex', gap: '5px', zIndex: 3 }}>{items.map((_, i) => <div key={i} onClick={() => go(i)} style={{ width: i === idx ? '16px' : '5px', height: '5px', borderRadius: i === idx ? '3px' : '50%', background: i === idx ? '#fff' : 'rgba(255,255,255,0.4)', transition: 'all 0.2s', cursor: 'pointer' }} />)}</div>}
-      <div style={{ position: 'absolute', inset: 0, zIndex: 2 }} onTouchStart={e => { touchStartX.current = e.touches[0].clientX; }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchStartX.current; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); }} />
+      <span style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 3, fontSize: '12px', color: '#fff', background: 'rgba(0,0,0,0.65)', borderRadius: '999px', padding: '6px 14px', pointerEvents: 'none' }}>{category}</span>
+      <div role="button" aria-label="Buka foto" onClick={() => onOpenViewer(idx)} style={{ position: 'absolute', inset: 0, zIndex: 2, cursor: 'pointer' }} onTouchStart={e => { touchStartX.current = e.touches[0].clientX; }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchStartX.current; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); }} />
     </div>
-    <span style={{ display: 'inline-block', fontSize: '12px', color: 'var(--dim)', background: 'var(--surface)', borderRadius: '999px', padding: '6px 14px', margin: '14px 20px 10px' }}>{category}</span>
-    <h1 style={{ fontSize: '22px', lineHeight: 1.35, color: 'var(--text)', margin: '0 20px' }}>{title}</h1>
+    <h1 style={{ fontSize: '22px', lineHeight: 1.35, color: 'var(--text)', margin: '16px 20px 0' }}>{title}</h1>
     </div>
   );
 };
@@ -341,7 +341,7 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
           {p.blocks.filter(b => b.type === 'text').map((b, bi) => <RichTextBlock key={bi} html={b.content} prefs={prefs} />)}
         </section>
       ))}
-      <div style={{ display: 'flex', gap: '10px', marginTop: '28px', paddingTop: '20px', borderTop: '1px solid var(--line)' }}>
+      <div style={{ display: 'flex', gap: '10px', marginTop: '28px', paddingTop: '20px' }}>
         <button onClick={() => go(idx - 1)} disabled={idx === 0} style={{ flex: 1, padding: '12px', border: 'none', borderRadius: '12px', background: 'var(--bg)', fontSize: '13px', fontWeight: 600, color: 'var(--text)', cursor: idx === 0 ? 'default' : 'pointer', opacity: idx === 0 ? 0.3 : 1, fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
           <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>Sebelumnya
         </button>
@@ -558,18 +558,10 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
         <AdBanner />
 
         {relatedArticles.length > 0 && (
-          <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--line)' }}>
-            <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '16px' }}>Berita Lainnya</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {relatedArticles.map(related => (
-                <Link key={related.id} to={`/news/${related.id}`} style={{ textDecoration: 'none', display: 'flex', gap: '12px', alignItems: 'center' }}>
-                  <img src={related.imageUrl} alt={related.title} referrerPolicy="no-referrer" style={{ width: '112px', height: '63px', borderRadius: '12px', objectFit: 'cover', flexShrink: 0, cursor: 'pointer' }} />
-                  <div>
-                    <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--mute)' }}>{related.category}</span>
-                    <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, margin: '3px 0 0', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{related.title}</p>
-                  </div>
-                </Link>
-              ))}
+          <div style={{ marginTop: '40px' }}>
+            <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>Berita Lainnya</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              {relatedArticles.map(related => <NewsCard key={related.id} article={related} variant="feed" />)}
             </div>
             {ordered.length > relLimit && <AutoMore onMore={() => setRelLimit(n => n + 8)} />}
           </div>

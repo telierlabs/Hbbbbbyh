@@ -8,7 +8,7 @@ import { TX } from '../theme';
 const WorldQuiz: React.FC = () => {
   const navigate = useNavigate();
   return (
-    <div style={{ background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--line)' }}>
+    <div style={{ background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px' }}>
       <div className="tn-container" style={{ padding: '0 20px 12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
           <span className="tn-sec-header" style={TX.sec}>World Quiz</span>

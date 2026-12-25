@@ -134,7 +134,7 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
   };
 
   return (
-    <div style={{ marginTop: '40px', paddingTop: '32px', borderTop: '1px solid var(--line)', fontFamily: F }}>
+    <div style={{ marginTop: '40px', fontFamily: F }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
         <span style={{ fontSize: '18px', fontWeight: 600, color: INK }}>Diskusi</span>
         {comments.length > 0 && (

@@ -251,9 +251,9 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {/* STATS + EMAIL */}
             <div style={{ background: 'var(--bg)' }}>
               <div className="tn-container">
-                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-30px', position: 'relative', zIndex: 2 }}>
+                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-36px', position: 'relative', zIndex: 2 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: '16px' }}>
-                    <div style={{ flex: 1, minWidth: 0, paddingTop: '44px' }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       {!subscribed ? (
                         <div className="tn-subscribe-box" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
                           <span aria-hidden="true" style={{ ...m, visibility: 'hidden', height: 0, overflow: 'hidden', marginBottom: '-8px', fontSize: 'clamp(28px,8vw,52px)', letterSpacing: '-0.01em', lineHeight: 1 }}>DIMENSION</span>
@@ -437,7 +437,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
 
             {/* BERITA SEBELUMNYA — berita lama, di bawah Newsletter */}
             {olderArticles.length > 0 && (
-              <div style={{ background: 'var(--bg)', padding: '28px 20px 80px', borderTop: '1px solid var(--line)' }}>
+              <div style={{ background: 'var(--bg)', padding: '28px 20px 80px' }}>
                 <div className="tn-container">
                   <SecHeader label="Berita Sebelumnya" />
                   <div className="tn-feed-columns">
@@ -468,7 +468,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {categoryName && !isSearching && (
               <>
                 <NewsletterStrip flush={false} />
-                <div style={{ borderTop: '1px solid var(--line)', paddingTop: '24px', marginBottom: '20px' }}>
+                <div style={{ marginBottom: '20px' }}>
                   <h1 style={{ ...m, color: UI.text, fontSize: 'clamp(24px,5vw,34px)', fontWeight: 600, textTransform: 'capitalize', marginBottom: '6px' }}>
                     {categoryName.replace(/%20/g, ' ')}
                   </h1>
