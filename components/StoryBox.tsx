@@ -5,7 +5,7 @@ import { TimelineItem, formatClock, dayLabel } from '../services/storyService';
 
 // Komponen lini masa untuk halaman detail artikel (halaman ini terang/putih).
 
-const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
+const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 
 // Chip kecil di atas artikel: "Bagian dari: ..., N update"
 export const StoryChip: React.FC<{ story: Story; count: number }> = ({ story, count }) => (

@@ -1,12 +1,14 @@
+import AutoMore from '../components/AutoMore';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { NewsArticle, ArticlePage, CarouselItem } from '../types';
-import ShareButton from '../components/ShareButton';
+import { ListenPill, ShareIconButton } from '../components/ArticleActions';
+import { BmBtn } from '../components/NewsCard';
+import { articleText } from '../services/tts';
 import ArticleComments from '../components/ArticleComments';
 import { askAboutArticle, generateInsightPoints } from '../services/geminiService';
 import { incrementViews, subscribeToViews, formatViews } from '../services/articleService';
 import ImageViewer, { MediaItem } from '../components/ImageViewer';
-import VoiceReader from '../components/VoiceReader';
 import { getArticleTimeline } from '../timeline';
 import DataBlockView, { isDataBlock, blockToText } from '../components/DataBlocks';
 import { TimelineChip, TimelineBox, TimelineNav } from '../components/TimelineBox';
@@ -20,7 +22,7 @@ const fontMap: Record<string, string> = {
   lora: "'Lora', serif",
   slab: "'Roboto Slab', serif",
   sans: "'Montserrat', sans-serif",
-  mono: "'Share Tech Mono', monospace",
+  mono: "'Montserrat', sans-serif",
 };
 const sizeMap: Record<string, string> = { sm: '14px', md: '16px', lg: '18px', xl: '20px' };
 const lhMap: Record<string, string> = { tight: '1.5', normal: '1.85', loose: '2.2' };
@@ -31,71 +33,40 @@ const loadPrefs = (): ReadingPrefs => {
 };
 const savePrefs = (p: ReadingPrefs) => localStorage.setItem('tn_reading_prefs', JSON.stringify(p));
 
-const ReadingPrefsBar: React.FC<{ prefs: ReadingPrefs; onChange: (p: ReadingPrefs) => void }> = ({ prefs, onChange }) => {
+const ReadingPrefsPanel: React.FC<{ prefs: ReadingPrefs; onChange: (p: ReadingPrefs) => void }> = ({ prefs, onChange }) => {
   const set = (k: keyof ReadingPrefs, v: string) => {
     const next = { ...prefs, [k]: v };
     onChange(next); savePrefs(next);
   };
-
-  const btnBase: React.CSSProperties = {
-    padding: '4px 11px', border: 'none', borderRadius: '20px',
-    background: 'transparent', fontSize: '11px', cursor: 'pointer',
-    fontFamily: "'Montserrat',sans-serif", color: 'var(--mute)', transition: 'all 0.15s',
-    flexShrink: 0, whiteSpace: 'nowrap',
-  };
-  const btnActive: React.CSSProperties = { ...btnBase, background: 'var(--text)', color: 'var(--bg)', borderColor: '#111' };
-  const iconBtn: React.CSSProperties = {
-    width: '28px', height: '28px', border: 'none', borderRadius: '8px',
-    background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center',
-    cursor: 'pointer', color: 'var(--mute)', flexShrink: 0, transition: 'all 0.15s',
-  };
-  const iconBtnActive: React.CSSProperties = { ...iconBtn, background: 'var(--text)', color: 'var(--bg)', borderColor: '#111' };
-  const divider = <div style={{ width: '1px', height: '20px', background: 'var(--surface2)', flexShrink: 0 }} />;
-
-  const fonts = [
-    { key: 'georgia', label: 'Georgia', style: { fontFamily: "'Georgia',serif" } },
-    { key: 'lora', label: 'Lora', style: { fontFamily: "'Lora',serif" } },
-    { key: 'slab', label: 'Slab', style: { fontFamily: "'Roboto Slab',serif" } },
-    { key: 'sans', label: 'Modern', style: { fontFamily: "'Montserrat',sans-serif" } },
-    { key: 'mono', label: 'Mono', style: { fontFamily: "'Share Tech Mono',monospace" } },
+  const rows: { key: keyof ReadingPrefs; label: string; options: { value: string; label: string; style?: React.CSSProperties }[] }[] = [
+    { key: 'font', label: 'Jenis huruf', options: [
+      { value: 'georgia', label: 'Georgia', style: { fontFamily: fontMap.georgia } },
+      { value: 'lora', label: 'Lora', style: { fontFamily: fontMap.lora } },
+      { value: 'slab', label: 'Slab', style: { fontFamily: fontMap.slab } },
+      { value: 'sans', label: 'Modern', style: { fontFamily: fontMap.sans } },
+    ] },
+    { key: 'size', label: 'Ukuran teks', options: ['sm', 'md', 'lg', 'xl'].map((v, i) => ({ value: v, label: 'A', style: { fontSize: `${[13, 15, 18, 21][i]}px` } })) },
+    { key: 'lh', label: 'Jarak baris', options: [{ value: 'tight', label: 'Rapat' }, { value: 'normal', label: 'Normal' }, { value: 'loose', label: 'Longgar' }] },
   ];
-
   return (
-    <>
-      <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Roboto+Slab:wght@300;400;600&display=swap" rel="stylesheet" />
-      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 0', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', overflowX: 'auto', scrollbarWidth: 'none', marginBottom: '4px' }}>
-        <style>{`div::-webkit-scrollbar{display:none}`}</style>
-        {fonts.map(f => (
-          <button key={f.key} onClick={() => set('font', f.key)}
-            style={{ ...(prefs.font === f.key ? btnActive : btnBase), ...f.style }}>
-            {f.label}
-          </button>
-        ))}
-        {divider}
-        {(['sm','md','lg','xl'] as const).map((s, i) => {
-          const sizes = [12, 14, 16, 18];
-          return (
-            <button key={s} onClick={() => set('size', s)}
-              style={prefs.size === s ? iconBtnActive : iconBtn}
-              title={['Kecil','Sedang','Besar','Ekstra'][i]}>
-              <span style={{ fontSize: `${sizes[i]}px`, fontWeight: 700, lineHeight: 1 }}>A</span>
-            </button>
-          );
-        })}
-        {divider}
-        {(['tight','normal','loose'] as const).map(l => (
-          <button key={l} onClick={() => set('lh', l)}
-            style={prefs.lh === l ? iconBtnActive : iconBtn}
-            title={l === 'tight' ? 'Rapat' : l === 'normal' ? 'Normal' : 'Longgar'}>
-            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.2}>
-              {l === 'tight' && <><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="11" x2="21" y2="11"/><line x1="3" y1="16" x2="21" y2="16"/></>}
-              {l === 'normal' && <><line x1="3" y1="5" x2="21" y2="5"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="19" x2="21" y2="19"/></>}
-              {l === 'loose' && <><line x1="3" y1="4" x2="21" y2="4"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="20" x2="21" y2="20"/></>}
-            </svg>
-          </button>
-        ))}
-      </div>
-    </>
+    <div style={{ background: 'var(--surface)', borderRadius: '24px', padding: '16px', marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      {rows.map(row => (
+        <div key={row.key}>
+          <p style={{ fontSize: '12px', color: 'var(--mute)', margin: '0 0 8px 4px' }}>{row.label}</p>
+          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${row.options.length}, minmax(0, 1fr))`, gap: '6px' }}>
+            {row.options.map(o => {
+              const on = prefs[row.key] === o.value || (row.key === 'font' && o.value === 'sans' && prefs.font === 'mono');
+              return (
+                <button key={o.value} type="button" aria-pressed={on} onClick={() => set(row.key, o.value)}
+                  style={{ height: '40px', padding: 0, border: 'none', borderRadius: '999px', cursor: 'pointer', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", background: on ? 'var(--text)' : 'var(--surface2)', color: on ? 'var(--bg)' : 'var(--text)', ...o.style }}>
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 };
 
@@ -198,8 +169,8 @@ const ArticleCarousel: React.FC<{
   const touchStartX = useRef(0);
   const go = (i: number) => setIdx(Math.max(0, Math.min(items.length - 1, i)));
   return (
-    <div style={{ maxWidth: '680px', margin: '0 auto', padding: '10px 20px 0', boxSizing: 'border-box' }}>
-    <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', overflow: 'hidden', background: 'var(--surface)', borderRadius: '24px' }}>
+    <div style={{ maxWidth: '720px', margin: '0 auto' }}>
+    <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', background: 'var(--surface)' }}>
       <div style={{ display: 'flex', height: '100%', transform: `translateX(-${idx * 100}%)`, transition: 'transform 0.45s cubic-bezier(0.4,0,0.2,1)' }}>
         {items.map((item, i) => (
           <div key={i} style={{ flexShrink: 0, width: '100%', height: '100%', position: 'relative' }}>
@@ -209,14 +180,14 @@ const ArticleCarousel: React.FC<{
           </div>
         ))}
       </div>
-      {items.length > 1 && <div style={{ position: 'absolute', top: '12px', right: '14px', fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: 'rgba(255,255,255,0.7)', background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)', padding: '3px 8px', borderRadius: '10px', zIndex: 3, pointerEvents: 'none' }}>{idx + 1} / {items.length}</div>}
+      {items.length > 1 && <div style={{ position: 'absolute', top: '12px', right: '14px', fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'rgba(255,255,255,0.7)', background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)', padding: '3px 8px', borderRadius: '10px', zIndex: 3, pointerEvents: 'none' }}>{idx + 1} / {items.length}</div>}
       {items.length > 1 && idx > 0 && <button onClick={() => go(idx - 1)} style={{ position: 'absolute', top: '50%', left: '12px', transform: 'translateY(-50%)', width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 3 }}><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg></button>}
       {items.length > 1 && idx < items.length - 1 && <button onClick={() => go(idx + 1)} style={{ position: 'absolute', top: '50%', right: '12px', transform: 'translateY(-50%)', width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 3 }}><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg></button>}
       {items.length > 1 && <div style={{ position: 'absolute', bottom: '14px', right: '16px', display: 'flex', gap: '5px', zIndex: 3 }}>{items.map((_, i) => <div key={i} onClick={() => go(i)} style={{ width: i === idx ? '16px' : '5px', height: '5px', borderRadius: i === idx ? '3px' : '50%', background: i === idx ? '#fff' : 'rgba(255,255,255,0.4)', transition: 'all 0.2s', cursor: 'pointer' }} />)}</div>}
       <div style={{ position: 'absolute', inset: 0, zIndex: 2 }} onTouchStart={e => { touchStartX.current = e.touches[0].clientX; }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchStartX.current; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); }} />
     </div>
-    <p style={{ fontSize: '12px', color: 'var(--mute)', margin: '14px 0 6px' }}>{category}, {new Date(publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-    <h1 style={{ fontSize: '22px', lineHeight: 1.35, color: 'var(--text)', margin: 0 }}>{title}</h1>
+    <span style={{ display: 'inline-block', fontSize: '12px', color: 'var(--dim)', background: 'var(--surface)', borderRadius: '999px', padding: '6px 14px', margin: '14px 20px 10px' }}>{category}</span>
+    <h1 style={{ fontSize: '22px', lineHeight: 1.35, color: 'var(--text)', margin: '0 20px' }}>{title}</h1>
     </div>
   );
 };
@@ -239,20 +210,20 @@ const AIInsight: React.FC<{ article: NewsArticle; fullText: string }> = ({ artic
   }, [article.title, fullText]);
   useEffect(() => { if (!loaded.current && points.length === 0) { loaded.current = true; setTimeout(generate, 800); } }, []);
   return (
-    <div style={{ border: 'none', borderRadius: '14px', overflow: 'hidden', marginTop: '12px' }}>
-      <div onClick={() => setOpen(!open)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'var(--surface)', borderBottom: open ? '1px solid var(--line)' : 'none', cursor: 'pointer' }}>
+    <div style={{ background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden', marginTop: '10px' }}>
+      <div onClick={() => setOpen(!open)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', cursor: 'pointer' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '7px', letterSpacing: '0.2em', background: 'var(--text)', color: 'var(--bg)', padding: '3px 7px', borderRadius: '4px' }}>AI</span>
-          <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>Insight Artikel</span>
+          <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', letterSpacing: '0.2em', background: 'var(--text)', color: 'var(--bg)', padding: '3px 9px', borderRadius: '999px' }}>AI</span>
+          <span style={{ fontSize: '14px', color: 'var(--text)' }}>Insight Artikel</span>
         </div>
         <svg width="14" height="14" fill="none" stroke="#aaa" viewBox="0 0 24 24" strokeWidth={2} style={{ transform: open ? 'rotate(0)' : 'rotate(-90deg)', transition: 'transform 0.2s' }}><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/></svg>
       </div>
-      {open && <div style={{ padding: '16px' }}>
+      {open && <div style={{ padding: '2px 18px 16px' }}>
         {loading && points.length === 0
-          ? <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>{[0,200,400].map(d => <div key={d} style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--surface2)', animation: `dot-pulse 1.2s ease ${d}ms infinite` }} />)}<span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: 'var(--mute)', letterSpacing: '0.1em' }}>Menganalisis artikel...</span></div>
+          ? <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>{[0,200,400].map(d => <div key={d} style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--surface2)', animation: `dot-pulse 1.2s ease ${d}ms infinite` }} />)}<span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em' }}>Menganalisis artikel...</span></div>
           : <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {points.map((p, i) => <div key={i} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}><span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: '#bbb', flexShrink: 0, paddingTop: '2px', width: '16px' }}>0{i + 1}</span><span style={{ fontSize: '13px', color: 'var(--dim)', lineHeight: 1.6 }}>{p}</span></div>)}
-              <div style={{ marginTop: '8px', paddingTop: '10px', borderTop: '1px solid var(--line)' }}><span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#bbb', letterSpacing: '0.1em' }}>Dibuat oleh Cylen AI</span></div>
+              {points.map((p, i) => <div key={i} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}><span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: '#bbb', flexShrink: 0, paddingTop: '2px', width: '16px' }}>0{i + 1}</span><span style={{ fontSize: '13px', color: 'var(--dim)', lineHeight: 1.6 }}>{p}</span></div>)}
+              <div style={{ marginTop: '4px' }}><span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: '#bbb', letterSpacing: '0.1em' }}>Dibuat oleh Cylen AI</span></div>
             </div>}
       </div>}
     </div>
@@ -307,7 +278,7 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
                 <div style={{ position: 'absolute', top: '8px', right: '8px', background: 'rgba(0,0,0,0.5)', borderRadius: '6px', padding: '4px 7px' }}>
                   <svg width="9" height="9" fill="none" stroke="rgba(255,255,255,0.7)" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
                 </div>
-                {block.caption && <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: 'var(--mute)', letterSpacing: '0.1em', textAlign: 'center', marginTop: '8px' }}>{block.caption}</p>}
+                {block.caption && <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', textAlign: 'center', marginTop: '8px' }}>{block.caption}</p>}
               </div>
             );
           }
@@ -321,7 +292,7 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
                       <video src={block.content} style={{ width: '100%', maxHeight: '280px', display: 'block' }} />
                       <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.3)' }}><div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'rgba(255,255,255,0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="18" height="18" fill="#000" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
                     </div>}
-                {block.caption && <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: 'var(--mute)', letterSpacing: '0.1em', textAlign: 'center', padding: '8px 12px', background: 'var(--text)' }}>{block.caption}</p>}
+                {block.caption && <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', textAlign: 'center', padding: '8px 12px', background: 'var(--text)' }}>{block.caption}</p>}
               </div>
             );
           }
@@ -346,7 +317,7 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
         {pages.map((pg, pi) => (
           <section key={pi} data-page={pi + 1}>
             {pages.length > 1 && (
-              <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: '#bbb', letterSpacing: '0.15em', textAlign: 'center', margin: '22px 0 6px' }}>
+              <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: '#bbb', letterSpacing: '0.15em', textAlign: 'center', margin: '22px 0 6px' }}>
                 HALAMAN {pi + 1} / {pages.length}
               </p>
             )}
@@ -358,7 +329,7 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
       <>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', padding: '16px 0 14px' }}>
         <div style={{ display: 'flex', gap: '5px' }}>{pages.map((_, i) => <div key={i} onClick={() => go(i)} style={{ width: i === idx ? '16px' : '5px', height: '5px', borderRadius: i === idx ? '3px' : '50%', background: i === idx ? 'var(--text)' : 'var(--surface2)', transition: 'all 0.2s', cursor: 'pointer' }} />)}</div>
-        <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: '#bbb', letterSpacing: '0.15em' }}>{idx + 1} / {pages.length}</span>
+        <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: '#bbb', letterSpacing: '0.15em' }}>{idx + 1} / {pages.length}</span>
       </div>
       <div onTouchStart={e => { touchStartX.current = e.touches[0].clientX; }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchStartX.current; if (Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1)); }}>
         {renderPage(page)}
@@ -503,9 +474,11 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
   const { id } = useParams<{ id: string }>();
   const article = articles.find(a => a.id === id);
   const [chatMode, setChatMode] = useState(false);
+  const [relLimit, setRelLimit] = useState(8);
   const [views, setViews] = useState<number>(0);
   const [viewer, setViewer] = useState<{ items: MediaItem[]; index: number } | null>(null);
   const [prefs, setPrefs] = useState<ReadingPrefs>(loadPrefs);
+  const [prefsOpen, setPrefsOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -523,11 +496,13 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
   );
 
   const stripHtml = (html: string) => { const tmp = document.createElement('div'); tmp.innerHTML = html; return tmp.textContent || ''; };
-  const fullText = `${article.summary}. ${article.pages ? article.pages.flatMap(p => p.blocks.filter(b => b.type === 'text' || isDataBlock(b.type)).map(b => b.type === 'text' ? stripHtml(b.content) : blockToText(b))).join('. ') : article.contentBlocks ? article.contentBlocks.filter(b => b.type === 'text').map(b => stripHtml(b.content)).join('. ') : article.content}`;
+  const fullText = articleText(article);
 
   const carouselItems: CarouselItem[] = article.carouselItems?.length ? article.carouselItems : [{ type: 'image', url: article.imageUrl }];
   const carouselMediaItems: MediaItem[] = carouselItems.map(c => ({ type: c.type, url: c.url, caption: c.caption }));
-  const relatedArticles = articles.filter(a => a.id !== id).slice(0, 3);
+  const others = articles.filter(a => a.id !== id);
+  const ordered = [...others.filter(a => a.category === article.category), ...others.filter(a => a.category !== article.category)];
+  const relatedArticles = ordered.slice(0, relLimit);
   const timeline = getArticleTimeline(articles, article);
   const hasTimeline = !!timeline && timeline.items.length > 1;
 
@@ -544,35 +519,30 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
         <Link to="/" style={{ display: 'inline-block', fontSize: '13px', fontWeight: 500, color: 'var(--mute)', textDecoration: 'none', margin: '14px 0 12px' }}>← Kembali</Link>
         {hasTimeline && <TimelineChip timeline={timeline!} />}
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '14px', borderBottom: '1px solid var(--line)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700, color: 'var(--bg)', flexShrink: 0 }}>{article.author.charAt(0)}</div>
-            <div>
-              <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text)', margin: 0 }}>{article.author}</p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
-                <p style={{ fontSize: '10px', color: 'var(--mute)', margin: 0 }}>
-                  <time dateTime={article.publishedAt}>{formatWIB(article.publishedAt)}</time>
-                  {article.updatedAt && Date.parse(article.updatedAt) - Date.parse(article.publishedAt) > 60000 && (
-                    <>, Diperbarui <time dateTime={article.updatedAt}>{formatWIB(article.updatedAt)}</time></>
-                  )}
-                </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                  <svg width="11" height="11" fill="none" stroke="#bbb" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                  <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: '#bbb', letterSpacing: '0.05em' }}>{formatViews(views)}</span>
-                </div>
-              </div>
-            </div>
+        <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Roboto+Slab:wght@300;400;600&display=swap" rel="stylesheet" />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', color: 'var(--text)', flexShrink: 0, textTransform: 'uppercase' }}>{article.author.charAt(0)}</div>
+          <div style={{ minWidth: 0 }}>
+            <p style={{ fontSize: '15px', color: 'var(--text)', margin: 0, textTransform: 'capitalize' }}>{article.author}</p>
+            <p style={{ fontSize: '12px', color: 'var(--mute)', margin: '3px 0 0', lineHeight: 1.6 }}>
+              <time dateTime={article.publishedAt}>{formatWIB(article.publishedAt)}</time>
+              <span style={{ marginLeft: '12px', whiteSpace: 'nowrap' }}>{formatViews(views)} dibaca</span>
+              {article.updatedAt && Date.parse(article.updatedAt) - Date.parse(article.publishedAt) > 60000 && (
+                <span style={{ display: 'block' }}>Diperbarui <time dateTime={article.updatedAt}>{formatWIB(article.updatedAt)}</time></span>
+              )}
+            </p>
           </div>
-          <ShareButton title={article.title} url={window.location.href} />
         </div>
 
-        <div style={{ marginTop: '14px' }}>
-          <ReadingPrefsBar prefs={prefs} onChange={setPrefs} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '14px' }}>
+          <ListenPill id={article.id} text={fullText} />
+          <ShareIconButton article={article} size={46} style={{ background: 'var(--surface)', color: 'var(--text)' }} />
+          <button type="button" aria-label="Tampilan baca" aria-expanded={prefsOpen} onClick={() => setPrefsOpen(v => !v)}
+            style={{ width: '46px', height: '46px', borderRadius: '50%', border: 'none', cursor: 'pointer', flexShrink: 0, fontSize: '17px', fontFamily: "'Montserrat', sans-serif", background: prefsOpen ? 'var(--text)' : 'var(--surface)', color: prefsOpen ? 'var(--bg)' : 'var(--text)' }}>Aa</button>
+          <BmBtn article={article} style={{ width: '46px', height: '46px', margin: 0, background: 'var(--surface)', color: 'var(--text)' }} />
         </div>
-
-        <div style={{ marginTop: '10px' }}>
-          <VoiceReader text={fullText} />
-        </div>
+        {prefsOpen && <ReadingPrefsPanel prefs={prefs} onChange={setPrefs} />}
 
         <AIInsight article={article} fullText={fullText} />
 
@@ -593,14 +563,15 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {relatedArticles.map(related => (
                 <Link key={related.id} to={`/news/${related.id}`} style={{ textDecoration: 'none', display: 'flex', gap: '12px', alignItems: 'center' }}>
-                  <img src={related.imageUrl} alt={related.title} referrerPolicy="no-referrer" style={{ width: '72px', height: '52px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0, cursor: 'pointer' }} onClick={e => { e.preventDefault(); setViewer({ items: [{ type: 'image', url: related.imageUrl }], index: 0 }); }} />
+                  <img src={related.imageUrl} alt={related.title} referrerPolicy="no-referrer" style={{ width: '112px', height: '63px', borderRadius: '12px', objectFit: 'cover', flexShrink: 0, cursor: 'pointer' }} />
                   <div>
-                    <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--mute)' }}>{related.category}</span>
+                    <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--mute)' }}>{related.category}</span>
                     <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, margin: '3px 0 0', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{related.title}</p>
                   </div>
                 </Link>
               ))}
             </div>
+            {ordered.length > relLimit && <AutoMore onMore={() => setRelLimit(n => n + 8)} />}
           </div>
         )}
       </article>

@@ -20,11 +20,11 @@ const NewsletterStrip: React.FC<{ flush?: boolean }> = ({ flush = true }) => {
   <div style={{ marginBottom: flush ? '36px' : '28px' }}>
     <div style={{ display: 'flex', alignItems: 'center', marginBottom: '14px' }}>
       <span className="nl-sec" style={TX.sec}>Newsletter</span>
-      <button type="button" onClick={() => navigate('/newsletter')} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--dim)', fontFamily: UI.font, fontSize: '13px', cursor: 'pointer', padding: '6px 0' }}>Lihat semua →</button>
+      <button type="button" onClick={() => navigate('/newsletter')} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--dim)', fontFamily: UI.font, fontSize: '13px', cursor: 'pointer', padding: '6px 0' }}>Lihat semua</button>
     </div>
     <div className="nl-row">
       {NEWSLETTERS.map(nl => (
-        <div key={nl.id} className="nl-pill" onClick={() => navigate('/newsletter')} role="button" tabIndex={0} aria-label={`Newsletter ${nl.name}`} title={nl.name}>
+        <div key={nl.id} className="nl-pill" onClick={() => navigate(`/newsletter/${nl.id}`)} role="button" tabIndex={0} aria-label={`Newsletter ${nl.name}`} title={nl.name}>
           <img src={nl.icon} alt="" loading="lazy" decoding="async" className="nl-img" />
           <span className="nl-shade" />
           <span className="nl-name">{nl.short}</span>

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { NewsArticle } from '../types';
-import NewsCard, { BmBtn, Person, metaStyle } from '../components/NewsCard';
+import NewsCard, { CardActions, Person, metaStyle } from '../components/NewsCard';
 import { formatViews } from '../services/articleService';
 import { getArticleCountry } from '../countries';
 import Globe from '../components/Globe';
@@ -25,7 +25,7 @@ const SecHeader: React.FC<{ label: string; pulse?: boolean; actionLabel?: string
         onClick={onAction}
         style={{ ...m, background: 'none', border: 'none', padding: '8px 0', fontSize: '14px', fontWeight: 500, color: UI.textDim, cursor: 'pointer' }}
       >
-        {actionLabel} →
+        {actionLabel}
       </button>
     )}
   </div>
@@ -219,15 +219,6 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                       </svg>
                     </span><br />NEWS<br />DIMENSION
                   </h1>
-                  {!subscribed ? (
-                    <div className="tn-subscribe-box" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', marginTop: '14px' }}>
-                      <input className="tn-subscribe-input" type="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') handleSubscribe(); }} placeholder="Masukkan email kamu..."
-                        style={{ width: 0, minWidth: '100%', boxSizing: 'border-box', height: '40px', padding: '0 14px', background: '#e7e7ea', border: 'none', borderRadius: '999px', fontSize: '12px', color: '#111', fontFamily: UI.font, outline: 'none' }} />
-                      <button className="tn-subscribe-btn" onClick={handleSubscribe} style={{ height: '32px', padding: '0 16px', background: '#111', color: '#fff', border: 'none', borderRadius: '999px', fontSize: '11px', cursor: 'pointer', fontFamily: UI.font }}>Langganan</button>
-                    </div>
-                  ) : (
-                    <p style={{ ...m, fontSize: '12px', color: '#333', margin: '14px 0 0', maxWidth: '190px' }}>Terima kasih, email kamu tercatat.</p>
-                  )}
                 </div>
 
                 {/* VR IMAGE — tetap nempel bawah (flex-end), TIDAK di-override jadi center */}
@@ -262,7 +253,19 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               <div className="tn-container">
                 <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-30px', position: 'relative', zIndex: 2 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: '16px' }}>
-                    <div style={{ display: 'flex', gap: '24px', flexShrink: 0, textAlign: 'right' }}>
+                    <div style={{ flex: 1, minWidth: 0, paddingTop: '44px' }}>
+                      {!subscribed ? (
+                        <div className="tn-subscribe-box" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+                          <span aria-hidden="true" style={{ ...m, visibility: 'hidden', height: 0, overflow: 'hidden', marginBottom: '-8px', fontSize: 'clamp(28px,8vw,52px)', letterSpacing: '-0.01em', lineHeight: 1 }}>DIMENSION</span>
+                          <input className="tn-subscribe-input" type="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') handleSubscribe(); }} placeholder="Masukkan email kamu..."
+                            style={{ width: 0, minWidth: '100%', boxSizing: 'border-box', height: '40px', padding: '0 14px', background: 'var(--surface)', border: 'none', borderRadius: '999px', fontSize: '12px', color: UI.text, fontFamily: UI.font, outline: 'none' }} />
+                          <button className="tn-subscribe-btn" onClick={() => (email.trim() ? handleSubscribe() : navigate('/subscribe'))} style={{ height: '32px', padding: '0 16px', background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '999px', fontSize: '11px', cursor: 'pointer', fontFamily: UI.font }}>Langganan</button>
+                        </div>
+                      ) : (
+                        <p style={{ ...metaStyle, margin: 0 }}>Terima kasih, email kamu tercatat.</p>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexShrink: 0, textAlign: 'right' }}>
                       <div>
                         <span className="tn-stat-number" style={{ ...TX.num, fontSize: '24px', color: UI.text, letterSpacing: '-0.01em', display: 'block', lineHeight: 1 }}>{articles.length || '—'}</span>
                         <span className="tn-stat-label" style={{ ...m, fontSize: '11px', color: UI.textDim, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Artikel</span>
@@ -301,7 +304,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                         >
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                             <span style={{ ...m, fontSize: '18px', color: 'var(--mute)' }}>{idx + 1}</span>
-                            <BmBtn article={article} />
+                            <CardActions article={article} />
                           </div>
                           <div style={{ ...m, fontSize: '13px', color: UI.text, lineHeight: 1.55, minHeight: '61px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: 'auto' }}>
@@ -407,7 +410,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                           <div style={{ ...m, fontSize: '14px', color: UI.textDim, lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.summary}</div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginTop: 'auto', paddingTop: '6px' }}>
                             <span style={{ ...metaStyle, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{article.author}</span>
-                            <BmBtn article={article} />
+                            <CardActions article={article} />
                           </div>
                         </div>
                       </div>

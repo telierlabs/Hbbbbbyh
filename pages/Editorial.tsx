@@ -8,7 +8,7 @@ const Editorial: React.FC = () => {
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
       <div style={{ maxWidth: 640, margin: '0 auto' }}>
 
-        <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: 10, letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--mute)', marginBottom: 16 }}>
+        <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: 10, letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--mute)', marginBottom: 16 }}>
           Editorial
         </p>
 
@@ -42,7 +42,7 @@ const Editorial: React.FC = () => {
           <p style={{ marginBottom: 8 }}>
             Untuk pertanyaan editorial, kritik, atau saran:
           </p>
-          <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: 13, color: 'var(--text)' }}>
+          <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: 13, color: 'var(--text)' }}>
             editor@teliernews.com
           </p>
         </div>

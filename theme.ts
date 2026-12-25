@@ -6,7 +6,7 @@
 const DARK_EXACT = ['/'];
 const DARK_PREFIX = [
   '/instagram', '/tiktok', '/shop', '/deep-dive', '/world',
-  '/quiz', '/category/', '/timeline/', '/profile', '/subscribe', '/newsletter',
+  '/quiz', '/category/', '/timeline', '/profile', '/subscribe', '/newsletter',
 ];
 
 export const isDarkPath = (pathname: string): boolean =>

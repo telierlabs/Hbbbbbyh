@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { NewsArticle } from '../types';
 import { COUNTRIES, getArticleCountry } from '../countries';
 import Globe from '../components/Globe';
+import AutoMore from '../components/AutoMore';
 import ArticleFeed from '../components/ArticleFeed';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { UI, TX } from '../theme';
@@ -69,17 +70,7 @@ const World: React.FC<WorldProps> = ({ articles }) => {
             ) : (
               <>
                 <ArticleFeed items={latest.slice(0, limit)} />
-                {latest.length > limit && (
-                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
-                    <button
-                      type="button"
-                      onClick={() => setLimit(n => n + PAGE)}
-                      style={{ fontFamily: UI.font, background: 'var(--surface)', color: UI.text, border: 'none', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}
-                    >
-                      Muat lebih banyak ({latest.length - limit})
-                    </button>
-                  </div>
-                )}
+                {latest.length > limit && <AutoMore onMore={() => setLimit(n => n + PAGE)} />}
               </>
             )}
 

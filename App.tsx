@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
 import Newsletter from './pages/Newsletter';
+import { TtsDock } from './components/ArticleActions';
+import { stopSpeech } from './services/tts';
+import Timelines from './pages/Timelines';
 import Header from './components/Header';
 import MobileMenu from './components/MobileMenu';
 import Footer from './components/Footer';
@@ -112,6 +115,7 @@ const AppContent = () => {
 
   useEffect(() => { loadArticles(); }, []);
   useEffect(() => { setSearchQuery(''); }, [location.pathname]);
+  useEffect(() => () => stopSpeech(), [location.pathname]);
 
   const loadArticles = async () => {
     try {
@@ -164,6 +168,7 @@ const AppContent = () => {
       <ChromeLayer showChrome={!isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} />
 
       <main className={`flex-grow ${isDarkPage ? 'tn-dark' : 'tn-light'} ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
+        {isHomePage && <TtsDock />}
         <div key={location.pathname} className="tn-page">
         <Routes>
           <Route path="/"                element={<Home articles={articles} searchQuery={searchQuery} />} />
@@ -183,7 +188,9 @@ const AppContent = () => {
           <Route path="/opini"           element={<Opini />} />
           <Route path="/login"           element={<Login />} />
           <Route path="/profile"         element={<Profile />} />
-          <Route path="/newsletter"      element={<Newsletter />} />
+          <Route path="/newsletter"      element={<Newsletter articles={articles} />} />
+          <Route path="/newsletter/:topic" element={<Newsletter articles={articles} />} />
+          <Route path="/timeline"        element={<Timelines articles={articles} />} />
           <Route path="/subscribe"       element={<Subscribe />} />
           <Route path="/about"           element={<About />} />
           <Route path="/editorial"       element={<Editorial />} />

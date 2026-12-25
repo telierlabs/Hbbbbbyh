@@ -4,7 +4,7 @@ import { NewsArticle, Story } from '../types';
 import { getActiveStories, formatClock, dayLabel } from '../services/storyService';
 
 const m: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
-const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
+const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 
 interface StoryCardsProps { stories: Story[]; articles: NewsArticle[]; }
 

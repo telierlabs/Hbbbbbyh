@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { UI, TX } from '../theme';
 
@@ -81,17 +81,6 @@ const C = {
 };
 const sans: React.CSSProperties = { fontFamily: UI.font };
 
-const Stars: React.FC<{ r: number }> = ({ r }) => (
-  <span style={{ display: 'flex', gap: '1px' }}>
-    {[1,2,3,4,5].map(i => (
-      <svg key={i} width="14" height="14" viewBox="0 0 24 24"
-        fill={i <= Math.round(r) ? '#facc15' : 'none'} stroke="#facc15" strokeWidth={2}>
-        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-      </svg>
-    ))}
-  </span>
-);
-
 export const ProductCard: React.FC<{ product: ShopProduct; compact?: boolean }> = ({ product, compact }) => {
   // 0 = lewat proxy, 1 = URL asli, 2 = gagal semua
   const [stage, setStage] = useState<0 | 1 | 2>(0);
@@ -148,42 +137,17 @@ export const ProductCard: React.FC<{ product: ShopProduct; compact?: boolean }> 
       </div>
 
       {/* Info */}
-      <div style={{ padding: compact ? '12px' : '14px' }}>
-        <p style={{
-          ...TX.title, fontSize: compact ? '15px' : '16px',
-          margin: '0 0 8px',
-          display: '-webkit-box', WebkitLineClamp: 3,
-          WebkitBoxOrient: 'vertical', overflow: 'hidden',
-        }}>
+      <div style={{ padding: '10px 12px 14px' }}>
+        <p style={{ ...sans, fontSize: '13px', lineHeight: 1.45, color: C.text, margin: '0 0 8px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: '38px' }}>
           {product.name}
         </p>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-          <Stars r={product.rating} />
-          <span style={TX.meta}>{product.sold} terjual</span>
+        <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '2px 6px', marginBottom: '6px' }}>
+          <span style={{ ...sans, fontSize: '17px', color: C.text }}>{product.price}</span>
+          {product.priceOri && <span style={{ ...sans, fontSize: '11px', color: C.dim, textDecoration: 'line-through' }}>{product.priceOri}</span>}
         </div>
-
-        {/* Harga */}
-        <div style={{ marginBottom: '14px', display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px 8px' }}>
-          <span style={{ ...TX.num, fontSize: compact ? '18px' : '20px', color: C.text }}>
-            {product.price}
-          </span>
-          {product.priceOri && (
-            <span style={{ ...TX.meta, color: C.dim, textDecoration: 'line-through' }}>
-              {product.priceOri}
-            </span>
-          )}
-        </div>
-
-        {/* Tombol — putih */}
-        <div style={{
-          minHeight: '46px',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: 'var(--text)',
-          borderRadius: '999px',
-          ...sans, fontSize: '15px', fontWeight: 600, color: 'var(--bg)',
-        }}>
-          Beli Sekarang
+        <div style={{ ...sans, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: C.sub }}>
+          <span aria-hidden="true" style={{ color: '#facc15' }}>★</span>{product.rating}
+          <span style={{ marginLeft: '8px' }}>{product.sold} terjual</span>
         </div>
       </div>
     </a>
@@ -197,7 +161,7 @@ export const AffiliateSection: React.FC<{ category: string }> = ({ category }) =
     <div style={{ margin: '40px 0', padding: '20px', background: C.s1, borderRadius: '16px', border: 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <span style={{ ...TX.title, fontSize: '17px' }}>Produk Terkait</span>
-        <a href="/shop" style={{ ...TX.action, textDecoration: 'none' }}>Lihat semua →</a>
+        <a href="/shop" style={{ ...TX.action, textDecoration: 'none' }}>Lihat semua</a>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '10px' }}>
         {products.map(p => <ProductCard key={p.id} product={p} compact />)}
@@ -228,6 +192,20 @@ const Shop: React.FC = () => {
     window.scrollTo(0, 0);
   }, []);
 
+  // Geser mendatar di daftar produk = pindah kategori
+  const touch = useRef({ x: 0, y: 0 });
+  const onStart = (e: React.TouchEvent) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const onEnd = (e: React.TouchEvent) => {
+    const dx = e.changedTouches[0].clientX - touch.current.x;
+    const dy = e.changedTouches[0].clientY - touch.current.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const i = PRODUCT_CATEGORIES.indexOf(activeCat) + (dx < 0 ? 1 : -1);
+    const next = PRODUCT_CATEGORIES[i];
+    if (!next) return;
+    setActiveCat(next);
+    document.querySelectorAll('.shop-pills button')[i]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  };
+
   const goBack = () => {
     if (window.history.length > 1) navigate(-1);
     else navigate('/');
@@ -248,6 +226,8 @@ const Shop: React.FC = () => {
         .cat-pill:active{transform:scale(0.96)}
         .shop-back:active{background:var(--surface2)}
         .shop-pills::-webkit-scrollbar{display:none}
+        .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        @media (min-width:640px){.shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
         .shop-search::placeholder{color:${UI.textMute}}
       `}</style>
 
@@ -340,7 +320,7 @@ const Shop: React.FC = () => {
         </div>
 
         {/* ── GRID ── */}
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '14px 12px 0' }}>
+        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '14px 12px 0', minHeight: '65vh', touchAction: 'pan-y' }} onTouchStart={onStart} onTouchEnd={onEnd}>
           <p style={{ ...TX.meta, margin: '0 0 14px' }}>
             <span style={{ fontVariantNumeric: 'tabular-nums' }}>{filtered.length}</span> produk{activeCat !== 'Semua' ? `, ${activeCat}` : ''}
           </p>
@@ -356,7 +336,7 @@ const Shop: React.FC = () => {
               <p style={{ ...TX.desc, margin: 0 }}>Coba kategori lain</p>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' }}>
+            <div className="shop-grid" style={{ display: 'grid', gap: '10px' }}>
               {filtered.map(p => (
                 <ProductCard key={p.id} product={p} />
               ))}

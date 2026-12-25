@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
+import AutoMore from '../components/AutoMore';
 import ArticleFeed from '../components/ArticleFeed';
 import NewsCard from '../components/NewsCard';
 import HeroCard from '../components/HeroCard';
@@ -93,13 +94,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             ) : (
               <>
                 <ArticleFeed items={feed.slice(0, limit)} />
-                {feed.length > limit && (
-                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
-                    <button type="button" onClick={() => setLimit(n => n + PAGE)} style={{ fontFamily: UI.font, background: 'var(--surface)', color: UI.text, border: 'none', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}>
-                      Muat lebih banyak ({feed.length - limit})
-                    </button>
-                  </div>
-                )}
+                {feed.length > limit && <AutoMore onMore={() => setLimit(n => n + PAGE)} />}
               </>
             )}
 

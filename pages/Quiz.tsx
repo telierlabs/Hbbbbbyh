@@ -77,7 +77,7 @@ const Quiz: React.FC = () => {
                       style={{ textAlign: 'left', background: 'var(--surface)', border: 'none', borderRadius: '24px', padding: '18px 16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', alignItems: 'center', gap: '16px' }}
                     >
                       {/* simbol ikon saja yang memakai font mono, bukan teks */}
-                      <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '28px', color: '#3dff8b', width: '36px', textAlign: 'center', flexShrink: 0 }}>{c.icon}</span>
+                      <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '28px', color: '#3dff8b', width: '36px', textAlign: 'center', flexShrink: 0 }}>{c.icon}</span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ ...TX.title, fontSize: '16px', display: 'block', marginBottom: '4px' }}>{c.title}</span>
                         <span style={{ ...TX.desc, display: 'block' }}>{c.desc}</span>

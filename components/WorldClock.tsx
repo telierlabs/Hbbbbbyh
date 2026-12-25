@@ -27,12 +27,12 @@ const WorldClock: React.FC = () => {
   }, []);
 
   return (
-    <div style={{ background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--line)' }}>
+    <div style={{ background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px' }}>
       <div className="tn-container" style={{ padding: '0 20px 12px' }}>
         <span className="tn-sec-header" style={TX.sec}>World Clock</span>
       </div>
       <div className="tn-container">
-        <div className="wc-row" style={{ display: 'flex', gap: '10px', padding: '0 20px', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+        <div className="wc-row" style={{ display: 'flex', gap: '10px', padding: '0 20px', scrollPadding: '0 20px', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
           {COUNTRIES.map(c => {
             const p = parts(now, c.tz);
             return (
@@ -41,14 +41,11 @@ const WorldClock: React.FC = () => {
                 type="button"
                 className="wc-tile"
                 onClick={() => navigate(`/world/${c.code}`)}
-                style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '168px', textAlign: 'left', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', padding: '16px 14px', cursor: 'pointer', transition: 'border-color 0.2s' }}
-                onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
-                onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
+                style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '168px', textAlign: 'left', background: 'var(--surface)', border: 'none', borderRadius: '24px', padding: '16px 14px', cursor: 'pointer', transition: 'border-color 0.2s' }}
               >
                 <span style={{ ...TX.title, display: 'block', fontSize: '15px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: '10px' }}>{c.name}</span>
                 <span style={{ ...TX.num, display: 'block', fontSize: '30px', lineHeight: 1, color: UI.text, marginBottom: '10px' }}>{p.t}</span>
                 <span style={{ ...TX.meta, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: p.day ? '#3dff8b' : '#6a6a6a', flexShrink: 0 }} />
                   {p.d}
                 </span>
               </button>

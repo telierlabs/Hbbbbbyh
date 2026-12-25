@@ -33,7 +33,7 @@ export const TopStoriesRow: React.FC<{ items: NewsArticle[]; title?: string; sho
   if (items.length === 0) return null;
   return (
     <div style={{ marginBottom: '36px' }}>
-      <ExploreTitle label={title} right={showAll ? 'Lihat semua →' : undefined} onRight={() => navigate('/top-stories')} />
+      <ExploreTitle label={title} right={showAll ? 'Lihat semua' : undefined} onRight={() => navigate('/top-stories')} />
       <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
         {items.map(a => (
           <div

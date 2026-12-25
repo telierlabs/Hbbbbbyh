@@ -6,7 +6,7 @@ import { buildTimeline, dayLabel, formatClock, TimelineItem } from '../services/
 interface StoryPageProps { stories: Story[]; articles: NewsArticle[]; }
 
 const m: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
-const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
+const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 
 type Filter = 'all' | 'article' | 'note';
 

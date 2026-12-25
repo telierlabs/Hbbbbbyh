@@ -64,12 +64,12 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {items.length > 1 && (
-            <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '10px', color: 'rgba(255,255,255,0.4)', letterSpacing: '0.15em' }}>
+            <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '10px', color: 'rgba(255,255,255,0.4)', letterSpacing: '0.15em' }}>
               {idx + 1} / {items.length}
             </span>
           )}
           {current.caption && (
-            <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '10px', color: 'rgba(255,255,255,0.35)', letterSpacing: '0.1em', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '10px', color: 'rgba(255,255,255,0.35)', letterSpacing: '0.1em', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {current.caption}
             </span>
           )}

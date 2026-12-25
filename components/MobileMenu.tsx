@@ -21,6 +21,9 @@ const categories = [
 
 const menuItems = [
   { label: 'Home', path: '/' },
+  { label: 'Deep Dive', path: '/deep-dive' },
+  { label: 'Timeline', path: '/timeline' },
+  { label: 'Newsletter', path: '/newsletter' },
   { label: 'About', path: '/about' },
   { label: 'Editorial', path: '/editorial' },
   { label: 'Contact', path: '/contact' },
@@ -123,7 +126,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 aria-current={active ? 'page' : undefined}
                 style={{
                   display: 'flex', alignItems: 'center',
-                  minHeight: '54px', textDecoration: 'none',
+                  minHeight: '48px', textDecoration: 'none',
                 }}
               >
                 <span style={{
@@ -137,6 +140,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
             );
           })}
         </nav>
+
+        <div style={{ padding: '14px 20px 0' }}>
+          <Link to="/subscribe" onClick={onClose} style={{ display: 'inline-flex', alignItems: 'center', height: '40px', padding: '0 22px', borderRadius: '999px', background: 'var(--text)', color: 'var(--bg)', fontSize: '14px', textDecoration: 'none' }}>Langganan</Link>
+        </div>
 
         {/* CATEGORIES */}
         <div style={{ padding: '28px 20px 0' }}>

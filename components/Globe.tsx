@@ -5,11 +5,11 @@ import { COUNTRIES } from '../countries';
 // Nama negara di data peta yang beda dengan nama di countries.ts
 const CODE: Record<string, string> = {
   Indonesia: 'id', 'United States of America': 'us', 'United States': 'us', China: 'cn', Japan: 'jp', Russia: 'ru',
-  India: 'in', 'United Kingdom': 'gb', Germany: 'de', Australia: 'au', Singapore: 'sg', Malaysia: 'my',
+  India: 'in', Korea: 'kr', 'United Kingdom': 'gb', Germany: 'de', Australia: 'au', Singapore: 'sg', Malaysia: 'my',
   'South Korea': 'kr', France: 'fr', Brazil: 'br', Ukraine: 'ua', 'Saudi Arabia': 'sa',
 };
 
-const load = (src: string) => new Promise<void>((ok, fail) => {
+export const load = (src: string) => new Promise<void>((ok, fail) => {
   let s = document.querySelector(`script[src="${src}"]`) as HTMLScriptElement | null;
   if (s?.dataset.done) return ok();
   if (!s) { s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s); }

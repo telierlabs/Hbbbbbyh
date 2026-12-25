@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { ListenIcon, ShareIconButton } from './ArticleActions';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import { NewsArticle } from '../types';
@@ -8,7 +9,7 @@ import { fetchViews, formatViews, saveBookmark, removeBookmark, isBookmarked, Bo
 export type CardVariant = 'featured' | 'small' | 'horizontal' | 'default';
 interface NewsCardProps { article: NewsArticle; variant?: CardVariant; }
 
-const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
+const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 const m: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 export const metaStyle: React.CSSProperties = { ...m, fontSize: '13px', fontWeight: 500, color: 'var(--dim)' };
 
@@ -66,7 +67,7 @@ const ViewsBadge: React.FC<{ articleId: string }> = ({ articleId }) => {
   );
 };
 
-export const BmBtn: React.FC<{ article: NewsArticle }> = ({ article }) => {
+export const BmBtn: React.FC<{ article: NewsArticle; style?: React.CSSProperties }> = ({ article, style }) => {
   const [saved, setSaved] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -136,12 +137,26 @@ export const BmBtn: React.FC<{ article: NewsArticle }> = ({ article }) => {
         color: saved ? 'var(--text)' : 'var(--mute)',
         transition: 'all 0.2s', flexShrink: 0,
         opacity: loading ? 0.6 : 1,
+        ...style,
       }}
     >
       <svg width="17" height="17" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
       </svg>
     </button>
+  );
+};
+
+// Di Home: dengarkan + bagikan + simpan. Halaman lain: simpan saja.
+// spread = baris sendiri (kartu sempit): dua ikon di kiri, simpan di kanan.
+export const CardActions: React.FC<{ article: NewsArticle; spread?: boolean }> = ({ article, spread }) => {
+  if (useLocation().pathname !== '/') return <BmBtn article={article} />;
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, ...(spread ? { margin: '6px -8px -6px -9px' } : { margin: '-6px -8px -6px 0' }) }}>
+      <ListenIcon article={article} />
+      <ShareIconButton article={article} />
+      <BmBtn article={article} style={{ margin: spread ? '0 0 0 auto' : 0 }} />
+    </div>
   );
 };
 
@@ -162,9 +177,7 @@ const FeaturedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
           <span style={{ ...m, fontSize: '11px', color: 'var(--mute)' }}>{formatDate(article.publishedAt)}</span>
           <ViewsBadge articleId={article.id} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <BmBtn article={article} />
-        </div>
+        <CardActions article={article} />
       </div>
     </div>
   </Link>
@@ -181,12 +194,12 @@ const SmallCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
       </div>
       <div style={{ padding: '10px 12px 12px' }}>
         <div style={{ ...m, fontSize: '13px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ ...m, fontSize: '11px', color: 'var(--mute)' }}>{getRelativeTime(article.publishedAt)}</span>
             <ViewsBadge articleId={article.id} />
           </div>
-          <BmBtn article={article} />
+          <CardActions article={article} spread />
         </div>
       </div>
     </div>
@@ -204,12 +217,12 @@ const HorizontalCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
       </div>
       <div style={{ flex: 1, padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
         <div style={{ ...m, fontSize: '14px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ ...m, fontSize: '11px', color: 'var(--mute)' }}>{getRelativeTime(article.publishedAt)}</span>
             <ViewsBadge articleId={article.id} />
           </div>
-          <BmBtn article={article} />
+          <CardActions article={article} spread />
         </div>
       </div>
     </div>
