@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { NewsArticle } from '../types';
-import NewsCard, { CardActions, Person, metaStyle } from '../components/NewsCard';
+import NewsCard, { ViewsBadge, CardActions, Person, metaStyle } from '../components/NewsCard';
 import { formatViews } from '../services/articleService';
 import { getArticleCountry } from '../countries';
 import Globe from '../components/Globe';
@@ -10,6 +10,7 @@ import WorldQuiz from '../components/WorldQuiz';
 import TimelineCards from '../components/TimelineCards';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { timeAgo } from '../timeline';
+import TopStoryCard from '../components/TopStoryCard';
 import { UI, TX } from '../theme';
 
 interface HomeProps { articles: NewsArticle[]; searchQuery?: string; }
@@ -251,7 +252,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {/* STATS + EMAIL */}
             <div style={{ background: 'var(--bg)' }}>
               <div className="tn-container">
-                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-36px', position: 'relative', zIndex: 2 }}>
+                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-42px', position: 'relative', zIndex: 2 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: '16px' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       {!subscribed ? (
@@ -294,29 +295,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                 </div>
                 <div className="tn-container">
                   <div className="tn-scroll-row" style={{ display: 'flex', gap: '12px', padding: '0 20px', scrollPadding: '0 20px', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
-                    {trendingArticles.map((article, idx) => {
-                      const viewCount = formatViews(article.views ?? 0);
-                      return (
-                        <div
-                          key={article.id}
-                          onClick={() => navigate(`/news/${article.id}`)}
-                          style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '250px', background: 'var(--surface)', borderRadius: '16px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px', cursor: 'pointer' }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <span style={{ ...m, fontSize: '18px', color: 'var(--mute)' }}>{idx + 1}</span>
-                            <CardActions article={article} />
-                          </div>
-                          <div style={{ ...m, fontSize: '13px', color: UI.text, lineHeight: 1.55, minHeight: '61px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: 'auto' }}>
-                            <Person name={article.author} />
-                            <span style={{ ...m, display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--mute)' }}>
-                              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg>
-                              {viewCount}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
+                    {trendingArticles.map((article, idx) => <TopStoryCard key={article.id} article={article} rank={idx + 1} />)}
                   </div>
                 </div>
               </div>
@@ -410,6 +389,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                           <div style={{ ...m, fontSize: '14px', color: UI.textDim, lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.summary}</div>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginTop: 'auto', paddingTop: '6px' }}>
                             <span style={{ ...metaStyle, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{article.author}</span>
+                            <ViewsBadge articleId={article.id} />
                             <CardActions article={article} />
                           </div>
                         </div>

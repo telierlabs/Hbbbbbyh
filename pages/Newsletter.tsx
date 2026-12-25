@@ -5,6 +5,8 @@ import ArticleFeed from '../components/ArticleFeed';
 import AutoMore from '../components/AutoMore';
 import { NEWSLETTERS } from '../components/NewsletterStrip';
 import { UI } from '../theme';
+import HeroCard from '../components/HeroCard';
+import BackPill from '../components/BackPill';
 
 const DESC: Record<string, string> = {
   daily: 'Ringkasan berita penting setiap pagi.',
@@ -40,25 +42,21 @@ const Newsletter: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
     const active = on.includes(one.id);
     const items = articles.filter(PICK[one.id]).sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
     return (
-      <div style={{ maxWidth: '720px', margin: '0 auto', padding: '20px 20px 40px', fontFamily: UI.font, color: UI.text }}>
-        <div style={{ textAlign: 'center', padding: '24px 20px', borderRadius: '28px', background: 'var(--surface)', marginBottom: '24px' }}>
-          <img src={one.icon} alt="" style={{ width: '168px', aspectRatio: '16 / 9', borderRadius: '16px', objectFit: 'cover', display: 'block', margin: '0 auto' }} />
-          <h1 style={{ fontSize: '22px', margin: '14px 0 6px' }}>{one.name}</h1>
-          <p style={{ fontSize: '13px', color: UI.textDim, lineHeight: 1.6, margin: '0 0 16px' }}>{DESC[one.id]}</p>
-          <button type="button" aria-pressed={active} onClick={() => toggle(one.id)} style={{ fontFamily: UI.font, height: '40px', padding: '0 28px', border: 'none', borderRadius: '999px', fontSize: '13px', cursor: 'pointer', background: active ? 'var(--surface2)' : 'var(--text)', color: active ? UI.text : 'var(--bg)' }}>
-            {active ? 'Diikuti' : 'Ikuti'}
-          </button>
-        </div>
+      <div style={{ fontFamily: UI.font, color: UI.text }}>
+        <HeroCard topGap={false} image={one.icon} title={one.name} summary={DESC[one.id]} cta={active ? 'Diikuti' : 'Ikuti'} ctaActive={active} onClick={() => toggle(one.id)} />
+        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '0 20px 40px' }}>
         {items.length === 0
           ? <p style={{ fontSize: '14px', color: UI.textMute, textAlign: 'center' }}>Belum ada berita untuk topik ini.</p>
           : <ArticleFeed items={items.slice(0, limit)} />}
         {items.length > limit && <AutoMore onMore={() => setLimit(n => n + 8)} />}
+        </div>
       </div>
     );
   }
 
   return (
     <div style={{ maxWidth: '560px', margin: '0 auto', padding: '20px 20px 40px', fontFamily: UI.font, color: UI.text }}>
+      <div style={{ marginBottom: '14px' }}><BackPill /></div>
       <h1 style={{ fontSize: '24px', margin: '0 0 8px' }}>Newsletter</h1>
       <p style={{ fontSize: '14px', color: UI.textDim, lineHeight: 1.6, margin: '0 0 20px' }}>Pilih topik yang mau kamu ikuti.</p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px 12px' }}>

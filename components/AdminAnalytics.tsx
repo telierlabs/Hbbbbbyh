@@ -7,9 +7,9 @@ import { COL_VISITS, COL_DAILY, COL_META, DOC_TOTALS, VisitDoc, DailyDoc, Totals
    rincian sumber/perangkat/negara, dan detail tiap pengunjung yang masuk. */
 
 const f: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
-const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
-const card: React.CSSProperties = { background: '#fff', border: '1px solid #ececec', borderRadius: '16px', padding: '14px', marginBottom: '10px' };
-const cap: React.CSSProperties = { ...mono, fontSize: '9px', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#aaa' };
+const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
+const card: React.CSSProperties = { background: 'var(--surface)', border: 'none', borderRadius: '16px', padding: '14px', marginBottom: '10px' };
+const cap: React.CSSProperties = { ...mono, fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--mute)' };
 
 const nf = new Intl.NumberFormat('id-ID');
 const fmtN = (n: number) => nf.format(Math.round(n || 0));
@@ -40,10 +40,10 @@ const niceStep = (range: number) => { const raw = Math.max(range, 1) / 4; const 
 
 /* ───────── potongan UI ───────── */
 const Kpi: React.FC<{ label: string; value: string; sub?: string; dark?: boolean }> = ({ label, value, sub, dark }) => (
-  <div style={{ flex: '1 1 0', minWidth: '76px', background: dark ? '#111' : '#fafafa', border: dark ? '1px solid #111' : '1px solid #f0f0f0', borderRadius: '12px', padding: '11px 12px' }}>
-    <div style={{ ...mono, fontSize: '8px', letterSpacing: '0.14em', textTransform: 'uppercase', color: dark ? '#9a9aa2' : '#999', marginBottom: '5px' }}>{label}</div>
-    <div style={{ ...f, fontSize: '21px', fontWeight: 800, color: dark ? '#fff' : '#111', lineHeight: 1.05 }}>{value}</div>
-    {sub && <div style={{ ...f, fontSize: '10px', color: dark ? '#8a8a92' : '#999', marginTop: '4px' }}>{sub}</div>}
+  <div style={{ flex: '1 1 0', minWidth: '76px', background: dark ? 'var(--text)' : 'var(--surface2)', border: dark ? 'none' : 'none', borderRadius: '12px', padding: '11px 12px' }}>
+    <div style={{ ...mono, fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: dark ? '#9a9aa2' : 'var(--mute)', marginBottom: '5px' }}>{label}</div>
+    <div style={{ ...f, fontSize: '21px', fontWeight: 800, color: dark ? 'var(--bg)' : 'var(--text)', lineHeight: 1.05 }}>{value}</div>
+    {sub && <div style={{ ...f, fontSize: '11px', color: dark ? '#8a8a92' : 'var(--mute)', marginTop: '4px' }}>{sub}</div>}
   </div>
 );
 
@@ -54,15 +54,15 @@ const BarList: React.FC<{ title: string; items: { label: string; value: number }
   return (
     <div style={{ ...card, marginBottom: 0 }}>
       <div style={{ ...cap, marginBottom: '10px' }}>{title}</div>
-      {top.length === 0 && <div style={{ ...f, fontSize: '11px', color: '#bbb', padding: '6px 0' }}>{empty}</div>}
+      {top.length === 0 && <div style={{ ...f, fontSize: '11px', color: 'var(--mute)', padding: '6px 0' }}>{empty}</div>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
         {top.map(i => (
           <div key={i.label}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', ...f, fontSize: '11.5px', color: '#222', marginBottom: '3px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', ...f, fontSize: '11.5px', color: 'var(--text)', marginBottom: '3px' }}>
               <span style={{ fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.label}</span>
-              <span style={{ color: '#888', flexShrink: 0 }}>{fmtN(i.value)}{unit} · {total ? Math.round((i.value / total) * 100) : 0}%</span>
+              <span style={{ color: 'var(--mute)', flexShrink: 0 }}>{fmtN(i.value)}{unit} · {total ? Math.round((i.value / total) * 100) : 0}%</span>
             </div>
-            <div style={{ height: '5px', background: '#f1f1f3', borderRadius: '3px', overflow: 'hidden' }}><div style={{ width: `${(i.value / max) * 100}%`, height: '100%', background: '#111', borderRadius: '3px' }} /></div>
+            <div style={{ height: '5px', background: '#f1f1f3', borderRadius: '3px', overflow: 'hidden' }}><div style={{ width: `${(i.value / max) * 100}%`, height: '100%', background: 'var(--text)', borderRadius: '3px' }} /></div>
           </div>
         ))}
       </div>
@@ -122,10 +122,10 @@ const StatsChart: React.FC<{ buckets: Bucket[]; sel: number; onSel: (i: number) 
         <path d={line} fill="none" stroke="#2a9d5c" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
         {buckets.map((b, i) => (b.visitors > 0 && (n <= 31) && past.includes(i) ? <circle key={b.key} cx={x(i)} cy={y(b.visitors)} r={i === sel ? 3.6 : 2.2} fill="#2a9d5c" stroke="#fff" strokeWidth="1" /> : null))}
       </svg>
-      <div style={{ display: 'flex', gap: '14px', ...f, fontSize: '10px', color: '#888', padding: '2px 4px 0 38px' }}>
-        <span><i style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '2px', background: '#111', marginRight: '5px' }} />Tayangan</span>
+      <div style={{ display: 'flex', gap: '14px', ...f, fontSize: '11px', color: 'var(--mute)', padding: '2px 4px 0 38px' }}>
+        <span><i style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '2px', background: 'var(--text)', marginRight: '5px' }} />Tayangan</span>
         <span><i style={{ display: 'inline-block', width: '12px', height: '3px', borderRadius: '2px', background: '#2a9d5c', marginRight: '5px', verticalAlign: '2px' }} />Pengunjung</span>
-        <span style={{ marginLeft: 'auto', color: '#bbb' }}>geser ← →</span>
+        <span style={{ marginLeft: 'auto', color: 'var(--mute)' }}>geser ← →</span>
       </div>
     </div>
   );
@@ -144,37 +144,37 @@ const SessionCard: React.FC<{ s: Sess; now: number }> = ({ s, now }) => {
   const fv = s.first;
   const shown = ordered.slice(0, 3);
   return (
-    <div style={{ border: '1px solid #ececec', borderRadius: '12px', background: '#fff', overflow: 'hidden' }}>
+    <div style={{ border: 'none', borderRadius: '12px', background: 'var(--surface)', overflow: 'hidden' }}>
       <button type="button" onClick={() => setOpen(o => !o)} style={{ all: 'unset', display: 'block', width: '100%', boxSizing: 'border-box', padding: '11px 12px', cursor: 'pointer' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
-          <span style={{ ...mono, fontSize: '8px', letterSpacing: '0.12em', padding: '3px 7px', borderRadius: '5px', background: fv.nv ? '#e8f7ee' : '#f1f1f3', color: fv.nv ? '#2a9d5c' : '#777' }}>{fv.nv ? 'BARU' : 'KEMBALI'}</span>
-          <span style={{ ...f, fontSize: '11.5px', fontWeight: 700, color: '#111' }}>{devLabel(fv.dev)} · {fv.br}</span>
-          <span style={{ ...f, fontSize: '11px', color: '#888' }}>{CC_NAME[fv.cc] || fv.cc}</span>
-          <span style={{ ...f, fontSize: '10.5px', color: '#aaa', marginLeft: 'auto' }}>{ago(s.last.t, now)}</span>
+          <span style={{ ...mono, fontSize: '11px', letterSpacing: '0.12em', padding: '3px 7px', borderRadius: '5px', background: fv.nv ? '#e8f7ee' : '#f1f1f3', color: fv.nv ? '#2a9d5c' : 'var(--mute)' }}>{fv.nv ? 'BARU' : 'KEMBALI'}</span>
+          <span style={{ ...f, fontSize: '11.5px', fontWeight: 700, color: 'var(--text)' }}>{devLabel(fv.dev)} · {fv.br}</span>
+          <span style={{ ...f, fontSize: '11px', color: 'var(--mute)' }}>{CC_NAME[fv.cc] || fv.cc}</span>
+          <span style={{ ...f, fontSize: '10.5px', color: 'var(--mute)', marginLeft: 'auto' }}>{ago(s.last.t, now)}</span>
         </div>
-        <div style={{ ...f, fontSize: '10.5px', color: '#888', marginTop: '5px' }}>{fv.ns ? `Dari: ${srcLabel(fv)}` : 'Sesi berlanjut'} · {s.visits.length} halaman</div>
+        <div style={{ ...f, fontSize: '10.5px', color: 'var(--mute)', marginTop: '5px' }}>{fv.ns ? `Dari: ${srcLabel(fv)}` : 'Sesi berlanjut'} · {s.visits.length} halaman</div>
         <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
           {shown.map((v, i) => (
-            <div key={v.t + '-' + i} style={{ display: 'flex', gap: '7px', alignItems: 'baseline', ...f, fontSize: '11.5px', color: '#333', lineHeight: 1.4 }}>
-              <span style={{ ...mono, fontSize: '9px', color: '#bbb', flexShrink: 0 }}>{i + 1}</span>
+            <div key={v.t + '-' + i} style={{ display: 'flex', gap: '7px', alignItems: 'baseline', ...f, fontSize: '11.5px', color: 'var(--text)', lineHeight: 1.4 }}>
+              <span style={{ ...mono, fontSize: '11px', color: 'var(--mute)', flexShrink: 0 }}>{i + 1}</span>
               <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical' }}>{pageLabel(v)}</span>
             </div>
           ))}
-          {ordered.length > 3 && <div style={{ ...f, fontSize: '10.5px', color: '#aaa', paddingLeft: '16px' }}>+{ordered.length - 3} halaman lagi · ketuk untuk detail</div>}
+          {ordered.length > 3 && <div style={{ ...f, fontSize: '10.5px', color: 'var(--mute)', paddingLeft: '16px' }}>+{ordered.length - 3} halaman lagi · ketuk untuk detail</div>}
         </div>
       </button>
       {open && (
-        <div style={{ borderTop: '1px solid #f0f0f0', background: '#fafafa', padding: '11px 12px' }}>
+        <div style={{ borderTop: 'none', background: 'var(--surface2)', padding: '11px 12px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 12px', marginBottom: '10px' }}>
             {[['Perangkat', devLabel(fv.dev)], ['Sistem', fv.os], ['Browser', fv.br], ['Lebar layar', fv.scr ? `${fv.scr}px` : '-'], ['Bahasa', fv.lang || '-'], ['Zona waktu', fv.tz || '-'], ['Negara (perkiraan)', CC_NAME[fv.cc] || fv.cc], ['Sumber', fv.ns ? srcLabel(fv) : 'sesi berlanjut'], ['ID pengunjung', fv.vid.slice(0, 8)], ['ID sesi', s.sid.slice(0, 8)]].map(([k, v]) => (
-              <div key={k}><div style={{ ...mono, fontSize: '8px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#aaa' }}>{k}</div><div style={{ ...f, fontSize: '11.5px', color: '#222', wordBreak: 'break-word' }}>{v}</div></div>
+              <div key={k}><div style={{ ...mono, fontSize: '11px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--mute)' }}>{k}</div><div style={{ ...f, fontSize: '11.5px', color: 'var(--text)', wordBreak: 'break-word' }}>{v}</div></div>
             ))}
           </div>
-          <div style={{ ...mono, fontSize: '8px', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#aaa', marginBottom: '6px' }}>Jejak halaman</div>
+          <div style={{ ...mono, fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--mute)', marginBottom: '6px' }}>Jejak halaman</div>
           {ordered.map((v, i) => (
-            <div key={v.t + '-' + i} style={{ display: 'flex', gap: '9px', ...f, fontSize: '11.5px', color: '#333', padding: '4px 0', borderTop: i ? '1px dashed #eee' : 'none' }}>
-              <span style={{ ...mono, fontSize: '9.5px', color: '#999', flexShrink: 0, width: '50px' }}>{clock(v.t, true)}</span>
-              <span style={{ minWidth: 0, wordBreak: 'break-word' }}>{pageLabel(v)}<span style={{ display: 'block', ...mono, fontSize: '9px', color: '#bbb' }}>{v.path}</span></span>
+            <div key={v.t + '-' + i} style={{ display: 'flex', gap: '9px', ...f, fontSize: '11.5px', color: 'var(--text)', padding: '4px 0', borderTop: i ? '1px dashed var(--line)' : 'none' }}>
+              <span style={{ ...mono, fontSize: '9.5px', color: 'var(--mute)', flexShrink: 0, width: '50px' }}>{clock(v.t, true)}</span>
+              <span style={{ minWidth: 0, wordBreak: 'break-word' }}>{pageLabel(v)}<span style={{ display: 'block', ...mono, fontSize: '11px', color: 'var(--mute)' }}>{v.path}</span></span>
             </div>
           ))}
         </div>
@@ -338,22 +338,22 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
   const quiet = [...articles].filter(a => nowMs - new Date(a.publishedAt).getTime() > 3 * 86400000).sort((a, b) => (a.views || 0) - (b.views || 0)).slice(0, 5);
 
   const trend = (a: number, b: number) => (b > 0 ? `${a >= b ? '▲' : '▼'} ${Math.abs(Math.round(((a - b) / b) * 100))}% vs kemarin` : '');
-  const tabBtn = (active: boolean): React.CSSProperties => ({ ...f, flex: 1, padding: '8px 0', border: 'none', borderRadius: '9px', background: active ? '#111' : 'transparent', color: active ? '#fff' : '#777', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer' });
-  const arrow = (dis: boolean): React.CSSProperties => ({ width: '34px', height: '34px', borderRadius: '10px', border: '1px solid #e5e5e8', background: '#fff', color: dis ? '#ccc' : '#111', fontSize: '16px', cursor: dis ? 'default' : 'pointer' });
+  const tabBtn = (active: boolean): React.CSSProperties => ({ ...f, flex: 1, padding: '8px 0', border: 'none', borderRadius: '9px', background: active ? 'var(--text)' : 'transparent', color: active ? 'var(--bg)' : 'var(--mute)', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer' });
+  const arrow = (dis: boolean): React.CSSProperties => ({ width: '34px', height: '34px', borderRadius: '10px', border: 'none', background: 'var(--surface)', color: dis ? 'var(--mute)' : 'var(--text)', fontSize: '16px', cursor: dis ? 'default' : 'pointer' });
 
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
         <span style={cap}>Statistik · WIB</span>
-        <button type="button" onClick={() => setTick(t => t + 1)} style={{ ...f, padding: '6px 12px', border: '1px solid #e5e5e8', borderRadius: '9px', background: '#fff', fontSize: '11px', fontWeight: 700, color: '#555', cursor: 'pointer' }}>↻ Muat ulang</button>
+        <button type="button" onClick={() => setTick(t => t + 1)} style={{ ...f, padding: '6px 12px', border: 'none', borderRadius: '9px', background: 'var(--surface)', fontSize: '11px', fontWeight: 700, color: 'var(--dim)', cursor: 'pointer' }}>↻ Muat ulang</button>
       </div>
 
       {denied && (
         <div style={{ ...card, borderColor: '#f3d9a4', background: '#fffaf0' }}>
           <div style={{ ...f, fontSize: '13px', fontWeight: 700, color: '#8a5a00', marginBottom: '6px' }}>Firestore belum mengizinkan statistik</div>
           <div style={{ ...f, fontSize: '11.5px', color: '#7a6a3a', lineHeight: 1.6, marginBottom: '8px' }}>Buka Firebase Console, lalu Firestore Database, lalu tab Rules. Tempel aturan di bawah ini di dalam blok <b>match /databases/{'{database}'}/documents</b>, klik Publish, lalu muat ulang halaman ini. Pelacak di situs utama baru bisa menulis setelah itu.</div>
-          <pre style={{ ...mono, fontSize: '10px', background: '#fff', border: '1px solid #f0e3c3', borderRadius: '10px', padding: '10px', overflowX: 'auto', margin: '0 0 8px', color: '#333' }}>{RULES_TEXT}</pre>
-          <button type="button" onClick={() => { try { navigator.clipboard.writeText(RULES_TEXT); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* abaikan */ } }} style={{ ...f, padding: '9px 14px', border: 'none', borderRadius: '10px', background: '#111', color: '#fff', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer' }}>{copied ? '✓ Tersalin' : 'Salin aturan'}</button>
+          <pre style={{ ...mono, fontSize: '11px', background: 'var(--surface)', border: 'none', borderRadius: '10px', padding: '10px', overflowX: 'auto', margin: '0 0 8px', color: 'var(--text)' }}>{RULES_TEXT}</pre>
+          <button type="button" onClick={() => { try { navigator.clipboard.writeText(RULES_TEXT); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* abaikan */ } }} style={{ ...f, padding: '9px 14px', border: 'none', borderRadius: '10px', background: 'var(--text)', color: 'var(--bg)', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer' }}>{copied ? '✓ Tersalin' : 'Salin aturan'}</button>
         </div>
       )}
       {err && !denied && <div style={{ ...card, ...f, fontSize: '12px', color: '#b00020' }}>Gagal memuat: {err}</div>}
@@ -379,7 +379,7 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
           <Kpi label="Pengunjung unik" value={fmtN(totals?.visitorsEver || 0)} sub="perangkat berbeda" />
           <Kpi label="Total sesi" value={fmtN(totals?.sessions || 0)} />
         </div>
-        <div style={{ ...f, fontSize: '11px', color: '#888', marginTop: '10px', lineHeight: 1.5 }}>Total dibaca dari counter semua artikel (termasuk sebelum pelacak ini ada): <b style={{ color: '#111' }}>{fmtN(sumViewsAll)}</b> di {articles.length} artikel.</div>
+        <div style={{ ...f, fontSize: '11px', color: 'var(--mute)', marginTop: '10px', lineHeight: 1.5 }}>Total dibaca dari counter semua artikel (termasuk sebelum pelacak ini ada): <b style={{ color: 'var(--text)' }}>{fmtN(sumViewsAll)}</b> di {articles.length} artikel.</div>
       </div>
 
       {/* GRAFIK */}
@@ -391,7 +391,7 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
           <button type="button" aria-label="Sebelumnya" disabled={gran === 'year'} onClick={() => shift(-1)} style={arrow(gran === 'year')}>‹</button>
-          <span style={{ ...f, fontSize: '14px', fontWeight: 800, color: '#111' }}>{periodLabel}</span>
+          <span style={{ ...f, fontSize: '14px', fontWeight: 800, color: 'var(--text)' }}>{periodLabel}</span>
           <button type="button" aria-label="Berikutnya" disabled={atEnd} onClick={() => shift(1)} style={arrow(atEnd)}>›</button>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
@@ -399,13 +399,13 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
           <Kpi label="Pengunjung" value={fmtN(wVisitors)} sub="unik per hari, dijumlah" />
           <Kpi label={gran === 'day' ? 'Rata-rata/hari' : gran === 'month' ? 'Rata-rata/bulan' : 'Rata-rata/tahun'} value={fmtN(avg)} sub={peak && peak.views > 0 ? `puncak ${peak.long.replace(/^\w+, /, '')}: ${fmtN(peak.views)}` : ''} />
         </div>
-        {loading ? <div style={{ ...f, fontSize: '12px', color: '#aaa', textAlign: 'center', padding: '60px 0' }}>Memuat…</div>
+        {loading ? <div style={{ ...f, fontSize: '12px', color: 'var(--mute)', textAlign: 'center', padding: '60px 0' }}>Memuat…</div>
           : <StatsChart buckets={buckets} sel={sel} onSel={setSel} onSwipe={shift} />}
-        {!loading && wViews === 0 && <div style={{ ...f, fontSize: '11.5px', color: '#aaa', textAlign: 'center', paddingTop: '8px' }}>Belum ada data di periode ini. Data mulai terkumpul sejak pelacak di situs utama aktif.</div>}
+        {!loading && wViews === 0 && <div style={{ ...f, fontSize: '11.5px', color: 'var(--mute)', textAlign: 'center', paddingTop: '8px' }}>Belum ada data di periode ini. Data mulai terkumpul sejak pelacak di situs utama aktif.</div>}
 
         {selB && (
-          <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px dashed #e8e8ea' }}>
-            <div style={{ ...f, fontSize: '13px', fontWeight: 800, color: '#111', marginBottom: '8px' }}>{selB.long}</div>
+          <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px dashed var(--line)' }}>
+            <div style={{ ...f, fontSize: '13px', fontWeight: 800, color: 'var(--text)', marginBottom: '8px' }}>{selB.long}</div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
               <Kpi label="Tayangan" value={fmtN(selB.views)} />
               <Kpi label="Pengunjung" value={fmtN(selB.visitors)} />
@@ -417,7 +417,7 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
               return t.length ? (
                 <div>
                   <div style={{ ...cap, marginBottom: '6px' }}>Paling banyak dibaca di sini</div>
-                  {t.map(([id, v]) => <div key={id} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', ...f, fontSize: '11.5px', color: '#333', padding: '3px 0' }}><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{artMap.get(id)?.title || id}</span><b>{fmtN(v)}</b></div>)}
+                  {t.map(([id, v]) => <div key={id} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', ...f, fontSize: '11.5px', color: 'var(--text)', padding: '3px 0' }}><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{artMap.get(id)?.title || id}</span><b>{fmtN(v)}</b></div>)}
                 </div>
               ) : null;
             })()}
@@ -434,17 +434,17 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
             <button type="button" onClick={() => setTopMode('all')} style={{ ...tabBtn(topMode === 'all'), flex: 'none', padding: '5px 10px', fontSize: '10.5px' }}>Sepanjang masa</button>
           </div>
         </div>
-        {topList.length === 0 || topList.every(t => t.value === 0) ? <div style={{ ...f, fontSize: '11.5px', color: '#bbb', padding: '8px 0' }}>Belum ada data.</div> : (
+        {topList.length === 0 || topList.every(t => t.value === 0) ? <div style={{ ...f, fontSize: '11.5px', color: 'var(--mute)', padding: '8px 0' }}>Belum ada data.</div> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {topList.map((t, i) => (
               <div key={t.id} style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                <span style={{ ...mono, fontSize: '10px', color: '#bbb', width: '16px', flexShrink: 0 }}>{i + 1}</span>
+                <span style={{ ...mono, fontSize: '11px', color: 'var(--mute)', width: '16px', flexShrink: 0 }}>{i + 1}</span>
                 {t.img ? <img src={t.img} alt="" referrerPolicy="no-referrer" style={{ width: '44px', height: '34px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }} /> : <span style={{ width: '44px', height: '34px', borderRadius: '6px', background: '#f1f1f3', flexShrink: 0 }} />}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ ...f, fontSize: '11.5px', fontWeight: 600, color: '#111', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.title}</div>
-                  <div style={{ height: '4px', background: '#f1f1f3', borderRadius: '2px', marginTop: '5px', overflow: 'hidden' }}><div style={{ width: `${(t.value / topMax) * 100}%`, height: '100%', background: '#111' }} /></div>
+                  <div style={{ ...f, fontSize: '11.5px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.title}</div>
+                  <div style={{ height: '4px', background: '#f1f1f3', borderRadius: '2px', marginTop: '5px', overflow: 'hidden' }}><div style={{ width: `${(t.value / topMax) * 100}%`, height: '100%', background: 'var(--text)' }} /></div>
                 </div>
-                <span style={{ ...f, fontSize: '12px', fontWeight: 800, color: '#111', flexShrink: 0 }}>{fmtN(t.value)}</span>
+                <span style={{ ...f, fontSize: '12px', fontWeight: 800, color: 'var(--text)', flexShrink: 0 }}>{fmtN(t.value)}</span>
               </div>
             ))}
           </div>
@@ -464,10 +464,10 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
         <div style={{ ...card, marginBottom: 0 }}>
           <div style={{ ...cap, marginBottom: '10px' }}>Jam tersibuk (WIB)</div>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: '2px', height: '70px' }}>
-            {Array.from({ length: 24 }, (_, h) => { const v = hours[String(h)] || 0; return <div key={h} title={`${pad(h)}:00 · ${v}`} style={{ flex: 1, height: `${Math.max(3, (v / hMax) * 100)}%`, background: v === bestHour[1] && v > 0 ? '#111' : '#d4d4d8', borderRadius: '2px' }} />; })}
+            {Array.from({ length: 24 }, (_, h) => { const v = hours[String(h)] || 0; return <div key={h} title={`${pad(h)}:00 · ${v}`} style={{ flex: 1, height: `${Math.max(3, (v / hMax) * 100)}%`, background: v === bestHour[1] && v > 0 ? 'var(--text)' : '#d4d4d8', borderRadius: '2px' }} />; })}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: '8.5px', color: '#aaa', marginTop: '4px' }}><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
-          {bestHour[1] > 0 && <div style={{ ...f, fontSize: '11px', color: '#666', marginTop: '8px' }}>Puncak sekitar jam <b style={{ color: '#111' }}>{pad(bestHour[0])}:00</b></div>}
+          <div style={{ display: 'flex', justifyContent: 'space-between', ...mono, fontSize: '8.5px', color: 'var(--mute)', marginTop: '4px' }}><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
+          {bestHour[1] > 0 && <div style={{ ...f, fontSize: '11px', color: 'var(--dim)', marginTop: '8px' }}>Puncak sekitar jam <b style={{ color: 'var(--text)' }}>{pad(bestHour[0])}:00</b></div>}
         </div>
       </div>
 
@@ -475,9 +475,9 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
       <div style={card}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
           <span style={cap}>Pengunjung masuk · langsung</span>
-          <span style={{ ...f, fontSize: '10.5px', color: '#aaa' }}>{sessions.length} sesi terakhir</span>
+          <span style={{ ...f, fontSize: '10.5px', color: 'var(--mute)' }}>{sessions.length} sesi terakhir</span>
         </div>
-        {sessions.length === 0 ? <div style={{ ...f, fontSize: '11.5px', color: '#bbb', padding: '10px 0' }}>Belum ada kunjungan tercatat. Buka situs dari HP lain atau tab penyamaran, lalu lihat di sini (kunjungan dari perangkat admin tidak dihitung).</div> : (
+        {sessions.length === 0 ? <div style={{ ...f, fontSize: '11.5px', color: 'var(--mute)', padding: '10px 0' }}>Belum ada kunjungan tercatat. Buka situs dari HP lain atau tab penyamaran, lalu lihat di sini (kunjungan dari perangkat admin tidak dihitung).</div> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {sessions.slice(0, 30).map(s => <SessionCard key={s.sid} s={s} now={now} />)}
           </div>
@@ -496,13 +496,13 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
           <BarList title="Artikel per kategori" items={catCount} limit={8} />
           <div style={{ ...card, marginBottom: 0 }}>
             <div style={{ ...cap, marginBottom: '10px' }}>Perlu perhatian · sepi pembaca</div>
-            {quiet.length === 0 && <div style={{ ...f, fontSize: '11px', color: '#bbb' }}>Belum ada.</div>}
-            {quiet.map(a => <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', ...f, fontSize: '11.5px', color: '#333', padding: '4px 0', borderTop: '1px dashed #eee' }}><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.title}</span><b style={{ color: '#b00020', flexShrink: 0 }}>{fmtN(a.views || 0)}</b></div>)}
+            {quiet.length === 0 && <div style={{ ...f, fontSize: '11px', color: 'var(--mute)' }}>Belum ada.</div>}
+            {quiet.map(a => <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', ...f, fontSize: '11.5px', color: 'var(--text)', padding: '4px 0', borderTop: '1px dashed var(--line)' }}><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.title}</span><b style={{ color: '#b00020', flexShrink: 0 }}>{fmtN(a.views || 0)}</b></div>)}
           </div>
         </div>
       </div>
 
-      <div style={{ ...f, fontSize: '10.5px', color: '#aaa', lineHeight: 1.6, padding: '4px 4px 20px' }}>
+      <div style={{ ...f, fontSize: '10.5px', color: 'var(--mute)', lineHeight: 1.6, padding: '4px 4px 20px' }}>
         Data dicatat tanpa IP dan tanpa data pribadi; pengunjung dikenali dari id acak di browsernya. Negara adalah perkiraan dari zona waktu perangkat, bukan lokasi pasti. Kunjungan dari perangkat admin dan bot tidak dihitung.
       </div>
       <style>{`@keyframes tn-live{0%,100%{opacity:1}50%{opacity:.25}}`}</style>

@@ -5,6 +5,7 @@ import { NewsArticle, ArticlePage, CarouselItem } from '../types';
 import { ListenPill, ShareIconButton } from '../components/ArticleActions';
 import NewsCard, { BmBtn } from '../components/NewsCard';
 import { articleText } from '../services/tts';
+import BackPill from '../components/BackPill';
 import ArticleComments from '../components/ArticleComments';
 import { askAboutArticle, generateInsightPoints } from '../services/geminiService';
 import { incrementViews, subscribeToViews, formatViews } from '../services/articleService';
@@ -327,10 +328,12 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
       </div>
       ) : (
       <>
+      {pages.length > 1 && (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', padding: '16px 0 14px' }}>
         <div style={{ display: 'flex', gap: '5px' }}>{pages.map((_, i) => <div key={i} onClick={() => go(i)} style={{ width: i === idx ? '16px' : '5px', height: '5px', borderRadius: i === idx ? '3px' : '50%', background: i === idx ? 'var(--text)' : 'var(--surface2)', transition: 'all 0.2s', cursor: 'pointer' }} />)}</div>
         <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: '#bbb', letterSpacing: '0.15em' }}>{idx + 1} / {pages.length}</span>
       </div>
+      )}
       <div onTouchStart={e => { touchStartX.current = e.touches[0].clientX; }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchStartX.current; if (Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1)); }}>
         {renderPage(page)}
       </div>
@@ -341,14 +344,16 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
           {p.blocks.filter(b => b.type === 'text').map((b, bi) => <RichTextBlock key={bi} html={b.content} prefs={prefs} />)}
         </section>
       ))}
+      {pages.length > 1 && (
       <div style={{ display: 'flex', gap: '10px', marginTop: '28px', paddingTop: '20px' }}>
-        <button onClick={() => go(idx - 1)} disabled={idx === 0} style={{ flex: 1, padding: '12px', border: 'none', borderRadius: '12px', background: 'var(--bg)', fontSize: '13px', fontWeight: 600, color: 'var(--text)', cursor: idx === 0 ? 'default' : 'pointer', opacity: idx === 0 ? 0.3 : 1, fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+        <button onClick={() => go(idx - 1)} disabled={idx === 0} style={{ flex: 1, padding: '12px', border: 'none', borderRadius: '999px', background: 'var(--bg)', fontSize: '13px', fontWeight: 600, color: 'var(--text)', cursor: idx === 0 ? 'default' : 'pointer', opacity: idx === 0 ? 0.3 : 1, fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
           <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>Sebelumnya
         </button>
-        <button onClick={() => go(idx + 1)} disabled={idx === pages.length - 1} style={{ flex: 1, padding: '12px', border: 'none', borderRadius: '12px', background: idx === pages.length - 1 ? '#888' : 'var(--text)', fontSize: '13px', fontWeight: 700, color: 'var(--bg)', cursor: idx === pages.length - 1 ? 'default' : 'pointer', fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+        <button onClick={() => go(idx + 1)} disabled={idx === pages.length - 1} style={{ flex: 1, padding: '12px', border: 'none', borderRadius: '999px', background: idx === pages.length - 1 ? '#888' : 'var(--text)', fontSize: '13px', fontWeight: 700, color: 'var(--bg)', cursor: idx === pages.length - 1 ? 'default' : 'pointer', fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
           {idx === pages.length - 1 ? 'Selesai ✓' : <>Halaman Berikutnya<svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg></>}
         </button>
       </div>
+      )}
       </>
       )}
     </div>
@@ -513,25 +518,28 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
       {viewer && <ImageViewer items={viewer.items} startIndex={viewer.index} onClose={() => setViewer(null)} />}
       {chatMode && <ChatFullscreen article={article} fullText={fullText} onClose={() => setChatMode(false)} />}
 
+      <div style={{ maxWidth: '720px', margin: '0 auto', padding: '8px 16px 10px' }}><BackPill /></div>
       <ArticleCarousel items={carouselItems} title={article.title} category={article.category} publishedAt={article.publishedAt} onOpenViewer={(index) => setViewer({ items: carouselMediaItems, index })} />
 
       <article style={{ maxWidth: '680px', margin: '0 auto', padding: '0 20px 100px' }}>
-        <Link to="/" style={{ display: 'inline-block', fontSize: '13px', fontWeight: 500, color: 'var(--mute)', textDecoration: 'none', margin: '14px 0 12px' }}>← Kembali</Link>
         {hasTimeline && <TimelineChip timeline={timeline!} />}
 
         <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Roboto+Slab:wght@300;400;600&display=swap" rel="stylesheet" />
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '14px' }}>
           <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', color: 'var(--text)', flexShrink: 0, textTransform: 'uppercase' }}>{article.author.charAt(0)}</div>
-          <div style={{ minWidth: 0 }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
             <p style={{ fontSize: '15px', color: 'var(--text)', margin: 0, textTransform: 'capitalize' }}>{article.author}</p>
             <p style={{ fontSize: '12px', color: 'var(--mute)', margin: '3px 0 0', lineHeight: 1.6 }}>
               <time dateTime={article.publishedAt}>{formatWIB(article.publishedAt)}</time>
-              <span style={{ marginLeft: '12px', whiteSpace: 'nowrap' }}>{formatViews(views)} dibaca</span>
               {article.updatedAt && Date.parse(article.updatedAt) - Date.parse(article.publishedAt) > 60000 && (
                 <span style={{ display: 'block' }}>Diperbarui <time dateTime={article.updatedAt}>{formatWIB(article.updatedAt)}</time></span>
               )}
             </p>
+          </div>
+          <div aria-label={`${views} kali dibaca`} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--mute)', flexShrink: 0 }}>
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg>
+            {formatViews(views)}
           </div>
         </div>
 

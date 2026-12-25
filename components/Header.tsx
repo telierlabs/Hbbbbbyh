@@ -254,17 +254,17 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
   const { theme } = useTheme();
   const isTop = !scrolled;
   // Di puncak Beranda header berada di atas hero yang selalu terang.
-  const overHero = location.pathname === '/' && isTop && !showSearch;
+  const searchGlass = showSearch && !searchQuery.trim();
+  const overHero = location.pathname === '/' && isTop && (!showSearch || searchGlass);
   const iconDark = overHero || theme === 'light';
   const fg = iconDark ? '#111111' : '#f2f2f2';
   const fgContrast = iconDark ? '#ffffff' : '#111111';
   const logoDark = iconDark;
-  const headerBg = overHero ? 'transparent' : 'var(--bg)';
-  const blurOn = false;
-  const blurFx = 'none';
+  const glass = !overHero && !searchGlass && scrolled && !searchQuery.trim();
+  const headerBg = overHero || searchGlass ? 'transparent' : glass ? 'color-mix(in srgb, var(--bg) 72%, transparent)' : 'var(--bg)';
 
   // Warna status bar HP disamakan dengan latar halaman.
-  const statusColor = isAdminPage ? '#ffffff' : theme === 'dark' ? '#121212' : '#ffffff';
+  const statusColor = theme === 'dark' ? '#121212' : '#ffffff';
 
   // Pencarian hanya bekerja di Beranda & Kategori. Di halaman lain, buka pencarian = pindah ke Beranda dulu.
   const isSearchable = location.pathname === '/' || location.pathname.startsWith('/category/');
@@ -424,6 +424,20 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
           backdrop-filter: brightness(0.7) sepia(0.2);
           -webkit-backdrop-filter: brightness(0.7) sepia(0.2);
         }
+        .tn-search-glass, .tn-search-glass.tn-hdr-input { background: rgba(255,255,255,0.68); color: #111; border-color: transparent; }
+        .tn-search-glass.tn-hdr-input::placeholder { color: rgba(0,0,0,0.55); }
+        .tn-search-glass.tn-hdr-input:focus { border-color: transparent; }
+        .tn-login { background: var(--bg); color: var(--text); }
+        .tn-login h2, .tn-login label { color: var(--text); font-size: 15px; text-transform: none; letter-spacing: 0; }
+        .tn-login h2 { font-size: 20px; }
+        .tn-login p, .tn-login span { color: var(--mute); background: transparent; }
+        #root .tn-login input, #root .tn-login button { border-radius: 999px; border: none; }
+        #root .tn-login input { background: var(--surface); color: var(--text); }
+        #root .tn-login button:not([type="submit"]) { background: var(--surface); color: var(--text); }
+        #root .tn-login button[type="submit"] { background: var(--text); color: var(--bg); }
+        #root .tn-login button svg + span, #root .tn-login button span { color: inherit; }
+        #root .tn-login .border-t { border: none; }
+        #root .tn-login .tn-guest { width: 100%; height: 46px; margin-top: -10px; font-size: 14px; }
         .tn-hdr-btn { color: var(--tn-hdr-fg); opacity: 0.9; transition: opacity 0.2s; }
         .tn-hdr-btn:hover { opacity: 1; }
         .tn-hdr-input {
@@ -438,7 +452,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
 
       {/* paddingTop = safe-area (notch / status bar PWA iOS). Background & blur header ikut menutup area itu. */}
       <header
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300${glass ? ' tn-glass' : ''}`}
         style={{
           '--tn-hdr-fg': fg,
           '--tn-hdr-input-bg': iconDark ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.10)',
@@ -446,8 +460,6 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
           '--tn-hdr-placeholder': iconDark ? 'rgba(0,0,0,0.40)' : 'rgba(255,255,255,0.50)',
           color: fg,
           background: headerBg,
-          backdropFilter: blurOn ? blurFx : 'none',
-          WebkitBackdropFilter: blurOn ? blurFx : 'none',
           border: 'none',
           paddingTop: 'env(safe-area-inset-top, 0px)',
         } as React.CSSProperties}
@@ -459,9 +471,9 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                 <input
                   autoFocus type="text" value={searchQuery}
                   onChange={handleSearchChange} placeholder="Cari berita..."
-                  className="tn-hdr-input flex-1 rounded-full px-5 py-2 text-base"
+                  className={`tn-hdr-input flex-1 rounded-full px-5 py-2 text-base${searchGlass ? ' tn-glass tn-search-glass' : ''}`}
                 />
-                <button onClick={handleSearchToggle} className="tn-hdr-btn w-9 h-9 flex items-center justify-center">
+                <button onClick={handleSearchToggle} aria-label="Tutup pencarian" className={`tn-hdr-btn w-10 h-10 rounded-full flex items-center justify-center${searchGlass ? ' tn-glass tn-search-glass' : ''}`}>
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -594,8 +606,8 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
 
       {/* LOGIN POPUP */}
       {showLoginPopup && (
-        <div className="fixed inset-0 z-[210] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={closePopup}>
-          <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[210] bg-black/60 flex items-center justify-center p-4" onClick={closePopup}>
+          <div className="tn-login rounded-3xl p-7 max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold">{isSignUp ? 'Daftar' : 'Login'} TelierNews</h2>
               <button onClick={closePopup} className="text-gray-400 hover:text-black text-2xl">×</button>
@@ -620,6 +632,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                 {loading ? 'Memproses...' : isSignUp ? 'Daftar Sekarang' : 'Login'}
               </button>
             </form>
+            <button type="button" onClick={() => { closePopup(); navigate('/profile'); }} className="tn-guest">Lihat profil tanpa login</button>
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200"></div></div>
               <div className="relative flex justify-center text-sm"><span className="px-4 bg-white text-gray-500">Atau</span></div>

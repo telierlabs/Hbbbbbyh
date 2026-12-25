@@ -124,9 +124,9 @@ const RichEditor: React.FC<RichEditorProps> = ({ value, onChange, placeholder = 
 
   const toolBtn: React.CSSProperties = {
     width: '30px', height: '30px', borderRadius: '7px',
-    border: '1px solid #e5e7eb', background: '#fff',
+    border: 'none', background: 'var(--surface)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    cursor: 'pointer', color: '#555', flexShrink: 0, transition: 'all 0.15s',
+    cursor: 'pointer', color: 'var(--dim)', flexShrink: 0, transition: 'all 0.15s',
   };
 
   const colorDot = (color: string, title: string) => (
@@ -137,7 +137,7 @@ const RichEditor: React.FC<RichEditorProps> = ({ value, onChange, placeholder = 
       style={{
         width: '20px', height: '20px', borderRadius: '50%',
         background: color, cursor: 'pointer', flexShrink: 0,
-        border: color === '#e0e0e0' ? '1px solid #ccc' : '2px solid transparent',
+        border: color === '#e0e0e0' ? 'none' : '2px solid transparent',
         transition: 'transform 0.15s',
       }}
       onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.2)')}
@@ -146,11 +146,11 @@ const RichEditor: React.FC<RichEditorProps> = ({ value, onChange, placeholder = 
   );
 
   return (
-    <div style={{ border: '1px solid #e5e7eb', borderRadius: '10px', overflow: 'hidden' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap', padding: '8px 10px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
+    <div style={{ border: 'none', borderRadius: '10px', overflow: 'hidden' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap', padding: '8px 10px', background: 'var(--surface2)', borderBottom: 'none' }}>
         <select
           onChange={e => { exec('formatBlock', e.target.value); e.target.value = 'p'; }}
-          style={{ height: '30px', padding: '0 8px', border: '1px solid #e5e7eb', borderRadius: '7px', background: '#fff', fontSize: '11px', fontFamily: "'Montserrat',sans-serif", color: '#555', outline: 'none', cursor: 'pointer' }}
+          style={{ height: '30px', padding: '0 8px', border: 'none', borderRadius: '7px', background: 'var(--surface)', fontSize: '11px', fontFamily: "'Montserrat',sans-serif", color: 'var(--dim)', outline: 'none', cursor: 'pointer' }}
         >
           <option value="p">Paragraf</option>
           <option value="h2">Judul Besar</option>
@@ -158,7 +158,7 @@ const RichEditor: React.FC<RichEditorProps> = ({ value, onChange, placeholder = 
           <option value="blockquote">Kutipan</option>
         </select>
 
-        <div style={{ width: '1px', height: '20px', background: '#e5e7eb', margin: '0 2px', flexShrink: 0 }} />
+        <div style={{ width: '1px', height: '20px', background: 'var(--surface2)', margin: '0 2px', flexShrink: 0 }} />
 
         <button type="button" onClick={() => exec('bold')} style={toolBtn} title="Bold">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M15.6 10.79c.97-.67 1.65-1.77 1.65-2.79 0-2.26-1.75-4-4-4H7v14h7.04c2.09 0 3.71-1.7 3.71-3.79 0-1.52-.86-2.82-2.15-3.42zM10 6.5h3c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-3v-3zm3.5 9H10v-3h3.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5z"/></svg>
@@ -172,7 +172,7 @@ const RichEditor: React.FC<RichEditorProps> = ({ value, onChange, placeholder = 
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17c3.31 0 6-2.69 6-6V3h-2.5v8c0 1.93-1.57 3.5-3.5 3.5S8.5 12.93 8.5 11V3H6v8c0 3.31 2.69 6 6 6zm-7 2v2h14v-2H5z"/></svg>
         </button>
 
-        <div style={{ width: '1px', height: '20px', background: '#e5e7eb', margin: '0 2px', flexShrink: 0 }} />
+        <div style={{ width: '1px', height: '20px', background: 'var(--surface2)', margin: '0 2px', flexShrink: 0 }} />
 
         {colorDot('#111111', 'Hitam')}
         {colorDot('#cc2222', 'Merah')}
@@ -181,19 +181,19 @@ const RichEditor: React.FC<RichEditorProps> = ({ value, onChange, placeholder = 
         <button
           type="button"
           onClick={() => exec('removeFormat')}
-          style={{ ...toolBtn, fontSize: '10px', color: '#999' }}
+          style={{ ...toolBtn, fontSize: '11px', color: 'var(--mute)' }}
           title="Reset format"
         >
           <svg width="11" height="11" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
 
-        <div style={{ width: '1px', height: '20px', background: '#e5e7eb', margin: '0 2px', flexShrink: 0 }} />
+        <div style={{ width: '1px', height: '20px', background: 'var(--surface2)', margin: '0 2px', flexShrink: 0 }} />
 
         <button type="button" onClick={() => exec('insertUnorderedList')} style={toolBtn} title="Bullet list">
           <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h2v2H4zm0 5h2v2H4zm0 5h2v2H4zm16-8V6H8.023v2H20zM8 11h12v2H8zm0 5h12v2H8z"/></svg>
         </button>
 
-        <div style={{ width: '1px', height: '20px', background: '#e5e7eb', margin: '0 2px', flexShrink: 0 }} />
+        <div style={{ width: '1px', height: '20px', background: 'var(--surface2)', margin: '0 2px', flexShrink: 0 }} />
 
         <button type="button" onClick={() => { document.execCommand('undo'); handleInput(); }} style={toolBtn} title="Undo">
           <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a5 5 0 010 10H7m-4-10l4-4m-4 4l4 4"/></svg>
@@ -204,9 +204,9 @@ const RichEditor: React.FC<RichEditorProps> = ({ value, onChange, placeholder = 
 
         {onSplit && (
           <>
-            <div style={{ width: '1px', height: '20px', background: '#e5e7eb', margin: '0 2px', flexShrink: 0 }} />
+            <div style={{ width: '1px', height: '20px', background: 'var(--surface2)', margin: '0 2px', flexShrink: 0 }} />
             <button type="button" onMouseDown={e => e.preventDefault()} onClick={splitHere} title="Pecah teks jadi dua blok di posisi kursor, supaya tabel/grafik bisa diselipkan di tengah"
-              style={{ ...toolBtn, width: 'auto', padding: '0 10px', gap: '5px', fontSize: '11px', fontWeight: 700, fontFamily: "'Montserrat',sans-serif", color: '#111' }}>
+              style={{ ...toolBtn, width: 'auto', padding: '0 10px', gap: '5px', fontSize: '11px', fontWeight: 700, fontFamily: "'Montserrat',sans-serif", color: 'var(--text)' }}>
               <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path strokeLinecap="round" strokeLinejoin="round" d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>
               Pecah di sini
             </button>
@@ -224,15 +224,15 @@ const RichEditor: React.FC<RichEditorProps> = ({ value, onChange, placeholder = 
         style={{
           minHeight: '140px', padding: '12px 14px',
           outline: 'none', fontSize: '14px', lineHeight: 1.8,
-          color: '#222', fontFamily: "'Georgia', serif",
+          color: 'var(--text)', fontFamily: "'Montserrat', sans-serif",
           cursor: 'text',
         }}
       />
       <style>{`
         [contenteditable]:empty::before { content: attr(data-placeholder); color: #bbb; pointer-events: none; font-family: 'Montserrat', sans-serif; font-size: 13px; }
-        [contenteditable] h2 { font-size: 20px; font-weight: 700; margin: 12px 0 6px; color: #111; font-family: 'Montserrat', sans-serif; line-height: 1.3; }
-        [contenteditable] h3 { font-size: 16px; font-weight: 700; margin: 10px 0 4px; color: #111; font-family: 'Montserrat', sans-serif; line-height: 1.3; }
-        [contenteditable] blockquote { border-left: 3px solid #111; padding-left: 12px; margin: 10px 0; color: #555; font-style: italic; }
+        [contenteditable] h2 { font-size: 20px; font-weight: 700; margin: 12px 0 6px; color: var(--text); font-family: 'Montserrat', sans-serif; line-height: 1.3; }
+        [contenteditable] h3 { font-size: 16px; font-weight: 700; margin: 10px 0 4px; color: var(--text); font-family: 'Montserrat', sans-serif; line-height: 1.3; }
+        [contenteditable] blockquote { border-left: 3px solid #111; padding-left: 12px; margin: 10px 0; color: var(--dim); font-style: italic; }
         [contenteditable] ul { padding-left: 20px; margin: 8px 0; }
         [contenteditable] strong { font-weight: 700; }
         [contenteditable] em { font-style: italic; }
@@ -415,14 +415,14 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
   const insertBar = (at: number) => (
     <div style={{ position: 'relative', display: 'flex', justifyContent: 'center', margin: '2px 0 4px' }}>
       <button type="button" onClick={() => setMenuAt(menuAt === at ? null : at)} title="Sisipkan blok di sini"
-        style={{ height: '18px', padding: '0 10px', borderRadius: '9px', border: '1px dashed #d8d8dc', background: menuAt === at ? '#111' : '#fff', color: menuAt === at ? '#fff' : '#aaa', fontSize: '10px', fontWeight: 700, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif", lineHeight: 1 }}>
+        style={{ height: '18px', padding: '0 10px', borderRadius: '9px', border: '1px dashed var(--line)', background: menuAt === at ? 'var(--text)' : 'var(--surface)', color: menuAt === at ? 'var(--bg)' : 'var(--mute)', fontSize: '11px', fontWeight: 700, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif", lineHeight: 1 }}>
         {menuAt === at ? '× tutup' : '+ sisipkan'}
       </button>
       {menuAt === at && (
-        <div style={{ position: 'absolute', top: '22px', zIndex: 20, background: '#fff', border: '1px solid #e5e5e5', borderRadius: '12px', padding: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', maxWidth: '100%' }}>
+        <div style={{ position: 'absolute', top: '22px', zIndex: 20, background: 'var(--surface)', border: 'none', borderRadius: '12px', padding: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', maxWidth: '100%' }}>
           {ALL_BLOCK_TYPES.map(t => (
             <button key={t} type="button" onClick={() => addBlock(activePageIdx, t, at)}
-              style={{ padding: '6px 11px', border: '1px solid #ececec', borderRadius: '8px', background: '#fafafa', fontSize: '11px', fontWeight: 600, color: '#444', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>
+              style={{ padding: '6px 11px', border: 'none', borderRadius: '8px', background: 'var(--surface2)', fontSize: '11px', fontWeight: 600, color: 'var(--dim)', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>
               {BLOCK_LABEL[t]}
             </button>
           ))}
@@ -490,30 +490,30 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
   if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div></div>;
 
   const s = (base: React.CSSProperties): React.CSSProperties => base;
-  const inp = s({ width: '100%', padding: '11px 13px', border: '1px solid #e5e7eb', borderRadius: '10px', fontSize: '13px', outline: 'none', fontFamily: "'Montserrat', sans-serif", color: '#111', background: '#fff' });
-  const lbl = s({ display: 'block', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase' as const, letterSpacing: '0.12em', color: '#888', marginBottom: '5px' });
-  const card = s({ background: '#fff', borderRadius: '16px', border: '1px solid #ececec', marginBottom: '10px', overflow: 'hidden' });
-  const cardHead = s({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' });
+  const inp = s({ width: '100%', padding: '11px 13px', border: 'none', borderRadius: '10px', fontSize: '13px', outline: 'none', fontFamily: "'Montserrat', sans-serif", color: 'var(--text)', background: 'var(--surface)' });
+  const lbl = s({ display: 'block', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' as const, letterSpacing: '0.12em', color: 'var(--mute)', marginBottom: '5px' });
+  const card = s({ background: 'var(--surface)', borderRadius: '16px', border: 'none', marginBottom: '10px', overflow: 'hidden' });
+  const cardHead = s({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'var(--surface2)', borderBottom: 'none' });
   const cardBody = s({ padding: '14px', display: 'flex', flexDirection: 'column' as const, gap: '10px' });
-  const secLabel = s({ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase' as const, color: '#aaa' });
+  const secLabel = s({ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase' as const, color: 'var(--mute)' });
 
   return (
     <div style={{ maxWidth: '640px', margin: '0 auto', padding: '20px 16px 100px', fontFamily: "'Montserrat', sans-serif" }}>
 
       {showNotifPopup && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '24px', padding: '28px', maxWidth: '360px', width: '100%' }}>
+          <div style={{ background: 'var(--surface)', borderRadius: '24px', padding: '28px', maxWidth: '360px', width: '100%' }}>
             <div style={{ textAlign: 'center', marginBottom: '18px' }}>
-              <div style={{ width: '48px', height: '48px', background: '#000', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+              <div style={{ width: '48px', height: '48px', background: 'var(--text)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
                 <svg width="22" height="22" fill="none" stroke="#fff" viewBox="0 0 24 24" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
               </div>
               <p style={{ fontSize: '16px', fontWeight: 700, marginBottom: '4px' }}>Artikel Dipublish!</p>
-              <p style={{ fontSize: '12px', color: '#888' }}>Kirim notifikasi ke subscriber?</p>
+              <p style={{ fontSize: '12px', color: 'var(--mute)' }}>Kirim notifikasi ke subscriber?</p>
             </div>
-            {notifResult && <div style={{ textAlign: 'center', padding: '9px', borderRadius: '10px', fontSize: '12px', fontWeight: 500, marginBottom: '12px', background: notifResult.startsWith('✅') ? '#f0fdf4' : '#fef2f2', color: notifResult.startsWith('✅') ? '#15803d' : '#dc2626' }}>{notifResult}</div>}
+            {notifResult && <div style={{ textAlign: 'center', padding: '9px', borderRadius: '10px', fontSize: '12px', fontWeight: 500, marginBottom: '12px', background: notifResult.startsWith('✅') ? 'rgba(34,197,94,.14)' : 'rgba(255,68,68,.14)', color: notifResult.startsWith('✅') ? '#15803d' : '#dc2626' }}>{notifResult}</div>}
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button onClick={() => { setShowNotifPopup(false); setNotifResult(null); }} style={{ flex: 1, padding: '11px', border: '1px solid #e5e7eb', borderRadius: '12px', background: 'transparent', color: '#6b7280', fontSize: '13px', fontWeight: 500, cursor: 'pointer' }}>Tidak</button>
-              <button onClick={handleKirimNotif} disabled={sendingNotif || !!notifResult?.startsWith('✅')} style={{ flex: 1, padding: '11px', border: 'none', borderRadius: '12px', background: '#000', color: '#fff', fontSize: '13px', fontWeight: 700, cursor: 'pointer', opacity: sendingNotif ? 0.6 : 1 }}>
+              <button onClick={() => { setShowNotifPopup(false); setNotifResult(null); }} style={{ flex: 1, padding: '11px', border: 'none', borderRadius: '12px', background: 'transparent', color: 'var(--mute)', fontSize: '13px', fontWeight: 500, cursor: 'pointer' }}>Tidak</button>
+              <button onClick={handleKirimNotif} disabled={sendingNotif || !!notifResult?.startsWith('✅')} style={{ flex: 1, padding: '11px', border: 'none', borderRadius: '12px', background: 'var(--text)', color: 'var(--bg)', fontSize: '13px', fontWeight: 700, cursor: 'pointer', opacity: sendingNotif ? 0.6 : 1 }}>
                 {sendingNotif ? 'Mengirim...' : notifResult?.startsWith('✅') ? 'Terkirim ✓' : 'Kirim Notif'}
               </button>
             </div>
@@ -523,20 +523,20 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '20px', fontWeight: 700, color: '#111', margin: 0 }}>{mode === 'edit' ? 'Edit Artikel' : mode === 'add' ? 'Berita Baru' : 'CMS'}</h1>
-          <p style={{ fontSize: '11px', color: '#aaa', fontFamily: "'Share Tech Mono', monospace", letterSpacing: '0.1em', margin: '3px 0 0' }}>{mode === 'list' ? `${articles.length} artikel` : 'TelierNews Admin'}</p>
+          <h1 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text)', margin: 0 }}>{mode === 'edit' ? 'Edit Artikel' : mode === 'add' ? 'Berita Baru' : 'CMS'}</h1>
+          <p style={{ fontSize: '11px', color: 'var(--mute)', fontFamily: "'Montserrat', sans-serif", letterSpacing: '0.1em', margin: '3px 0 0' }}>{mode === 'list' ? `${articles.length} artikel` : 'TelierNews Admin'}</p>
         </div>
         {mode === 'list' ? (
-          <button onClick={() => { setMode('add'); resetForm(); }} style={{ padding: '10px 20px', background: '#000', color: '#fff', border: 'none', borderRadius: '20px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>+ Berita Baru</button>
+          <button onClick={() => { setMode('add'); resetForm(); }} style={{ padding: '10px 20px', background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '20px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>+ Berita Baru</button>
         ) : (
-          <button onClick={() => { setMode('list'); setEditingId(null); resetForm(); }} style={{ padding: '10px 20px', background: '#f5f5f5', color: '#666', border: 'none', borderRadius: '20px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>← Batal</button>
+          <button onClick={() => { setMode('list'); setEditingId(null); resetForm(); }} style={{ padding: '10px 20px', background: 'var(--surface2)', color: 'var(--dim)', border: 'none', borderRadius: '20px', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>← Batal</button>
         )}
       </div>
 
       {mode === 'list' && (
-        <div style={{ display: 'flex', background: '#f0f0f2', borderRadius: '12px', padding: '3px', gap: '2px', marginBottom: '14px' }}>
+        <div style={{ display: 'flex', background: 'var(--surface2)', borderRadius: '12px', padding: '3px', gap: '2px', marginBottom: '14px' }}>
           {([['artikel', 'Artikel'], ['statistik', '📊 Statistik']] as const).map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setView(k)} style={{ flex: 1, padding: '9px 0', border: 'none', borderRadius: '10px', background: view === k ? '#111' : 'transparent', color: view === k ? '#fff' : '#777', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>{label}</button>
+            <button key={k} type="button" onClick={() => setView(k)} style={{ flex: 1, padding: '9px 0', border: 'none', borderRadius: '10px', background: view === k ? 'var(--text)' : 'transparent', color: view === k ? 'var(--bg)' : 'var(--mute)', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>{label}</button>
           ))}
         </div>
       )}
@@ -546,9 +546,9 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
       {mode === 'list' && view === 'artikel' && (
         <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
           {[{ num: articles.length, label: 'Total' }, { num: new Set(articles.map(a => a.category)).size, label: 'Kategori' }, { num: articles.filter(a => new Date(a.publishedAt).toDateString() === new Date().toDateString()).length, label: 'Hari ini' }].map(s => (
-            <div key={s.label} style={{ flex: 1, background: '#fff', border: '1px solid #ececec', borderRadius: '12px', padding: '12px 14px', textAlign: 'center' }}>
-              <div style={{ fontSize: '22px', fontWeight: 700, color: '#111', lineHeight: 1 }}>{s.num}</div>
-              <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#aaa', letterSpacing: '0.15em', textTransform: 'uppercase', marginTop: '4px' }}>{s.label}</div>
+            <div key={s.label} style={{ flex: 1, background: 'var(--surface)', border: 'none', borderRadius: '12px', padding: '12px 14px', textAlign: 'center' }}>
+              <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text)', lineHeight: 1 }}>{s.num}</div>
+              <div style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.15em', textTransform: 'uppercase', marginTop: '4px' }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -556,18 +556,18 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
 
       {mode === 'list' && view === 'artikel' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          {articles.length === 0 && <div style={{ textAlign: 'center', padding: '60px 0', fontFamily: "'Share Tech Mono', monospace", fontSize: '10px', color: '#ccc', letterSpacing: '0.2em' }}>BELUM ADA ARTIKEL</div>}
+          {articles.length === 0 && <div style={{ textAlign: 'center', padding: '60px 0', fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.2em' }}>BELUM ADA ARTIKEL</div>}
           {articles.map(article => (
-            <div key={article.id} style={{ background: '#fff', borderRadius: '14px', border: '1px solid #ececec', padding: '12px 14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div key={article.id} style={{ background: 'var(--surface)', borderRadius: '14px', border: 'none', padding: '12px 14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
               <img src={article.imageUrl} alt="" referrerPolicy="no-referrer" style={{ width: '60px', height: '44px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#aaa', marginBottom: '3px' }}>{article.category}{article.articleType === 'deepdive' ? ' · DEEP DIVE' : ''}{article.timeline ? ' · TIMELINE: ' + article.timeline.toUpperCase() : ''}{(() => { const c = getArticleCountry(article); return c ? ' · ' + c.toUpperCase() + (article.country ? '' : ' (auto)') : ''; })()}</div>
-                <div style={{ fontSize: '12px', fontWeight: 600, color: '#111', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: '3px' }}>{article.title}</div>
-                <div style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#ccc' }}>{new Date(article.publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                <div style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--mute)', marginBottom: '3px' }}>{article.category}{article.articleType === 'deepdive' ? ', DEEP DIVE' : ''}{article.timeline ? ', TIMELINE: ' + article.timeline.toUpperCase() : ''}{(() => { const c = getArticleCountry(article); return c ? ', ' + c.toUpperCase() + (article.country ? '' : ' (auto)') : ''; })()}</div>
+                <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: '3px' }}>{article.title}</div>
+                <div style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)' }}>{new Date(article.publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', flexShrink: 0 }}>
-                <button onClick={() => startEdit(article)} style={{ padding: '5px 10px', border: '1px solid #e0e0e0', background: '#fafafa', color: '#444', borderRadius: '7px', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>Edit</button>
-                <button onClick={() => handleDelete(article.id)} style={{ padding: '5px 10px', border: '1px solid #ffecec', background: '#fff5f5', color: '#ff4444', borderRadius: '7px', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}>Hapus</button>
+                <button onClick={() => startEdit(article)} style={{ padding: '5px 10px', border: 'none', background: 'var(--surface2)', color: 'var(--dim)', borderRadius: '7px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>Edit</button>
+                <button onClick={() => handleDelete(article.id)} style={{ padding: '5px 10px', border: 'none', background: 'rgba(255,68,68,.14)', color: '#ff4444', borderRadius: '7px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>Hapus</button>
               </div>
             </div>
           ))}
@@ -608,7 +608,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
                   <option value="__new">+ Timeline baru…</option>
                 </select>
                 {newTimeline && <input style={{ ...inp, marginTop: '8px' }} type="text" value={timelineName} onChange={e => setTimelineName(e.target.value)} placeholder="Nama timeline, mis. Konflik Iran–Israel 2026" />}
-                {timelineName && !newTimeline && <div style={{ fontSize: '10px', color: '#999', marginTop: '4px' }}>Artikel ini akan masuk ke lini masa "{timelineName}" sesuai waktu terbitnya.</div>}
+                {timelineName && !newTimeline && <div style={{ fontSize: '11px', color: 'var(--mute)', marginTop: '4px' }}>Artikel ini akan masuk ke lini masa "{timelineName}" sesuai waktu terbitnya.</div>}
               </div>
               <div><span style={lbl}>Ringkasan</span><textarea required style={{ ...inp, resize: 'none' } as React.CSSProperties} rows={2} value={summary} onChange={e => setSummary(e.target.value)} placeholder="Ringkasan singkat..." /></div>
             </div>
@@ -616,45 +616,45 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
 
           <div style={card}>
             <div style={cardHead}>
-              <span style={secLabel}>Media Header · Carousel</span>
-              <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#ccc' }}>{carouselItems.length} item</span>
+              <span style={secLabel}>Media Header Carousel</span>
+              <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)' }}>{carouselItems.length} item</span>
             </div>
             <div style={cardBody}>
               <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: '4px' }}>
                 {carouselItems.map((item, i) => (
                   <div key={i} style={{ flexShrink: 0, width: 'calc(80% - 30px)', scrollSnapAlign: 'start', position: 'relative' }}>
-                    <div style={{ aspectRatio: '16/9', borderRadius: '10px', overflow: 'hidden', background: '#f0f0f0' }}>
+                    <div style={{ aspectRatio: '16/9', borderRadius: '10px', overflow: 'hidden', background: 'var(--surface2)' }}>
                       {item.type === 'video' ? <video src={item.url} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <img src={item.url} alt="" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
                     </div>
                     <button type="button" onClick={() => removeCarouselItem(i)} style={{ position: 'absolute', top: '6px', right: '6px', width: '22px', height: '22px', borderRadius: '50%', background: 'rgba(0,0,0,0.55)', border: 'none', color: '#fff', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
-                    <span style={{ position: 'absolute', bottom: '7px', left: '7px', fontFamily: "'Share Tech Mono', monospace", fontSize: '7px', letterSpacing: '0.15em', background: 'rgba(0,0,0,0.6)', color: '#fff', padding: '2px 6px', borderRadius: '4px' }}>{item.type.toUpperCase()} {i + 1}</span>
+                    <span style={{ position: 'absolute', bottom: '7px', left: '7px', fontFamily: "'Montserrat', sans-serif", fontSize: '7px', letterSpacing: '0.15em', background: 'rgba(0,0,0,0.6)', color: '#fff', padding: '2px 6px', borderRadius: '4px' }}>{item.type.toUpperCase()} {i + 1}</span>
                   </div>
                 ))}
-                <label style={{ flexShrink: 0, minWidth: '52px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed #e0e0e0', borderRadius: '10px', background: 'transparent', cursor: 'pointer', gap: '3px', color: '#bbb', fontSize: '7px', fontFamily: "'Share Tech Mono', monospace", letterSpacing: '0.1em', minHeight: '70px', padding: '10px 8px' }}>
+                <label style={{ flexShrink: 0, minWidth: '52px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed var(--line)', borderRadius: '10px', background: 'transparent', cursor: 'pointer', gap: '3px', color: 'var(--mute)', fontSize: '7px', fontFamily: "'Montserrat', sans-serif", letterSpacing: '0.1em', minHeight: '70px', padding: '10px 8px' }}>
                   {uploadingCarousel ? <div style={{ width: '16px', height: '16px', border: '2px solid #e0e0e0', borderTop: '2px solid #aaa', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} /> : <><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/></svg>FOTO</>}
                   <input type="file" accept="image/*" style={{ display: 'none' }} onChange={e => handleCarouselUpload(e, 'image')} disabled={uploadingCarousel} />
                 </label>
-                <label style={{ flexShrink: 0, minWidth: '52px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed #e0e0e0', borderRadius: '10px', background: 'transparent', cursor: 'pointer', gap: '3px', color: '#bbb', fontSize: '7px', fontFamily: "'Share Tech Mono', monospace", letterSpacing: '0.1em', minHeight: '70px', padding: '10px 8px' }}>
+                <label style={{ flexShrink: 0, minWidth: '52px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px dashed var(--line)', borderRadius: '10px', background: 'transparent', cursor: 'pointer', gap: '3px', color: 'var(--mute)', fontSize: '7px', fontFamily: "'Montserrat', sans-serif", letterSpacing: '0.1em', minHeight: '70px', padding: '10px 8px' }}>
                   <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>VIDEO
                   <input type="file" accept="video/*" style={{ display: 'none' }} onChange={e => handleCarouselUpload(e, 'video')} disabled={uploadingCarousel} />
                 </label>
               </div>
-              <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#ddd', letterSpacing: '0.1em', textAlign: 'center' }}>Geser → untuk lihat semua · Tap × untuk hapus</p>
+              <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', textAlign: 'center' }}>Geser → untuk lihat semua · Tap × untuk hapus</p>
             </div>
           </div>
 
           <div style={card}>
             <div style={cardHead}>
               <span style={secLabel}>AI Insight</span>
-              <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '7px', letterSpacing: '0.2em', background: '#111', color: '#fff', padding: '2px 7px', borderRadius: '4px' }}>AUTO</span>
+              <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '7px', letterSpacing: '0.2em', background: 'var(--text)', color: 'var(--bg)', padding: '2px 7px', borderRadius: '4px' }}>AUTO</span>
             </div>
             <div style={cardBody}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div>
-                  <p style={{ fontSize: '12px', fontWeight: 600, color: '#111', margin: '0 0 2px' }}>Generate Insight Otomatis</p>
-                  <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#ccc', letterSpacing: '0.1em', margin: 0 }}>Klik setelah selesai menulis konten</p>
+                  <p style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)', margin: '0 0 2px' }}>Generate Insight Otomatis</p>
+                  <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', margin: 0 }}>Klik setelah selesai menulis konten</p>
                 </div>
-                <button type="button" onClick={generateInsight} disabled={generatingInsight} style={{ padding: '8px 14px', background: '#111', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', opacity: generatingInsight ? 0.6 : 1, fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <button type="button" onClick={generateInsight} disabled={generatingInsight} style={{ padding: '8px 14px', background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', opacity: generatingInsight ? 0.6 : 1, fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', gap: '5px' }}>
                   {generatingInsight ? 'Generating...' : aiInsight.length > 0 ? '↺ Regenerate' : '⚡ Generate'}
                 </button>
               </div>
@@ -662,29 +662,29 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
                   {aiInsight.map((p, i) => (
                     <div key={i} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                      <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: '#bbb', flexShrink: 0, paddingTop: '2px', width: '16px' }}>0{i + 1}</span>
-                      <span style={{ fontSize: '12px', color: '#444', lineHeight: 1.55 }}>{p}</span>
+                      <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', flexShrink: 0, paddingTop: '2px', width: '16px' }}>0{i + 1}</span>
+                      <span style={{ fontSize: '12px', color: 'var(--dim)', lineHeight: 1.55 }}>{p}</span>
                     </div>
                   ))}
-                  <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#ccc', letterSpacing: '0.1em', marginTop: '2px' }}>✓ Akan tampil otomatis di halaman baca</p>
+                  <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', marginTop: '2px' }}>✓ Akan tampil otomatis di halaman baca</p>
                 </div>
               )}
             </div>
           </div>
 
           <div style={card}>
-            <div style={cardHead}><span style={secLabel}>Konten Artikel · Per Halaman</span></div>
+            <div style={cardHead}><span style={secLabel}>Konten Artikel per Halaman</span></div>
             <div style={cardBody}>
               <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '2px' }}>
                 {pages.map((_, i) => (
                   <button key={i} type="button" onClick={() => setActivePageIdx(i)}
-                    style={{ flexShrink: 0, padding: '6px 14px', border: '1px solid', borderColor: i === activePageIdx ? '#111' : '#e0e0e0', borderRadius: '20px', background: i === activePageIdx ? '#111' : '#fff', color: i === activePageIdx ? '#fff' : '#aaa', fontSize: '11px', fontWeight: 600, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif", whiteSpace: 'nowrap' }}>
+                    style={{ flexShrink: 0, padding: '6px 14px', border: '1px solid', borderColor: i === activePageIdx ? '#111' : '#e0e0e0', borderRadius: '20px', background: i === activePageIdx ? 'var(--text)' : 'var(--surface)', color: i === activePageIdx ? 'var(--bg)' : 'var(--mute)', fontSize: '11px', fontWeight: 600, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif", whiteSpace: 'nowrap' }}>
                     Hal. {i + 1}
                   </button>
                 ))}
-                <button type="button" onClick={addPage} style={{ flexShrink: 0, padding: '6px 12px', border: '1px dashed #e0e0e0', borderRadius: '20px', background: 'transparent', fontSize: '11px', color: '#bbb', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>+ Halaman</button>
+                <button type="button" onClick={addPage} style={{ flexShrink: 0, padding: '6px 12px', border: '1px dashed var(--line)', borderRadius: '20px', background: 'transparent', fontSize: '11px', color: 'var(--mute)', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>+ Halaman</button>
                 {pages.length > 1 && (
-                  <button type="button" onClick={() => delPage(activePageIdx)} style={{ flexShrink: 0, padding: '6px 10px', border: '1px solid #ffecec', borderRadius: '20px', background: '#fff5f5', fontSize: '11px', color: '#ff6666', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>Hapus Hal.</button>
+                  <button type="button" onClick={() => delPage(activePageIdx)} style={{ flexShrink: 0, padding: '6px 10px', border: 'none', borderRadius: '20px', background: 'rgba(255,68,68,.14)', fontSize: '11px', color: '#ff6666', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>Hapus Hal.</button>
                 )}
               </div>
 
@@ -697,14 +697,14 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
               {pages[activePageIdx]?.blocks.map((block, bi) => (
                 <React.Fragment key={`${activePageIdx}-${bi}`}>
                 {insertBar(bi)}
-                <div style={{ border: '1px solid #f0f0f0', borderRadius: '10px', overflow: 'hidden', marginBottom: '2px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
-                    <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', letterSpacing: '0.15em', color: '#aaa', textTransform: 'uppercase' }}>
-                      {block.type === 'text' ? 'Teks · Rich Format' : block.type === 'image' ? 'Gambar · Bebas ukuran' : block.type === 'video' ? 'Video' : `${BLOCK_LABEL[block.type] || block.type} · Visual`}
+                <div style={{ border: 'none', borderRadius: '10px', overflow: 'hidden', marginBottom: '2px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--surface2)', borderBottom: 'none' }}>
+                    <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', letterSpacing: '0.15em', color: 'var(--mute)', textTransform: 'uppercase' }}>
+                      {block.type === 'text' ? 'Teks Rich Format' : block.type === 'image' ? 'Gambar · Bebas ukuran' : block.type === 'video' ? 'Video' : `${BLOCK_LABEL[block.type] || block.type} · Visual`}
                     </span>
                     <div style={{ display: 'flex', gap: '4px' }}>
-                      <button type="button" title="Naikkan" disabled={bi === 0} onClick={() => moveBlock(activePageIdx, bi, -1)} style={{ width: '22px', height: '22px', borderRadius: '6px', border: 'none', background: '#f0f0f0', color: '#666', fontSize: '11px', cursor: bi === 0 ? 'default' : 'pointer', opacity: bi === 0 ? 0.35 : 1 }}>↑</button>
-                      <button type="button" title="Turunkan" disabled={bi === pages[activePageIdx].blocks.length - 1} onClick={() => moveBlock(activePageIdx, bi, 1)} style={{ width: '22px', height: '22px', borderRadius: '6px', border: 'none', background: '#f0f0f0', color: '#666', fontSize: '11px', cursor: bi === pages[activePageIdx].blocks.length - 1 ? 'default' : 'pointer', opacity: bi === pages[activePageIdx].blocks.length - 1 ? 0.35 : 1 }}>↓</button>
+                      <button type="button" title="Naikkan" disabled={bi === 0} onClick={() => moveBlock(activePageIdx, bi, -1)} style={{ width: '22px', height: '22px', borderRadius: '6px', border: 'none', background: 'var(--surface2)', color: 'var(--dim)', fontSize: '11px', cursor: bi === 0 ? 'default' : 'pointer', opacity: bi === 0 ? 0.35 : 1 }}>↑</button>
+                      <button type="button" title="Turunkan" disabled={bi === pages[activePageIdx].blocks.length - 1} onClick={() => moveBlock(activePageIdx, bi, 1)} style={{ width: '22px', height: '22px', borderRadius: '6px', border: 'none', background: 'var(--surface2)', color: 'var(--dim)', fontSize: '11px', cursor: bi === pages[activePageIdx].blocks.length - 1 ? 'default' : 'pointer', opacity: bi === pages[activePageIdx].blocks.length - 1 ? 0.35 : 1 }}>↓</button>
                       <button type="button" onClick={() => removeBlock(activePageIdx, bi)} style={{ width: '22px', height: '22px', borderRadius: '6px', border: 'none', background: '#fee', color: '#f55', fontSize: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>×</button>
                     </div>
                   </div>
@@ -722,9 +722,9 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
                     )}
                     {block.type === 'image' && (
                       <>
-                        <div style={{ borderRadius: '8px', background: '#f5f5f5', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '80px', overflow: 'hidden', position: 'relative', marginBottom: '8px' }}>
+                        <div style={{ borderRadius: '8px', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '80px', overflow: 'hidden', position: 'relative', marginBottom: '8px' }}>
                           {block.content ? <img src={block.content} alt="" referrerPolicy="no-referrer" style={{ width: '100%', display: 'block', maxHeight: '280px', objectFit: 'contain' }} /> : (
-                            <><span style={{ fontSize: '11px', color: '#bbb' }}>Tap untuk upload gambar bebas ukuran</span><input type="file" accept="image/*" onChange={e => uploadBlockImage(activePageIdx, bi, e)} style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }} /></>
+                            <><span style={{ fontSize: '11px', color: 'var(--mute)' }}>Tap untuk upload gambar bebas ukuran</span><input type="file" accept="image/*" onChange={e => uploadBlockImage(activePageIdx, bi, e)} style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' }} /></>
                           )}
                         </div>
                         <input type="text" value={block.caption || ''} onChange={e => updateBlock(activePageIdx, bi, { caption: e.target.value })} placeholder="Caption (opsional)" style={inp} />
@@ -733,8 +733,8 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
                     {block.type === 'video' && (
                       <>
                         <input type="url" value={block.content} onChange={e => updateBlock(activePageIdx, bi, { content: e.target.value })} placeholder="https://youtube.com/watch?v=..." style={{ ...inp, marginBottom: '8px' } as React.CSSProperties} />
-                        <p style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#ccc', letterSpacing: '0.1em', marginBottom: '6px' }}>ATAU UPLOAD VIDEO</p>
-                        <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px', border: '2px dashed #e0e0e0', borderRadius: '8px', cursor: 'pointer', fontSize: '11px', color: '#bbb' }}>
+                        <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', marginBottom: '6px' }}>ATAU UPLOAD VIDEO</p>
+                        <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px', border: '2px dashed var(--line)', borderRadius: '8px', cursor: 'pointer', fontSize: '11px', color: 'var(--mute)' }}>
                           Upload Video dari Galeri
                           <input type="file" accept="video/*" style={{ display: 'none' }} onChange={async e => { const f = e.target.files?.[0]; if (!f) return; const url = await uploadToCloudinary(f); updateBlock(activePageIdx, bi, { content: url }); e.target.value = ''; }} />
                         </label>
@@ -749,7 +749,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
               <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
                 {ALL_BLOCK_TYPES.map(type => (
                   <button key={type} type="button" onClick={() => addBlock(activePageIdx, type)}
-                    style={{ padding: '7px 13px', border: '1px dashed #e0e0e0', borderRadius: '8px', background: 'transparent', fontSize: '11px', color: '#bbb', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif", fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    style={{ padding: '7px 13px', border: '1px dashed var(--line)', borderRadius: '8px', background: 'transparent', fontSize: '11px', color: 'var(--mute)', cursor: 'pointer', fontFamily: "'Montserrat', sans-serif", fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px' }}>
                     <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/></svg>
                     {BLOCK_LABEL[type]}
                   </button>
@@ -759,7 +759,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
           </div>
 
           <button type="submit" disabled={saving || uploadingThumb || uploadingCarousel}
-            style={{ width: '100%', padding: '14px', background: saving ? '#666' : '#000', color: '#fff', border: 'none', borderRadius: '14px', fontSize: '14px', fontWeight: 700, cursor: saving ? 'wait' : 'pointer', fontFamily: "'Montserrat', sans-serif", marginTop: '4px' }}>
+            style={{ width: '100%', padding: '14px', background: saving ? '#666' : 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '14px', fontSize: '14px', fontWeight: 700, cursor: saving ? 'wait' : 'pointer', fontFamily: "'Montserrat', sans-serif", marginTop: '4px' }}>
             {saving ? 'Menyimpan...' : mode === 'edit' ? '✓ Simpan Perubahan' : '🚀 Publikasikan Sekarang'}
           </button>
 

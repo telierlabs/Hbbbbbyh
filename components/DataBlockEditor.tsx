@@ -5,9 +5,9 @@ import { DataBlockView, resolvePlace, PLACE_OPTIONS } from './DataBlocks';
 /* Form isi blok visual di Admin. Tema terang, sama seperti editor admin lainnya. */
 
 const f: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
-const inp: React.CSSProperties = { ...f, width: '100%', padding: '9px 11px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '12px', outline: 'none', color: '#111', background: '#fff', boxSizing: 'border-box' };
-const lbl: React.CSSProperties = { display: 'block', fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#999', marginBottom: '4px' };
-const addBtn: React.CSSProperties = { ...f, padding: '6px 11px', border: '1px dashed #d8d8dc', borderRadius: '8px', background: 'transparent', fontSize: '11px', fontWeight: 600, color: '#888', cursor: 'pointer' };
+const inp: React.CSSProperties = { ...f, width: '100%', padding: '9px 11px', border: 'none', borderRadius: '8px', fontSize: '12px', outline: 'none', color: 'var(--text)', background: 'var(--surface)', boxSizing: 'border-box' };
+const lbl: React.CSSProperties = { display: 'block', fontFamily: "'Montserrat', sans-serif", fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--mute)', marginBottom: '4px' };
+const addBtn: React.CSSProperties = { ...f, padding: '6px 11px', border: '1px dashed var(--line)', borderRadius: '8px', background: 'transparent', fontSize: '11px', fontWeight: 600, color: 'var(--mute)', cursor: 'pointer' };
 const xBtn: React.CSSProperties = { width: '26px', height: '26px', flexShrink: 0, borderRadius: '7px', border: 'none', background: '#fee', color: '#f55', fontSize: '13px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' };
 const box: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '8px' };
 
@@ -24,11 +24,11 @@ const Paste: React.FC<{ hint: string; onApply: (rows: string[][]) => void; mode?
   const [txt, setTxt] = useState('');
   if (!open) return <button type="button" style={addBtn} onClick={() => setOpen(true)}>⇪ Tempel dari Excel / Sheets</button>;
   return (
-    <div style={{ ...box, padding: '10px', background: '#fafafa', border: '1px solid #eee', borderRadius: '8px' }}>
+    <div style={{ ...box, padding: '10px', background: 'var(--surface2)', border: 'none', borderRadius: '8px' }}>
       <span style={lbl}>{hint}</span>
       <textarea style={{ ...inp, minHeight: '90px', resize: 'vertical' }} value={txt} onChange={e => setTxt(e.target.value)} placeholder="Tempel di sini…" />
       <div style={{ display: 'flex', gap: '6px' }}>
-        <button type="button" style={{ ...addBtn, background: '#111', color: '#fff', border: 'none' }} onClick={() => { const r = mode === 'lines' ? txt.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean).map(l => [l]) : splitLines(txt); if (r.length) onApply(r); setTxt(''); setOpen(false); }}>Terapkan</button>
+        <button type="button" style={{ ...addBtn, background: 'var(--text)', color: 'var(--bg)', border: 'none' }} onClick={() => { const r = mode === 'lines' ? txt.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean).map(l => [l]) : splitLines(txt); if (r.length) onApply(r); setTxt(''); setOpen(false); }}>Terapkan</button>
         <button type="button" style={addBtn} onClick={() => { setTxt(''); setOpen(false); }}>Batal</button>
       </div>
     </div>
@@ -50,7 +50,7 @@ const DataBlockEditor: React.FC<Props> = ({ block, onChange }) => {
     body = (
       <div style={box}>
         {items.map((it, i) => (
-          <div key={i} style={{ display: 'flex', gap: '6px', alignItems: 'flex-start', padding: '8px', background: '#fafafa', borderRadius: '8px', border: '1px solid #f0f0f0' }}>
+          <div key={i} style={{ display: 'flex', gap: '6px', alignItems: 'flex-start', padding: '8px', background: 'var(--surface2)', borderRadius: '8px', border: 'none' }}>
             <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
               <input style={inp} placeholder="Angka (7,7)" value={it.value} onChange={e => set({ items: upd(items, i, { value: e.target.value }) })} />
               <input style={inp} placeholder="Satuan (km)" value={it.unit} onChange={e => set({ items: upd(items, i, { unit: e.target.value }) })} />
@@ -78,7 +78,7 @@ const DataBlockEditor: React.FC<Props> = ({ block, onChange }) => {
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${nc}, 130px) 28px`, gap: '5px', width: 'max-content' }}>
             {cols.map((c, ci) => (
               <div key={ci} style={{ display: 'flex', gap: '3px' }}>
-                <input style={{ ...inp, fontWeight: 700, background: '#f4f4f5' }} value={c} placeholder={`Kolom ${ci + 1}`} onChange={e => set({ cols: cols.map((x, k) => (k === ci ? e.target.value : x)) })} />
+                <input style={{ ...inp, fontWeight: 700, background: 'var(--surface2)' }} value={c} placeholder={`Kolom ${ci + 1}`} onChange={e => set({ cols: cols.map((x, k) => (k === ci ? e.target.value : x)) })} />
                 {nc > 2 && <button type="button" title="Hapus kolom" style={{ ...xBtn, width: '20px', height: 'auto', fontSize: '11px' }} onClick={() => set({ cols: cols.filter((_, k) => k !== ci), rows: rows.map(r => ({ c: r.c.filter((_, k) => k !== ci) })) })}>×</button>}
               </div>
             ))}
@@ -113,7 +113,7 @@ const DataBlockEditor: React.FC<Props> = ({ block, onChange }) => {
         <div style={{ display: 'flex', gap: '6px' }}>
           {(['line', 'bar'] as const).map(k => (
             <button key={k} type="button" onClick={() => set({ kind: k })}
-              style={{ ...addBtn, flex: 1, borderStyle: 'solid', borderColor: (d.kind || 'line') === k ? '#111' : '#e0e0e0', background: (d.kind || 'line') === k ? '#111' : '#fff', color: (d.kind || 'line') === k ? '#fff' : '#888' }}>
+              style={{ ...addBtn, flex: 1, borderStyle: 'solid', borderColor: (d.kind || 'line') === k ? '#111' : '#e0e0e0', background: (d.kind || 'line') === k ? 'var(--text)' : 'var(--surface)', color: (d.kind || 'line') === k ? 'var(--bg)' : 'var(--mute)' }}>
               {k === 'line' ? 'Garis' : 'Batang'}
             </button>
           ))}
@@ -177,16 +177,16 @@ const DataBlockEditor: React.FC<Props> = ({ block, onChange }) => {
         <div><span style={lbl}>Judul (opsional)</span><input style={inp} value={d.title || ''} onChange={e => set({ title: e.target.value })} placeholder="Bagaimana ini bisa terjadi" /></div>
         <span style={lbl}>Urutan dari sebab (atas) sampai akibat (bawah)</span>
         {steps.map((st, i) => (
-          <div key={i} style={{ display: 'flex', gap: '6px', alignItems: 'flex-start', padding: '8px', background: '#fafafa', borderRadius: '8px', border: '1px solid #f0f0f0' }}>
-            <span style={{ ...f, width: '20px', height: '20px', flexShrink: 0, borderRadius: '50%', background: '#111', color: '#fff', fontSize: '10px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: '6px' }}>{i + 1}</span>
+          <div key={i} style={{ display: 'flex', gap: '6px', alignItems: 'flex-start', padding: '8px', background: 'var(--surface2)', borderRadius: '8px', border: 'none' }}>
+            <span style={{ ...f, width: '20px', height: '20px', flexShrink: 0, borderRadius: '50%', background: 'var(--text)', color: 'var(--bg)', fontSize: '11px', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: '6px' }}>{i + 1}</span>
             <div style={{ flex: 1, ...box, gap: '5px' }}>
               <input style={inp} placeholder="Label kecil (opsional) — Pemicu / Reaksi pasar / Dampak" value={st.tag || ''} onChange={e => set({ steps: upd(steps, i, { tag: e.target.value }) })} />
               <input style={{ ...inp, fontWeight: 700 }} placeholder="Apa yang terjadi" value={st.text || ''} onChange={e => set({ steps: upd(steps, i, { text: e.target.value }) })} />
               <input style={inp} placeholder="Catatan singkat (opsional)" value={st.note || ''} onChange={e => set({ steps: upd(steps, i, { note: e.target.value }) })} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-              <button type="button" style={{ ...xBtn, background: '#f0f0f0', color: '#666', fontSize: '11px' }} onClick={() => swap(i, i - 1)}>↑</button>
-              <button type="button" style={{ ...xBtn, background: '#f0f0f0', color: '#666', fontSize: '11px' }} onClick={() => swap(i, i + 1)}>↓</button>
+              <button type="button" style={{ ...xBtn, background: 'var(--surface2)', color: 'var(--dim)', fontSize: '11px' }} onClick={() => swap(i, i - 1)}>↑</button>
+              <button type="button" style={{ ...xBtn, background: 'var(--surface2)', color: 'var(--dim)', fontSize: '11px' }} onClick={() => swap(i, i + 1)}>↓</button>
               <button type="button" style={xBtn} onClick={() => set({ steps: steps.filter((_, k) => k !== i) })}>×</button>
             </div>
           </div>
@@ -206,7 +206,7 @@ const DataBlockEditor: React.FC<Props> = ({ block, onChange }) => {
         {places.map((p, i) => {
           const ok = !!resolvePlace(p);
           return (
-            <div key={i} style={{ display: 'flex', gap: '6px', alignItems: 'flex-start', padding: '8px', background: '#fafafa', borderRadius: '8px', border: '1px solid #f0f0f0' }}>
+            <div key={i} style={{ display: 'flex', gap: '6px', alignItems: 'flex-start', padding: '8px', background: 'var(--surface2)', borderRadius: '8px', border: 'none' }}>
               <div style={{ flex: 1, ...box, gap: '5px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '5px' }}>
                   <input style={{ ...inp, fontWeight: 700 }} placeholder="Nama (Flores)" value={p.label || ''} onChange={e => set({ places: upd(places, i, { label: e.target.value }) })} />
@@ -232,9 +232,9 @@ const DataBlockEditor: React.FC<Props> = ({ block, onChange }) => {
   return (
     <div style={box}>
       {body}
-      <div style={{ borderTop: '1px dashed #e5e5e5', paddingTop: '8px' }}>
+      <div style={{ borderTop: '1px dashed var(--line)', paddingTop: '8px' }}>
         <span style={lbl}>Pratinjau · seperti tampil di artikel</span>
-        <div style={{ background: '#fff', borderRadius: '8px', padding: '0 2px' }}>
+        <div style={{ background: 'var(--surface)', borderRadius: '8px', padding: '0 2px' }}>
           <div style={{ margin: '-14px 0' }}><DataBlockView block={block} /></div>
         </div>
       </div>

@@ -182,8 +182,8 @@ const AppContent = () => {
           <Route path="/contact"         element={<Contact />} />
           <Route path="/careers"         element={<Careers />} />
           <Route path="/team"            element={<Team />} />
-          <Route path="/admin"           element={<Admin articles={articles} onAddArticle={handleAddArticle} onUpdateArticle={handleUpdateArticle} onDeleteArticle={handleDeleteArticle} />} />
-          <Route path="/admin/login"     element={<AdminLogin />} />
+          <Route path="/admin"           element={<div className="tn-admin"><Admin articles={articles} onAddArticle={handleAddArticle} onUpdateArticle={handleUpdateArticle} onDeleteArticle={handleDeleteArticle} /></div>} />
+          <Route path="/admin/login"     element={<div className="tn-admin"><AdminLogin /></div>} />
           <Route path="*"                element={<Navigate to="/" replace />} />
         </Routes>
         </div>

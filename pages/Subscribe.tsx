@@ -1,3 +1,4 @@
+import BackPill from '../components/BackPill';
 import React, { useState } from 'react';
 import { UI } from '../theme';
 
@@ -24,6 +25,7 @@ const Subscribe: React.FC = () => {
 
   return (
     <div style={{ maxWidth: '560px', margin: '0 auto', padding: '20px 20px 40px', fontFamily: UI.font, color: UI.text }}>
+      <div style={{ marginBottom: '14px' }}><BackPill /></div>
       <h1 style={{ fontSize: '24px', margin: '0 0 8px', lineHeight: 1.3 }}>Pilih paket bacamu</h1>
       <p style={{ fontSize: '14px', color: UI.textDim, lineHeight: 1.6, margin: '0 0 20px' }}>Baca lebih dalam, pahami lebih jauh.</p>
 

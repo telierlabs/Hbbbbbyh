@@ -34,7 +34,7 @@ const NewsletterStrip: React.FC<{ flush?: boolean }> = ({ flush = true }) => {
     <style>{`
       .nl-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; -ms-overflow-style: none; scrollbar-width: none; }
       .nl-row::-webkit-scrollbar { display: none; }
-      .nl-pill { position: relative; flex: 0 0 auto; width: 144px; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: none; background: var(--surface); cursor: pointer; scroll-snap-align: start; }
+      .nl-pill { position: relative; flex: 0 0 auto; width: clamp(160px, 37vw, 200px); aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: none; background: var(--surface); cursor: pointer; scroll-snap-align: start; }
       .nl-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .nl-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.15) 70%); }
       .nl-name { position: absolute; left: 12px; right: 10px; bottom: 8px; font-family: ${UI.font}; font-size: 13px; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

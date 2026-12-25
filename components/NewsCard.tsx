@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ListenIcon, ShareIconButton } from './ArticleActions';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../services/firebase';
@@ -52,17 +52,17 @@ const Badge: React.FC<{ cat: string }> = ({ cat }) => (
   </span>
 );
 
-const ViewsBadge: React.FC<{ articleId: string }> = ({ articleId }) => {
+export const ViewsBadge: React.FC<{ articleId: string; color?: string }> = ({ articleId, color = 'var(--mute)' }) => {
   const [views, setViews] = useState<number | null>(null);
   useEffect(() => { fetchViews(articleId).then(setViews); }, [articleId]);
   if (views === null) return null;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-      <svg width="12" height="12" fill="none" stroke="#aaa" viewBox="0 0 24 24" strokeWidth={2}>
+      <svg width="12" height="12" fill="none" stroke={color} viewBox="0 0 24 24" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
       </svg>
-      <span style={{ ...m, fontSize: '11px', color: 'var(--mute)' }}>{formatViews(views)}</span>
+      <span style={{ ...m, fontSize: '11px', color }}>{formatViews(views)}</span>
     </div>
   );
 };
@@ -147,10 +147,9 @@ export const BmBtn: React.FC<{ article: NewsArticle; style?: React.CSSProperties
   );
 };
 
-// Di Home: dengarkan + bagikan + simpan. Halaman lain: simpan saja.
+// Dengarkan + bagikan + simpan.
 // spread = baris sendiri (kartu sempit): dua ikon di kiri, simpan di kanan.
 export const CardActions: React.FC<{ article: NewsArticle; spread?: boolean }> = ({ article, spread }) => {
-  if (useLocation().pathname !== '/') return <BmBtn article={article} />;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, ...(spread ? { margin: '6px -8px -6px -9px' } : { margin: '-6px -8px -6px 0' }) }}>
       <ListenIcon article={article} />
@@ -274,7 +273,10 @@ const DefaultCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
 // Kartu besar (Berita Lainnya): foto, judul, penulis, tanggal, lalu baris ikon.
 const FeedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
   <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden' }}>
-    <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer" loading="lazy" decoding="async" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />
+    <div style={{ position: 'relative' }}>
+      <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer" loading="lazy" decoding="async" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />
+      <div style={{ position: 'absolute', top: '12px', left: '12px' }}><Badge cat={article.category} /></div>
+    </div>
     <div style={{ padding: '14px 16px 12px' }}>
       <div style={{ ...m, fontSize: '16px', color: 'var(--text)', lineHeight: 1.45, marginBottom: '12px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>

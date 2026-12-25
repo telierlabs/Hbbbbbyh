@@ -11,7 +11,7 @@ import { BLOCK_LABEL, DataBlockView } from './DataBlocks';
 */
 
 const f: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
-const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
+const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 
 interface Props {
   blocks: ContentBlock[];
@@ -65,7 +65,7 @@ const AutoStructure: React.FC<Props> = ({ blocks, title, onApply }) => {
 
   if (state === 'idle') {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 12px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', padding: '10px 12px', background: 'var(--surface)', border: 'none', borderRadius: '12px' }}>
         <button type="button" onClick={run} style={{ ...f, padding: '9px 16px', borderRadius: '10px', border: 'none', background: 'var(--text)', color: 'var(--bg)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>✨ Susun otomatis</button>
         <span style={{ ...f, fontSize: '11px', color: 'var(--mute)', lineHeight: 1.45, flex: 1, minWidth: '180px' }}>Tempel artikel di blok Teks, lalu klik ini. Sistem usul tabel, garis waktu, kutipan, dll. Lu tinggal centang.</span>
       </div>
@@ -74,7 +74,7 @@ const AutoStructure: React.FC<Props> = ({ blocks, title, onApply }) => {
 
   if (state === 'loading') {
     return (
-      <div style={{ ...f, padding: '16px', textAlign: 'center', fontSize: '12px', color: 'var(--mute)', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px' }}>
+      <div style={{ ...f, padding: '16px', textAlign: 'center', fontSize: '12px', color: 'var(--mute)', background: 'var(--surface)', border: 'none', borderRadius: '12px' }}>
         <span style={{ display: 'inline-block', width: '12px', height: '12px', border: '2px solid var(--line)', borderTopColor: '#111', borderRadius: '50%', animation: 'spin 0.8s linear infinite', marginRight: '8px', verticalAlign: '-2px' }} />
         Membaca artikel dan menyusun usulan…
       </div>
@@ -84,9 +84,9 @@ const AutoStructure: React.FC<Props> = ({ blocks, title, onApply }) => {
   const items = res?.items || [];
   const nSel = items.filter(i => sel[i.id]).length;
   return (
-    <div style={{ border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden', background: 'var(--bg)' }}>
-      <div style={{ padding: '10px 14px', background: res?.mode === 'ai' ? 'var(--surface)' : '#fff7e8', borderBottom: '1px solid var(--line)' }}>
-        <div style={{ ...mono, fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: res?.mode === 'ai' ? '#2a9d5c' : '#b97a00', marginBottom: '3px' }}>{res?.mode === 'ai' ? '✓ Mode AI' : '⚠ Mode aturan'} · {items.length} usulan</div>
+    <div style={{ border: 'none', borderRadius: '14px', overflow: 'hidden', background: 'var(--bg)' }}>
+      <div style={{ padding: '10px 14px', background: res?.mode === 'ai' ? 'var(--surface)' : '#fff7e8', borderBottom: 'none' }}>
+        <div style={{ ...mono, fontSize: '11px', letterSpacing: '0.15em', textTransform: 'uppercase', color: res?.mode === 'ai' ? '#2a9d5c' : '#b97a00', marginBottom: '3px' }}>{res?.mode === 'ai' ? '✓ Mode AI' : '⚠ Mode aturan'} · {items.length} usulan</div>
         <div style={{ ...f, fontSize: '11px', color: 'var(--mute)', lineHeight: 1.5 }}>{res?.note}</div>
       </div>
 
@@ -100,7 +100,7 @@ const AutoStructure: React.FC<Props> = ({ blocks, title, onApply }) => {
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ ...f, fontSize: '12.5px', fontWeight: 700, color: 'var(--text)' }}>{BLOCK_LABEL[s.type]}</span>
                 <span style={{ ...f, display: 'block', fontSize: '11px', color: 'var(--mute)', marginTop: '2px', lineHeight: 1.45 }}>{s.reason}</span>
-                <span style={{ ...mono, display: 'block', fontSize: '9px', letterSpacing: '0.06em', color: 'var(--mute)', marginTop: '4px' }}>SETELAH: “{(paras[s.after]?.text || '').slice(0, 56)}…”</span>
+                <span style={{ ...mono, display: 'block', fontSize: '11px', letterSpacing: '0.06em', color: 'var(--mute)', marginTop: '4px' }}>SETELAH: “{(paras[s.after]?.text || '').slice(0, 56)}…”</span>
               </span>
             </label>
             <div style={{ padding: '0 12px', background: 'var(--bg)', overflow: 'hidden' }}>
@@ -119,9 +119,9 @@ const AutoStructure: React.FC<Props> = ({ blocks, title, onApply }) => {
           <button type="button" onClick={apply} style={{ ...f, flex: 1, padding: '11px', borderRadius: '10px', border: 'none', background: 'var(--text)', color: 'var(--bg)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
             {nSel ? `Terapkan ${nSel} blok` : 'Tutup'}
           </button>
-          <button type="button" onClick={close} style={{ ...f, padding: '11px 16px', borderRadius: '10px', border: '1px solid var(--line)', background: 'var(--bg)', color: 'var(--mute)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>Batal</button>
+          <button type="button" onClick={close} style={{ ...f, padding: '11px 16px', borderRadius: '10px', border: 'none', background: 'var(--bg)', color: 'var(--mute)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>Batal</button>
         </div>
-        <div style={{ ...f, fontSize: '10px', color: 'var(--mute)', lineHeight: 1.5 }}>Saat diterapkan, teks dirapikan jadi paragraf terpisah. Semua blok tetap bisa diedit, digeser, atau dihapus setelahnya.</div>
+        <div style={{ ...f, fontSize: '11px', color: 'var(--mute)', lineHeight: 1.5 }}>Saat diterapkan, teks dirapikan jadi paragraf terpisah. Semua blok tetap bisa diedit, digeser, atau dihapus setelahnya.</div>
       </div>
     </div>
   );

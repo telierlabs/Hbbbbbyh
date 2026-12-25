@@ -4,6 +4,8 @@
 /* teks tidak tebal, tanpa blur */
 #root,#root *{font-weight:500!important}
 #root *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* pengecualian: kaca buram ringan di header dan pencarian */
+#root header.tn-glass,#root header .tn-glass{backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
 /* kelas Tailwind mengikuti tema */
 #root .bg-white{background-color:var(--bg)}
 #root .bg-gray-50,#root .bg-slate-50,#root .bg-gray-100,#root .bg-gray-50\/50{background-color:var(--surface)}
@@ -18,6 +20,12 @@
 #root .tn-dark .bg-black{background-color:var(--bg)}
 #root .tn-dark .text-white{color:var(--text)}
 #root .tn-dark .text-gray-300,#root .tn-dark .text-gray-400{color:var(--dim)}
+
+/* panel admin: bentuk dan warna sama dengan halaman pembaca */
+#root .tn-admin button,#root .tn-admin select,#root .tn-admin input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]){border-radius:999px!important}
+#root .tn-admin textarea,#root .tn-admin [contenteditable]{border-radius:18px!important}
+#root .tn-admin input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),#root .tn-admin textarea,#root .tn-admin select{background-color:var(--surface2);color:var(--text);border:none;font-size:14px}
+#root .tn-admin [contenteditable]{color:var(--text)}
 
 /* tanpa garis scrollbar di mana pun, scroll tetap jalan */
 *{scrollbar-width:none!important}

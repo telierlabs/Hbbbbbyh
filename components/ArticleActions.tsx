@@ -52,6 +52,16 @@ export const ShareIconButton: React.FC<{ article: NewsArticle; size?: number; st
   );
 };
 
+// Gelombang suara selama dibacakan (hanya transform, ringan).
+const Wave = () => (
+  <span aria-hidden="true" style={{ display: 'flex', alignItems: 'center', gap: 3, height: 20 }}>
+    <style>{`@keyframes tn-wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}`}</style>
+    {[0, .3, .6, .15, .45, .75, .2].map((d, i) => (
+      <span key={i} style={{ width: 3, height: 20, borderRadius: 3, background: 'currentColor', animation: `tn-wave .9s ease-in-out ${-d}s infinite` }} />
+    ))}
+  </span>
+);
+
 // Pil "Dengarkan" di halaman artikel.
 export const ListenPill: React.FC<{ id: string; text: string }> = ({ id, text }) => {
   const tts = useTts();
@@ -63,7 +73,7 @@ export const ListenPill: React.FC<{ id: string; text: string }> = ({ id, text })
     <>
       <button type="button" onClick={() => toggleSpeech(id, text)}
         style={{ ...base, flex: 1, minWidth: 0, height: 46, gap: 8, borderRadius: 999, position: 'relative', overflow: 'hidden', background: 'var(--text)', color: 'var(--bg)', fontSize: 14, whiteSpace: 'nowrap' }}>
-        {playing ? <PauseIcon /> : mine ? <PlayIcon /> : <HeadphoneIcon size={19} />}
+        {playing ? <Wave /> : mine ? <PlayIcon /> : <HeadphoneIcon size={19} />}
         {playing ? 'Jeda' : mine ? 'Lanjut' : 'Dengarkan'}
         {mine && <span style={{ position: 'absolute', left: 0, bottom: 0, height: 4, width: `${progress}%`, background: 'var(--mute)', transition: 'width .4s' }} />}
       </button>

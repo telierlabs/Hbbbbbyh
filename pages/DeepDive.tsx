@@ -1,3 +1,4 @@
+import { ViewsBadge } from '../components/NewsCard';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NewsArticle } from '../types';
@@ -68,6 +69,7 @@ const DDCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
           <span style={{ ...TX.meta, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {article.author}, {formatDate(article.publishedAt)}
           </span>
+          <ViewsBadge articleId={article.id} />
           <BmBtn article={article} />
         </div>
       </div>
@@ -127,12 +129,13 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
         {/* HERO PENUH */}
         {hero ? (
           <HeroCard
+            articleId={hero.id}
             image={hero.imageUrl}
             tags={['Deep Dive Terbaru', `${readMinutes(hero)} mnt baca`]}
             eyebrow={hero.category}
             title={hero.title}
             summary={hero.summary}
-            cta="Baca Deep Dive →"
+            cta="Baca Deep Dive"
             meta={`${hero.author}, ${formatDate(hero.publishedAt)}`}
             backLabel="Beranda"
             onClick={() => navigate(`/news/${hero.id}`)}

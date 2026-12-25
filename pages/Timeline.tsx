@@ -48,7 +48,8 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
           eyebrow={timeline.title}
           title={latest.title}
           summary={latest.summary}
-          cta="Baca Berita Terbaru →"
+          cta="Baca Berita Terbaru"
+          articleId={latest.articleId}
           meta={`${dayLabel(latest.at) === 'Hari ini' ? 'Hari ini' : dayLabel(latest.at)}, ${formatClock(latest.at)}`}
           backLabel="Beranda"
           onClick={() => navigate(`/news/${latest.articleId}`)}

@@ -1,3 +1,4 @@
+import BackPill from '../components/BackPill';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NewsArticle } from '../types';
@@ -53,6 +54,7 @@ const World: React.FC<WorldProps> = ({ articles }) => {
       <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         <div className="wd-container" style={{ padding: 'calc(72px + env(safe-area-inset-top, 0px)) 12px 28px' }}>
+      <div style={{ marginBottom: '14px' }}><BackPill /></div>
           <Globe counts={counts} title="Global News Map" />
         </div>
 

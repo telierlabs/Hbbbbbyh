@@ -1,3 +1,5 @@
+import { ViewsBadge } from '../components/NewsCard';
+import BackPill from '../components/BackPill';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { NewsArticle } from '../types';
@@ -25,6 +27,7 @@ const TopStoriesPage: React.FC<TopStoriesPageProps> = ({ articles }) => {
 
   return (
     <div style={{ maxWidth: '720px', margin: '0 auto', padding: '24px 20px 80px', background: 'var(--bg)', minHeight: '100vh' }}>
+      <div style={{ marginBottom: '14px' }}><BackPill /></div>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
       <h1 style={{ ...m, fontSize: '24px', fontWeight: 600, color: THEME.text, marginBottom: '20px' }}>Top Stories</h1>
 
@@ -51,7 +54,10 @@ const TopStoriesPage: React.FC<TopStoriesPageProps> = ({ articles }) => {
                 <p style={{ ...m, fontSize: '14px', fontWeight: 600, color: THEME.text, lineHeight: 1.4, margin: '4px 0 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                   {article.title}
                 </p>
-                <span style={{ ...m, fontSize: '13px', fontWeight: 500, color: THEME.faint, marginTop: '6px', display: 'block' }}>{getRelativeTime(article.publishedAt)}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px' }}>
+                  <span style={{ ...m, fontSize: '13px', color: THEME.faint }}>{getRelativeTime(article.publishedAt)}</span>
+                  <ViewsBadge articleId={article.id} />
+                </div>
               </div>
             </Link>
           ))}

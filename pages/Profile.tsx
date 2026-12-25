@@ -83,7 +83,7 @@ const css = `
 .pf-plan strong{display:block;font-size:15px}
 .pf-plan span,.pf-row small,.pf-hint{font-size:13px;color:var(--mute)}
 .pf .pf-up{background:var(--text);color:var(--bg);font-weight:500;border-radius:12px;height:44px;padding:0 18px}
-.pf .pf-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;border-bottom:1px solid var(--line);text-align:left}
+.pf .pf-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;text-align:left}
 .pf-row>span:nth-child(2){flex:1}
 .pf-row b{display:block;font-size:15px}
 .pf-badge{width:42px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center}
@@ -103,7 +103,8 @@ const css = `
 .pf-row small{display:block;margin-top:2px}
 .pf .pf-up,.pf .pf-out,.pf .pf-chips button{border-radius:999px}
 .pf-stats div{border-radius:24px}
-.pf-plan{border-radius:999px;padding-left:24px}
+.pf-plan{border-radius:999px;padding-left:24px;border:0}
+.pf-badge{border:0}
 .pf-theme{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:var(--surface)}
 .pf .pf-theme button{height:44px;border-radius:999px;font-size:14px}
 .pf .pf-theme button[aria-pressed=true]{background:var(--text);color:var(--bg)}

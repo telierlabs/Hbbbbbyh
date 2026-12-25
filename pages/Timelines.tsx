@@ -1,3 +1,4 @@
+import BackPill from '../components/BackPill';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NewsArticle } from '../types';
@@ -10,6 +11,7 @@ const Timelines: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
   const list = getTimelines(articles);
   return (
     <div style={{ maxWidth: '720px', margin: '0 auto', padding: '20px 20px 40px', fontFamily: UI.font, color: UI.text }}>
+      <div style={{ marginBottom: '14px' }}><BackPill /></div>
       <h1 style={{ fontSize: '24px', margin: '0 0 8px' }}>Timeline</h1>
       <p style={{ fontSize: '14px', color: UI.textDim, lineHeight: 1.6, margin: '0 0 20px' }}>Ikuti perkembangan sebuah cerita dari awal.</p>
       {list.length === 0 && <p style={{ fontSize: '14px', color: UI.textMute }}>Belum ada timeline.</p>}

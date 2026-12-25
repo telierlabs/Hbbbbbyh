@@ -65,7 +65,8 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             eyebrow={hero.category}
             title={hero.title}
             summary={hero.summary}
-            cta="Baca Berita →"
+            cta="Baca Berita"
+            articleId={hero.id}
             meta={`${hero.author}, ${formatDate(hero.publishedAt)}`}
             backLabel="Beranda"
             onClick={() => navigate(`/news/${hero.id}`)}

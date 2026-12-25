@@ -1,14 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NewsArticle } from '../types';
-import { BmBtn } from './NewsCard';
+import TopStoryCard from './TopStoryCard';
 import { UI, TX } from '../theme';
-
-const formatDate = (dateStr: string) => {
-  const d = new Date(dateStr);
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-  return `${d.getDate().toString().padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
-};
 
 // Judul section seragam
 export const ExploreTitle: React.FC<{ label: string; right?: string; onRight?: () => void }> = ({ label, right, onRight }) => (
@@ -35,25 +29,7 @@ export const TopStoriesRow: React.FC<{ items: NewsArticle[]; title?: string; sho
     <div style={{ marginBottom: '36px' }}>
       <ExploreTitle label={title} right={showAll ? 'Lihat semua' : undefined} onRight={() => navigate('/top-stories')} />
       <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
-        {items.map(a => (
-          <div
-            key={a.id}
-            onClick={() => navigate(`/news/${a.id}`)}
-            style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '260px', background: 'var(--surface)', border: 'none', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer' }}
-          >
-            <div style={{ position: 'relative', paddingTop: '60%', background: 'var(--surface)' }}>
-              <img src={a.imageUrl} alt={a.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-              <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.25)', pointerEvents: 'none' }} />
-            </div>
-            <div style={{ padding: '14px' }}>
-              <div style={{ ...TX.title, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: '12px' }}>{a.title}</div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                <span style={TX.meta}>{formatDate(a.publishedAt)}</span>
-                <BmBtn article={a} />
-              </div>
-            </div>
-          </div>
-        ))}
+        {items.map((a, i) => <TopStoryCard key={a.id} article={a} rank={i + 1} />)}
       </div>
     </div>
   );
