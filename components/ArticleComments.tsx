@@ -177,7 +177,7 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
       )}
 
       <form onSubmit={handleSubmit}>
-        <div style={{ background: 'var(--surface)', borderRadius: '16px', padding: '16px', border: '1px solid var(--line)' }}>
+        <div style={{ background: 'var(--surface)', borderRadius: '16px', padding: '16px', border: 'none' }}>
           {!isLoggedIn && (
             <input type="text" value={name} onChange={e => setName(e.target.value)}
               placeholder="Nama kamu (opsional)" maxLength={40}
@@ -201,7 +201,7 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
         </div>
         {!isLoggedIn && (
           <p style={{ fontSize: '13px', fontWeight: 500, color: FAINT, marginTop: '10px', textAlign: 'center' }}>
-            Komentar anonim diperbolehkan · Jaga kesopanan
+            Komentar anonim diperbolehkan, Jaga kesopanan
           </p>
         )}
       </form>

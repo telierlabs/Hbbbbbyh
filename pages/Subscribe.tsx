@@ -1,226 +1,72 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { UI } from '../theme';
+
+const PLANS = [
+  { id: 'free', name: 'Gratis', desc: 'Untuk pembaca umum', m: 0, y: 0, items: ['Semua berita umum', 'Komentar dan diskusi'] },
+  { id: 'pro', name: 'Pro', desc: 'Untuk yang ingin lebih dalam', m: 15000, y: 120000, items: ['Artikel investigasi dan eksklusif', 'Tanya Cylen AI tanpa batas', 'Breaking news prioritas'] },
+  { id: 'elite', name: 'Elite', desc: 'Untuk pembaca serius', m: 35000, y: 300000, items: ['Semua fitur Pro', 'Badge Elite di profil dan komentar', 'Bantuan prioritas'] },
+];
+const FAQ = [
+  { q: 'Bisa batal kapan saja?', a: 'Bisa. Akses tetap aktif sampai akhir periode yang sudah dibayar.' },
+  { q: 'Apa itu artikel eksklusif?', a: 'Laporan mendalam dan analisis khusus pelanggan berbayar.' },
+];
+const rp = (n: number) => `Rp${n.toLocaleString('id-ID')}`;
 
 const Subscribe: React.FC = () => {
-  const navigate = useNavigate();
   const [yearly, setYearly] = useState(false);
-
-  const prices = {
-    pro:  { m: { p: 'Rp29K', n: '/bulan', b: 'Rp29.000 / bulan' }, y: { p: 'Rp17K', n: '/bulan', w: 'Rp29K/bln', b: 'Rp204.000 / tahun' } },
-    elite: { m: { p: 'Rp79K', n: '/bulan' }, y: { p: 'Rp47K', n: '/bulan', w: 'Rp79K/bln' } },
-  };
-  const k = yearly ? 'y' : 'm';
-
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const faqs = [
-    { q: 'Bisa batal kapan saja?', a: 'Ya, batalkan kapan saja tanpa biaya. Akses tetap aktif sampai akhir periode berbayar.' },
-    { q: 'Apa itu artikel eksklusif?', a: 'Konten investigasi, laporan mendalam, dan analisis yang hanya bisa diakses subscriber berbayar — tidak tersedia di beranda publik.' },
-  ];
-
-  const mono = { fontFamily: "'Share Tech Mono', monospace" };
-  const sans = { fontFamily: "'Montserrat', sans-serif" };
-  const serif = { fontFamily: "'DM Serif Display', serif" };
+  const [picked, setPicked] = useState('pro');
+  const [open, setOpen] = useState<number | null>(null);
+  const [note, setNote] = useState(false);
+  const plan = PLANS.find(p => p.id === picked)!;
+  const price = (p: typeof PLANS[number]) => (yearly ? p.y : p.m);
+  const per = (p: typeof PLANS[number]) => (p.m === 0 ? 'selamanya' : yearly ? 'per tahun' : 'per bulan');
+  const btn: React.CSSProperties = { fontFamily: UI.font, border: 'none', borderRadius: '999px', cursor: 'pointer' };
 
   return (
-    <>
-      <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
-      <style>{`
-        @keyframes sub-fade { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-        .sub-page { animation: sub-fade 0.3s ease; }
-      `}</style>
+    <div style={{ maxWidth: '560px', margin: '0 auto', padding: '20px 20px 40px', fontFamily: UI.font, color: UI.text }}>
+      <h1 style={{ fontSize: '24px', margin: '0 0 8px', lineHeight: 1.3 }}>Pilih paket bacamu</h1>
+      <p style={{ fontSize: '14px', color: UI.textDim, lineHeight: 1.6, margin: '0 0 20px' }}>Baca lebih dalam, pahami lebih jauh.</p>
 
-      <div className="sub-page" style={{ background: 'var(--bg)', minHeight: '100vh', ...sans as any }}>
-
-        {/* HEADER */}
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 200, height: '52px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 24px', background: 'rgba(0,0,0,0.9)', backdropFilter: 'blur(20px)', borderBottom: '1px solid var(--line)' }}>
-          <button onClick={() => navigate(-1)} style={{ display: 'flex', alignItems: 'center', gap: '5px', ...mono as any, fontSize: '9px', color: 'var(--mute)', letterSpacing: '0.1em', background: 'none', border: 'none', cursor: 'pointer', transition: 'color 0.2s' }}>
-            <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            Kembali
+      <div style={{ display: 'flex', gap: '4px', padding: '4px', borderRadius: '999px', background: 'var(--surface)', marginBottom: '16px' }}>
+        {[false, true].map(v => (
+          <button key={String(v)} type="button" aria-pressed={yearly === v} onClick={() => setYearly(v)} style={{ ...btn, flex: 1, height: '40px', fontSize: '13px', background: yearly === v ? 'var(--text)' : 'transparent', color: yearly === v ? 'var(--bg)' : UI.textDim }}>
+            {v ? 'Tahunan, lebih hemat' : 'Bulanan'}
           </button>
-          <span style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--text)' }}>TelierNews</span>
-          <div style={{ width: '60px' }} />
-        </div>
-
-        {/* HERO */}
-        <div style={{ paddingTop: '110px', paddingBottom: '52px', padding: '110px 24px 52px', maxWidth: '480px', margin: '0 auto', textAlign: 'center' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', ...mono as any, fontSize: '8px', letterSpacing: '0.3em', color: '#333', textTransform: 'uppercase', marginBottom: '24px' }}>
-            <span style={{ display: 'inline-block', width: '16px', height: '1px', background: '#1e1e1e' }} />
-            Membership
-            <span style={{ display: 'inline-block', width: '16px', height: '1px', background: '#1e1e1e' }} />
-          </div>
-          <h1 style={{ ...serif as any, fontSize: 'clamp(34px,8vw,52px)', fontWeight: 400, lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: '18px', color: '#fff' }}>
-            Baca Lebih Dalam.<br /><em style={{ fontStyle: 'italic', color: '#444' }}>Pahami Lebih Jauh.</em>
-          </h1>
-          <p style={{ fontSize: '13px', color: '#888', lineHeight: 1.8, fontWeight: 300, maxWidth: '300px', margin: '0 auto' }}>
-            Informasi adalah investasi. Akses analisis dan laporan yang membantu kamu selalu selangkah lebih depan.
-          </p>
-        </div>
-
-        {/* BILLING TOGGLE */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', padding: '0 24px 16px' }}>
-          <span onClick={() => setYearly(false)} style={{ ...mono as any, fontSize: '9px', letterSpacing: '0.15em', color: !yearly ? '#fff' : '#333', cursor: 'pointer', userSelect: 'none' }}>BULANAN</span>
-          <div onClick={() => setYearly(!yearly)} style={{ width: '40px', height: '22px', borderRadius: '11px', border: `1px solid ${yearly ? '#2a2a2a' : '#1e1e1e'}`, background: '#080808', position: 'relative', cursor: 'pointer', flexShrink: 0 }}>
-            <div style={{ position: 'absolute', top: '3px', left: yearly ? '21px' : '3px', width: '16px', height: '16px', borderRadius: '50%', background: '#fff', transition: 'left 0.25s cubic-bezier(0.4,0,0.2,1)' }} />
-          </div>
-          <span onClick={() => setYearly(true)} style={{ ...mono as any, fontSize: '9px', letterSpacing: '0.15em', color: yearly ? '#fff' : '#333', cursor: 'pointer', userSelect: 'none' }}>TAHUNAN</span>
-          <span style={{ ...mono as any, fontSize: '7px', letterSpacing: '0.1em', color: '#444', border: '1px solid #1e1e1e', padding: '2px 8px', borderRadius: '3px' }}>HEMAT 40%</span>
-        </div>
-
-        {/* PLANS */}
-        <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-
-          {/* FREE */}
-          <div style={{ border: '1px solid #141414', borderRadius: '16px', background: '#080808', overflow: 'hidden' }}>
-            <div style={{ padding: '20px 20px 16px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: 700, color: '#3a3a3a', marginBottom: '4px' }}>Gratis</div>
-                <div style={{ fontSize: '11px', color: '#2a2a2a', lineHeight: 1.5 }}>Untuk pembaca umum.</div>
-              </div>
-              <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                <span style={{ fontSize: '22px', fontWeight: 700, letterSpacing: '-0.03em', color: '#2a2a2a', display: 'block', lineHeight: 1 }}>Rp0</span>
-                <span style={{ ...mono as any, fontSize: '8px', color: '#2a2a2a', letterSpacing: '0.1em', display: 'block', marginTop: '3px' }}>selamanya</span>
-              </div>
-            </div>
-            <div style={{ height: '1px', background: '#141414', margin: '0 20px' }} />
-            <div style={{ padding: '14px 20px 18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {['Akses berita umum', 'Komentar & diskusi'].map(f => (
-                <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '12px', color: '#aaa' }}>
-                  <svg width="10" height="10" fill="none" stroke="#444" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  {f}
-                </div>
-              ))}
-              {['Artikel eksklusif', 'Cylen AI tanpa batas'].map(f => (
-                <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '12px', color: '#222', textDecoration: 'line-through' }}>
-                  <svg width="8" height="8" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke="#222" strokeWidth="2" strokeLinecap="round"/></svg>
-                  {f}
-                </div>
-              ))}
-            </div>
-            <div style={{ padding: '0 20px 20px' }}>
-              <button style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'transparent', color: '#2a2a2a', border: '1px solid #141414', fontSize: '12px', fontWeight: 700, cursor: 'pointer', ...sans as any }}>
-                Paket Saat Ini
-              </button>
-            </div>
-          </div>
-
-          {/* SEP */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '4px 0' }}>
-            <div style={{ flex: 1, height: '1px', background: '#141414' }} />
-            <span style={{ ...mono as any, fontSize: '7px', color: '#2a2a2a', letterSpacing: '0.2em' }}>pilih paket</span>
-            <div style={{ flex: 1, height: '1px', background: '#141414' }} />
-          </div>
-
-          {/* PRO */}
-          <div style={{ border: '1px solid #222', borderRadius: '16px', background: '#090909', overflow: 'hidden' }}>
-            <div style={{ padding: '20px 20px 16px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>Pro</div>
-                <div style={{ fontSize: '11px', color: '#333', lineHeight: 1.5, maxWidth: '180px' }}>Untuk pembaca yang ingin lebih.</div>
-              </div>
-              <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                <span style={{ fontSize: '22px', fontWeight: 700, letterSpacing: '-0.03em', color: '#fff', display: 'block', lineHeight: 1 }}>{prices.pro[k].p}</span>
-                <span style={{ ...mono as any, fontSize: '8px', color: '#333', letterSpacing: '0.1em', display: 'block', marginTop: '3px' }}>{prices.pro[k].n}</span>
-                {yearly && <span style={{ ...mono as any, fontSize: '8px', color: '#222', textDecoration: 'line-through', display: 'block', marginTop: '1px' }}>{prices.pro.y.w}</span>}
-              </div>
-            </div>
-            <div style={{ height: '1px', background: '#141414', margin: '0 20px' }} />
-            <div style={{ padding: '14px 20px 18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {['Semua konten tanpa batas', 'Artikel investigasi & eksklusif', 'Cylen AI tanya jawab tanpa batas', 'Breaking news prioritas'].map(f => (
-                <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '12px', color: '#aaa' }}>
-                  <svg width="10" height="10" fill="none" stroke="#666" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  {f}
-                </div>
-              ))}
-            </div>
-            <div style={{ padding: '0 20px 20px' }}>
-              <button style={{ width: '100%', padding: '12px', borderRadius: '10px', background: '#fff', color: '#000', border: '1px solid #fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer', ...sans as any, transition: 'background 0.2s' }}
-                onMouseEnter={e => (e.currentTarget.style.background = '#e0e0e0')}
-                onMouseLeave={e => (e.currentTarget.style.background = '#fff')}>
-                Berlangganan Pro
-              </button>
-            </div>
-          </div>
-
-          {/* ELITE */}
-          <div style={{ border: '1px solid #141414', borderRadius: '16px', background: '#080808', overflow: 'hidden' }}>
-            <div style={{ padding: '20px 20px 16px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' }}>
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: 700, color: '#fff', marginBottom: '4px' }}>Elite</div>
-                <div style={{ fontSize: '11px', color: '#333', lineHeight: 1.5, maxWidth: '180px' }}>Untuk pembaca serius & profesional.</div>
-              </div>
-              <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                <span style={{ fontSize: '22px', fontWeight: 700, letterSpacing: '-0.03em', color: '#fff', display: 'block', lineHeight: 1 }}>{prices.elite[k].p}</span>
-                <span style={{ ...mono as any, fontSize: '8px', color: '#333', letterSpacing: '0.1em', display: 'block', marginTop: '3px' }}>{prices.elite[k].n}</span>
-                {yearly && <span style={{ ...mono as any, fontSize: '8px', color: '#222', textDecoration: 'line-through', display: 'block', marginTop: '1px' }}>{prices.elite.y.w}</span>}
-              </div>
-            </div>
-            <div style={{ height: '1px', background: '#141414', margin: '0 20px' }} />
-            <div style={{ padding: '14px 20px 18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {['Semua fitur Pro', 'Badge Elite di profil & komentar', 'Support prioritas langsung'].map(f => (
-                <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '9px', fontSize: '12px', color: '#aaa' }}>
-                  <svg width="10" height="10" fill="none" stroke="#666" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
-                  {f}
-                </div>
-              ))}
-            </div>
-            <div style={{ padding: '0 20px 20px' }}>
-              <button style={{ width: '100%', padding: '12px', borderRadius: '10px', background: 'transparent', color: '#666', border: '1px solid #1e1e1e', fontSize: '12px', fontWeight: 700, cursor: 'pointer', ...sans as any, transition: 'all 0.2s' }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.color = '#aaa'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = '#1e1e1e'; e.currentTarget.style.color = '#666'; }}>
-                Berlangganan Elite
-              </button>
-            </div>
-          </div>
-
-        </div>
-
-        {/* GUARANTEE */}
-        <div style={{ maxWidth: '480px', margin: '20px auto 0', padding: '0 20px' }}>
-          <div style={{ border: '1px solid #141414', borderRadius: '12px', padding: '16px 18px', display: 'flex', gap: '12px', alignItems: 'flex-start', background: '#080808' }}>
-            <div style={{ width: '28px', height: '28px', borderRadius: '7px', background: '#0a0a0a', border: '1px solid #1e1e1e', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <svg width="13" height="13" fill="none" stroke="#333" viewBox="0 0 24 24" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-            </div>
-            <div>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#555', marginBottom: '3px' }}>Garansi 7 Hari</div>
-              <div style={{ fontSize: '11px', color: '#333', lineHeight: 1.6 }}>Tidak puas dalam 7 hari pertama? Kami kembalikan 100% pembayaran kamu, tanpa pertanyaan.</div>
-            </div>
-          </div>
-        </div>
-
-        {/* FAQ */}
-        <div style={{ maxWidth: '480px', margin: '32px auto 0', padding: '0 20px 120px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-            <span style={{ ...mono as any, fontSize: '8px', color: '#2a2a2a', letterSpacing: '0.25em', textTransform: 'uppercase' }}>Pertanyaan</span>
-            <div style={{ flex: 1, height: '1px', background: '#141414' }} />
-          </div>
-          {faqs.map((f, i) => (
-            <div key={i} style={{ borderBottom: '1px solid #0f0f0f' }}>
-              <div onClick={() => setOpenFaq(openFaq === i ? null : i)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '15px 0', cursor: 'pointer', fontSize: '12px', fontWeight: 500, color: openFaq === i ? '#888' : '#444' }}>
-                {f.q}
-                <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} style={{ flexShrink: 0, color: '#2a2a2a', transform: openFaq === i ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform 0.2s' }}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </div>
-              {openFaq === i && <div style={{ fontSize: '11px', color: '#333', lineHeight: 1.7, paddingBottom: '14px' }}>{f.a}</div>}
-            </div>
-          ))}
-        </div>
-
-        {/* STICKY */}
-        <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 100, padding: '11px 20px', background: 'rgba(0,0,0,0.97)', backdropFilter: 'blur(20px)', borderTop: '1px solid #141414', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-          <div>
-            <div style={{ fontSize: '12px', fontWeight: 600, color: '#888' }}>TelierNews Pro</div>
-            <div style={{ ...mono as any, fontSize: '9px', color: '#333', marginTop: '1px' }}>{prices.pro[k].b}</div>
-          </div>
-          <button style={{ padding: '11px 22px', background: '#fff', color: '#000', border: 'none', borderRadius: '10px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', ...sans as any, flexShrink: 0, transition: 'background 0.2s' }}
-            onMouseEnter={e => (e.currentTarget.style.background = '#ddd')}
-            onMouseLeave={e => (e.currentTarget.style.background = '#fff')}>
-            Berlangganan
-          </button>
-        </div>
-
+        ))}
       </div>
-    </>
+
+      {PLANS.map(p => (
+        <button key={p.id} type="button" aria-pressed={picked === p.id} onClick={() => { setPicked(p.id); setNote(false); }}
+          style={{ ...btn, display: 'block', width: '100%', textAlign: 'left', borderRadius: '24px', padding: '18px 20px', marginBottom: '10px', color: UI.text, background: picked === p.id ? 'var(--surface2)' : 'var(--surface)' }}>
+          <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
+            <span>
+              <span style={{ display: 'block', fontSize: '17px' }}>{p.name}</span>
+              <span style={{ display: 'block', fontSize: '12px', color: UI.textMute, marginTop: '4px' }}>{p.desc}</span>
+            </span>
+            <span style={{ textAlign: 'right' }}>
+              <span style={{ display: 'block', fontSize: '19px' }}>{rp(price(p))}</span>
+              <span style={{ display: 'block', fontSize: '12px', color: UI.textMute, marginTop: '4px' }}>{per(p)}</span>
+            </span>
+          </span>
+          <span style={{ display: 'block', marginTop: '12px' }}>
+            {p.items.map(i => <span key={i} style={{ display: 'flex', gap: '8px', fontSize: '13px', color: UI.textDim, lineHeight: 1.9 }}><span aria-hidden="true">✓</span>{i}</span>)}
+          </span>
+        </button>
+      ))}
+
+      <button type="button" disabled={plan.m === 0} onClick={() => setNote(true)} style={{ ...btn, width: '100%', height: '50px', marginTop: '8px', fontSize: '14px', background: plan.m === 0 ? 'var(--surface)' : 'var(--text)', color: plan.m === 0 ? UI.textMute : 'var(--bg)' }}>
+        {plan.m === 0 ? 'Paket kamu saat ini' : `Langganan ${plan.name}, ${rp(price(plan))}`}
+      </button>
+      {note && <p role="status" style={{ fontSize: '13px', color: UI.textDim, textAlign: 'center', margin: '12px 0 0' }}>Pembayaran belum aktif. Segera hadir.</p>}
+
+      <h2 style={{ fontSize: '17px', margin: '32px 0 12px' }}>Pertanyaan</h2>
+      {FAQ.map((f, i) => (
+        <button key={f.q} type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} style={{ ...btn, display: 'block', width: '100%', textAlign: 'left', borderRadius: '20px', padding: '16px 18px', marginBottom: '8px', background: 'var(--surface)', color: UI.text, fontSize: '14px' }}>
+          {f.q}
+          {open === i && <span style={{ display: 'block', fontSize: '13px', color: UI.textDim, lineHeight: 1.6, marginTop: '10px' }}>{f.a}</span>}
+        </button>
+      ))}
+    </div>
   );
 };
 

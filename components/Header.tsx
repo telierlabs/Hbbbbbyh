@@ -8,6 +8,7 @@ import {
 import { auth } from '../services/firebase';
 import { UI } from '../theme';
 import { Person } from './NewsCard';
+import { useSwipeClose } from '../services/swipe';
 import { useTheme } from '../services/themeMode';
 import {
   BookmarkItem, fetchBookmarks, removeBookmark, subscribeToBookmarks
@@ -58,6 +59,9 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
     return () => { alive = false; window.removeEventListener('bookmarks-updated', load); };
   }, [userId]);
 
+  const panel = useRef<HTMLDivElement>(null);
+  const dismiss = useSwipeClose(panel, true, onClose, true);
+
   // Escape untuk menutup
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -81,7 +85,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
 
   return (
     <div
-      onClick={onClose}
+      onClick={dismiss}
       style={{
         position: 'fixed', inset: 0, zIndex: 200,
         background: UI.scrim,
@@ -91,6 +95,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
       }}
     >
       <div
+        ref={panel}
         role="dialog"
         aria-label="Bookmark"
         onClick={e => e.stopPropagation()}
@@ -101,7 +106,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
           overflowY: 'auto', overscrollBehavior: 'contain',
           touchAction: 'pan-y',
           willChange: 'transform',
-          animation: 'tn-bm-in 0.22s ease-out',
+          animation: 'tn-bm-in 0.3s cubic-bezier(.32,.72,0,1)',
           fontFamily: UI.font, color: UI.text,
           paddingBottom: 'calc(40px + env(safe-area-inset-bottom, 0px))',
         }}
@@ -118,7 +123,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
           </span>
           <button
             type="button"
-            onClick={onClose}
+            onClick={dismiss}
             style={{
               background: 'var(--surface)', border: 'none', cursor: 'pointer', borderRadius: '999px',
               minHeight: '44px', padding: '0 20px',
@@ -249,7 +254,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
   const { theme } = useTheme();
   const isTop = !scrolled;
   // Di puncak Beranda header berada di atas hero yang selalu terang.
-  const overHero = location.pathname === '/' && isTop;
+  const overHero = location.pathname === '/' && isTop && !showSearch;
   const iconDark = overHero || theme === 'light';
   const fg = iconDark ? '#111111' : '#f2f2f2';
   const fgContrast = iconDark ? '#ffffff' : '#111111';
@@ -447,17 +452,17 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
           paddingTop: 'env(safe-area-inset-top, 0px)',
         } as React.CSSProperties}
       >
-        <div className="w-full mx-auto px-4 md:px-10 lg:px-14 2xl:max-w-[2000px]">
-          <div className="flex justify-between items-center h-16 md:h-20 lg:h-24">
+        <div className="w-full max-w-[760px] mx-auto px-4">
+          <div className="flex justify-between items-center h-16">
             {showSearch ? (
               <div className="flex items-center gap-2 flex-1">
                 <input
                   autoFocus type="text" value={searchQuery}
                   onChange={handleSearchChange} placeholder="Cari berita..."
-                  className="tn-hdr-input flex-1 rounded-full px-5 py-2 lg:py-3 text-base"
+                  className="tn-hdr-input flex-1 rounded-full px-5 py-2 text-base"
                 />
-                <button onClick={handleSearchToggle} className="tn-hdr-btn w-9 h-9 lg:w-11 lg:h-11 flex items-center justify-center">
-                  <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <button onClick={handleSearchToggle} className="tn-hdr-btn w-9 h-9 flex items-center justify-center">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
@@ -468,23 +473,23 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                   {/* Logo aslinya hitam transparan: dibalik jadi putih kalau latarnya gelap */}
                   <img
                     src="/IMG_20260220_144200.png" alt="TelierNews"
-                    className="max-h-10 md:max-h-12 lg:max-h-14 max-w-full h-auto object-contain transition-[filter] duration-300"
+                    className="max-h-10 max-w-full h-auto object-contain transition-[filter] duration-300"
                     style={{ filter: logoDark ? 'none' : 'brightness(0) invert(1)' }}
                   />
                 </Link>
 
-                <div className="flex items-center flex-shrink-0 lg:space-x-2">
+                <div className="flex items-center flex-shrink-0">
                   {isAdminPage ? (
                     isLoggedIn && (
-                      <button onClick={handleLogout} className="px-4 py-2 lg:px-5 lg:py-2.5 text-sm lg:text-base font-medium border border-red-500 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all">
+                      <button onClick={handleLogout} className="px-4 py-2 text-sm font-medium border border-red-500 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all">
                         Logout
                       </button>
                     )
                   ) : (
                     <>
                       {/* Search */}
-                      <button onClick={handleSearchToggle} aria-label="Cari" className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
-                        <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                      <button onClick={handleSearchToggle} aria-label="Cari" className="tn-hdr-btn w-10 h-11 flex items-center justify-center">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                       </button>
@@ -493,14 +498,14 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       <button
                         onClick={() => navigate('/shop')}
                         aria-label="Shop"
-                        className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center"
+                        className="tn-hdr-btn w-10 h-11 flex items-center justify-center"
                         title="Shop"
                         style={{ opacity: isShopPage ? 1 : undefined }}
                       >
                         <svg
                           width="22" height="22" fill="none" viewBox="0 0 24 24"
                           stroke="currentColor" strokeWidth={1.8}
-                          className="lg:w-6 lg:h-6"
+                          className="lg:w-6"
                         >
                           <path strokeLinecap="round" strokeLinejoin="round"
                             d="M16 11V7a4 4 0 00-8 0v4" />
@@ -513,9 +518,9 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       <button
                         onClick={() => setShowBookmarks(true)}
                         aria-label="Bookmark"
-                        className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center relative"
+                        className="tn-hdr-btn w-10 h-11 flex items-center justify-center relative"
                       >
-                        <svg className="w-5 h-5 lg:w-6 lg:h-6" fill={bmCount > 0 ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                        <svg className="w-5 h-5" fill={bmCount > 0 ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                         </svg>
                         {bmCount > 0 && (
@@ -533,15 +538,15 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       </button>
 
                       {/* Profile */}
-                      <button onClick={handleProfileClick} aria-label="Profil" className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
-                        <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                      <button onClick={handleProfileClick} aria-label="Profil" className="tn-hdr-btn w-10 h-11 flex items-center justify-center">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                       </button>
 
                       {/* Menu */}
-                      <button onClick={onMenuToggle} aria-label="Menu" className="tn-hdr-btn w-10 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
-                        <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <button onClick={onMenuToggle} aria-label="Menu" className="tn-hdr-btn w-10 h-11 flex items-center justify-center">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 17h16" />
                         </svg>
                       </button>
@@ -567,7 +572,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
 
       {/* Night mode button */}
       {isNewsDetail && (
-        <div style={{ position: 'fixed', bottom: '80px', right: '20px', zIndex: 41, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ position: 'fixed', bottom: '82px', right: '16px', zIndex: 41, display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <button
             onClick={() => setNightMode(!nightMode)}
             title="Mode Malam"

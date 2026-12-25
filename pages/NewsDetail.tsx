@@ -38,14 +38,14 @@ const ReadingPrefsBar: React.FC<{ prefs: ReadingPrefs; onChange: (p: ReadingPref
   };
 
   const btnBase: React.CSSProperties = {
-    padding: '4px 11px', border: '1px solid var(--line)', borderRadius: '20px',
+    padding: '4px 11px', border: 'none', borderRadius: '20px',
     background: 'transparent', fontSize: '11px', cursor: 'pointer',
     fontFamily: "'Montserrat',sans-serif", color: 'var(--mute)', transition: 'all 0.15s',
     flexShrink: 0, whiteSpace: 'nowrap',
   };
   const btnActive: React.CSSProperties = { ...btnBase, background: 'var(--text)', color: 'var(--bg)', borderColor: '#111' };
   const iconBtn: React.CSSProperties = {
-    width: '28px', height: '28px', border: '1px solid var(--line)', borderRadius: '8px',
+    width: '28px', height: '28px', border: 'none', borderRadius: '8px',
     background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center',
     cursor: 'pointer', color: 'var(--mute)', flexShrink: 0, transition: 'all 0.15s',
   };
@@ -198,7 +198,8 @@ const ArticleCarousel: React.FC<{
   const touchStartX = useRef(0);
   const go = (i: number) => setIdx(Math.max(0, Math.min(items.length - 1, i)));
   return (
-    <div style={{ position: 'relative', width: '100%', height: '65vw', maxHeight: '520px', minHeight: '280px', overflow: 'hidden', background: '#000' }}>
+    <div style={{ maxWidth: '680px', margin: '0 auto', padding: '10px 20px 0', boxSizing: 'border-box' }}>
+    <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', overflow: 'hidden', background: 'var(--surface)', borderRadius: '24px' }}>
       <div style={{ display: 'flex', height: '100%', transform: `translateX(-${idx * 100}%)`, transition: 'transform 0.45s cubic-bezier(0.4,0,0.2,1)' }}>
         {items.map((item, i) => (
           <div key={i} style={{ flexShrink: 0, width: '100%', height: '100%', position: 'relative' }}>
@@ -208,22 +209,14 @@ const ArticleCarousel: React.FC<{
           </div>
         ))}
       </div>
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, transparent 30%, rgba(0,0,0,0.35) 60%, rgba(0,0,0,0.88) 100%)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '20px 20px 18px', zIndex: 2, pointerEvents: 'none' }}>
-        <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)', marginBottom: '8px', display: 'block' }}>
-          ● {category} · {new Date(publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
-        </span>
-        <h1 style={{ fontSize: 'clamp(17px,5vw,26px)', fontWeight: 500, color: '#fff', lineHeight: 1.25, letterSpacing: '-0.02em', textShadow: '0 2px 12px rgba(0,0,0,0.5)', margin: 0 }}>{title}</h1>
-      </div>
-      <div style={{ position: 'absolute', top: '12px', left: '14px', zIndex: 3, background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)', borderRadius: '8px', padding: '5px 8px', display: 'flex', alignItems: 'center', gap: '4px', pointerEvents: 'none' }}>
-        <svg width="10" height="10" fill="none" stroke="rgba(255,255,255,0.6)" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-        <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '7px', color: 'rgba(255,255,255,0.5)', letterSpacing: '0.1em' }}>TAP TO EXPAND</span>
-      </div>
       {items.length > 1 && <div style={{ position: 'absolute', top: '12px', right: '14px', fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: 'rgba(255,255,255,0.7)', background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)', padding: '3px 8px', borderRadius: '10px', zIndex: 3, pointerEvents: 'none' }}>{idx + 1} / {items.length}</div>}
       {items.length > 1 && idx > 0 && <button onClick={() => go(idx - 1)} style={{ position: 'absolute', top: '50%', left: '12px', transform: 'translateY(-50%)', width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 3 }}><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg></button>}
       {items.length > 1 && idx < items.length - 1 && <button onClick={() => go(idx + 1)} style={{ position: 'absolute', top: '50%', right: '12px', transform: 'translateY(-50%)', width: '34px', height: '34px', borderRadius: '50%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(255,255,255,0.2)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 3 }}><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7"/></svg></button>}
       {items.length > 1 && <div style={{ position: 'absolute', bottom: '14px', right: '16px', display: 'flex', gap: '5px', zIndex: 3 }}>{items.map((_, i) => <div key={i} onClick={() => go(i)} style={{ width: i === idx ? '16px' : '5px', height: '5px', borderRadius: i === idx ? '3px' : '50%', background: i === idx ? '#fff' : 'rgba(255,255,255,0.4)', transition: 'all 0.2s', cursor: 'pointer' }} />)}</div>}
       <div style={{ position: 'absolute', inset: 0, zIndex: 2 }} onTouchStart={e => { touchStartX.current = e.touches[0].clientX; }} onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchStartX.current; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); }} />
+    </div>
+    <p style={{ fontSize: '12px', color: 'var(--mute)', margin: '14px 0 6px' }}>{category}, {new Date(publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+    <h1 style={{ fontSize: '22px', lineHeight: 1.35, color: 'var(--text)', margin: 0 }}>{title}</h1>
     </div>
   );
 };
@@ -246,7 +239,7 @@ const AIInsight: React.FC<{ article: NewsArticle; fullText: string }> = ({ artic
   }, [article.title, fullText]);
   useEffect(() => { if (!loaded.current && points.length === 0) { loaded.current = true; setTimeout(generate, 800); } }, []);
   return (
-    <div style={{ border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden', marginTop: '12px' }}>
+    <div style={{ border: 'none', borderRadius: '14px', overflow: 'hidden', marginTop: '12px' }}>
       <div onClick={() => setOpen(!open)} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'var(--surface)', borderBottom: open ? '1px solid var(--line)' : 'none', cursor: 'pointer' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '7px', letterSpacing: '0.2em', background: 'var(--text)', color: 'var(--bg)', padding: '3px 7px', borderRadius: '4px' }}>AI</span>
@@ -259,7 +252,7 @@ const AIInsight: React.FC<{ article: NewsArticle; fullText: string }> = ({ artic
           ? <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>{[0,200,400].map(d => <div key={d} style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--surface2)', animation: `dot-pulse 1.2s ease ${d}ms infinite` }} />)}<span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: 'var(--mute)', letterSpacing: '0.1em' }}>Menganalisis artikel...</span></div>
           : <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {points.map((p, i) => <div key={i} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}><span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '9px', color: '#bbb', flexShrink: 0, paddingTop: '2px', width: '16px' }}>0{i + 1}</span><span style={{ fontSize: '13px', color: 'var(--dim)', lineHeight: 1.6 }}>{p}</span></div>)}
-              <div style={{ marginTop: '8px', paddingTop: '10px', borderTop: '1px solid var(--line)' }}><span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#bbb', letterSpacing: '0.1em' }}>Dibuat oleh Cylen AI · TelierNews</span></div>
+              <div style={{ marginTop: '8px', paddingTop: '10px', borderTop: '1px solid var(--line)' }}><span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '8px', color: '#bbb', letterSpacing: '0.1em' }}>Dibuat oleh Cylen AI</span></div>
             </div>}
       </div>}
     </div>
@@ -342,7 +335,7 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
         <div style={{ textAlign: 'center', paddingTop: '12px' }}>
           <button
             onClick={() => setShowAll(v => !v)}
-            style={{ border: '1px solid var(--line)', background: 'var(--bg)', borderRadius: '999px', padding: '8px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--text)', cursor: 'pointer' }}
+            style={{ border: 'none', background: 'var(--bg)', borderRadius: '999px', padding: '8px 16px', fontSize: '12px', fontWeight: 600, color: 'var(--text)', cursor: 'pointer' }}
           >
             {showAll ? 'Kembali per halaman' : 'Baca semua halaman'}
           </button>
@@ -378,7 +371,7 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
         </section>
       ))}
       <div style={{ display: 'flex', gap: '10px', marginTop: '28px', paddingTop: '20px', borderTop: '1px solid var(--line)' }}>
-        <button onClick={() => go(idx - 1)} disabled={idx === 0} style={{ flex: 1, padding: '12px', border: '1px solid var(--line)', borderRadius: '12px', background: 'var(--bg)', fontSize: '13px', fontWeight: 600, color: 'var(--text)', cursor: idx === 0 ? 'default' : 'pointer', opacity: idx === 0 ? 0.3 : 1, fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+        <button onClick={() => go(idx - 1)} disabled={idx === 0} style={{ flex: 1, padding: '12px', border: 'none', borderRadius: '12px', background: 'var(--bg)', fontSize: '13px', fontWeight: 600, color: 'var(--text)', cursor: idx === 0 ? 'default' : 'pointer', opacity: idx === 0 ? 0.3 : 1, fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
           <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>Sebelumnya
         </button>
         <button onClick={() => go(idx + 1)} disabled={idx === pages.length - 1} style={{ flex: 1, padding: '12px', border: 'none', borderRadius: '12px', background: idx === pages.length - 1 ? '#888' : 'var(--text)', fontSize: '13px', fontWeight: 700, color: 'var(--bg)', cursor: idx === pages.length - 1 ? 'default' : 'pointer', fontFamily: "'Montserrat', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
@@ -448,11 +441,12 @@ const ChatFullscreen: React.FC<{ article: NewsArticle; fullText: string; onClose
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0, background: 'var(--bg)', zIndex: 200, display: 'flex', flexDirection: 'column' }}
+      style={{ position: 'fixed', inset: 0, background: 'var(--bg)', zIndex: 200, display: 'flex', flexDirection: 'column', maxWidth: '680px', margin: '0 auto', animation: 'tn-page-in .2s ease-out' }}
+    >
+      <div
       onTouchStart={e => { touchStartY.current = e.touches[0].clientY; touchStartX.current = e.touches[0].clientX; }}
       onTouchEnd={e => { const dy = e.changedTouches[0].clientY - touchStartY.current; const dx = Math.abs(e.changedTouches[0].clientX - touchStartX.current); if (dy > 80 && dx < 60) onClose(); }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', borderBottom: '1px solid var(--line)', background: 'var(--bg)', flexShrink: 0 }}>
+      style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', background: 'var(--bg)', flexShrink: 0 }}>
         <button onClick={onClose} style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'var(--surface)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <svg width="16" height="16" fill="none" stroke="#555" viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
@@ -471,7 +465,7 @@ const ChatFullscreen: React.FC<{ article: NewsArticle; fullText: string; onClose
             </div>
             <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--dim)', marginBottom: '6px' }}>Tanya apa saja tentang artikel ini</p>
             <p style={{ fontSize: '12px', color: '#bbb' }}>Cylen AI akan menjawab berdasarkan konten artikel</p>
-            <p style={{ fontSize: '11px', color: '#ccc', marginTop: '8px' }}>Geser ke bawah untuk menutup</p>
+            <p style={{ fontSize: '11px', color: '#ccc', marginTop: '8px' }}>Geser bagian atas ke bawah untuk menutup</p>
           </div>
         )}
         {messages.map((msg, i) => (
@@ -489,16 +483,16 @@ const ChatFullscreen: React.FC<{ article: NewsArticle; fullText: string; onClose
           </div>
         )}
       </div>
-      <div style={{ padding: '12px 16px', borderTop: '1px solid var(--line)', background: 'var(--bg)', display: 'flex', gap: '10px', alignItems: 'center', flexShrink: 0 }}>
+      <div style={{ margin: '0 12px calc(12px + env(safe-area-inset-bottom, 0px))', padding: '6px', borderRadius: '999px', background: 'var(--surface)', display: 'flex', gap: '10px', alignItems: 'center', flexShrink: 0 }}>
         <input
           ref={inputRef} type="text" value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(); } }}
           placeholder="Tanya tentang artikel ini..." disabled={loading}
-          style={{ flex: 1, padding: '12px 16px', borderRadius: '24px', border: '1px solid var(--line)', fontSize: '14px', outline: 'none', background: 'var(--surface)', fontFamily: "'Montserrat', sans-serif" }}
+          style={{ flex: 1, padding: '12px 16px', borderRadius: '24px', border: 'none', fontSize: '14px', outline: 'none', background: 'var(--surface)', fontFamily: "'Montserrat', sans-serif" }}
         />
         <button onClick={handleSubmit} disabled={loading || !input.trim()} style={{ width: '44px', height: '44px', borderRadius: '50%', background: input.trim() ? 'var(--text)' : 'var(--surface2)', border: 'none', cursor: input.trim() ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <svg width="18" height="18" fill="none" stroke="white" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+          <svg width="18" height="18" fill="none" stroke="var(--bg)" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
         </button>
       </div>
     </div>
@@ -546,7 +540,7 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
 
       <ArticleCarousel items={carouselItems} title={article.title} category={article.category} publishedAt={article.publishedAt} onOpenViewer={(index) => setViewer({ items: carouselMediaItems, index })} />
 
-      <article style={{ maxWidth: '680px', margin: '0 auto', padding: '0 20px 80px' }}>
+      <article style={{ maxWidth: '680px', margin: '0 auto', padding: '0 20px 100px' }}>
         <Link to="/" style={{ display: 'inline-block', fontSize: '13px', fontWeight: 500, color: 'var(--mute)', textDecoration: 'none', margin: '14px 0 12px' }}>← Kembali</Link>
         {hasTimeline && <TimelineChip timeline={timeline!} />}
 
@@ -559,7 +553,7 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
                 <p style={{ fontSize: '10px', color: 'var(--mute)', margin: 0 }}>
                   <time dateTime={article.publishedAt}>{formatWIB(article.publishedAt)}</time>
                   {article.updatedAt && Date.parse(article.updatedAt) - Date.parse(article.publishedAt) > 60000 && (
-                    <> · Diperbarui <time dateTime={article.updatedAt}>{formatWIB(article.updatedAt)}</time></>
+                    <>, Diperbarui <time dateTime={article.updatedAt}>{formatWIB(article.updatedAt)}</time></>
                   )}
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
@@ -590,22 +584,6 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
 
         {hasTimeline && <TimelineNav timeline={timeline!} currentArticleId={article.id} />}
 
-        <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--line)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-            <img src="/IMG_20260110_200713_512.webp" alt="Cylen" style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover' }} />
-            <div>
-              <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text)', margin: 0 }}>Tanya Cylen AI</p>
-              <p style={{ fontSize: '11px', color: 'var(--mute)', margin: 0 }}>Ketik pertanyaan tentang artikel ini</p>
-            </div>
-          </div>
-          <div onClick={() => setChatMode(true)} style={{ display: 'flex', gap: '10px', alignItems: 'center', padding: '12px 16px', border: '1px solid var(--line)', borderRadius: '24px', background: 'var(--surface)', cursor: 'text' }}>
-            <span style={{ flex: 1, fontSize: '14px', color: '#bbb', fontFamily: "'Montserrat', sans-serif" }}>Tanya tentang artikel ini...</span>
-            <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <svg width="16" height="16" fill="none" stroke="white" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-            </div>
-          </div>
-        </div>
-
         <ArticleComments articleId={article.id} />
         <AdBanner />
 
@@ -628,7 +606,13 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
       </article>
 
       {!chatMode && !viewer && (
-        <button onClick={() => window.scrollBy({ top: 600, behavior: 'smooth' })} style={{ position: 'fixed', bottom: '24px', right: '20px', width: '44px', height: '44px', background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '50%', fontSize: '18px', cursor: 'pointer', zIndex: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 20px rgba(0,0,0,0.3)' }}>↓</button>
+        <button type="button" onClick={() => setChatMode(true)} style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(14px + env(safe-area-inset-bottom, 0px))', width: 'calc(100% - 32px)', maxWidth: '640px', height: '54px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 8px', background: 'var(--surface2)', border: 'none', borderRadius: '999px', cursor: 'text', zIndex: 40, boxShadow: '0 8px 28px rgba(0,0,0,0.28)' }}>
+          <img src="/IMG_20260110_200713_512.webp" alt="" style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover' }} />
+          <span style={{ flex: 1, textAlign: 'left', fontSize: '14px', color: 'var(--mute)' }}>Tanya Cylen AI soal artikel ini</span>
+          <span style={{ width: '38px', height: '38px', borderRadius: '50%', background: 'var(--text)', color: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M6 11l6-6 6 6"/></svg>
+          </span>
+        </button>
       )}
     </>
   );

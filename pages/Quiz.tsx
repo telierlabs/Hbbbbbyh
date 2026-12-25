@@ -40,7 +40,7 @@ const Quiz: React.FC = () => {
   };
 
   const optStyle = (opt: string): React.CSSProperties => {
-    const base: React.CSSProperties = { fontFamily: UI.font, width: '100%', textAlign: 'left', padding: '14px 16px', borderRadius: '10px', fontSize: '16px', fontWeight: 500, background: 'var(--surface)', border: '1px solid var(--line)', color: UI.text, cursor: picked ? 'default' : 'pointer', transition: 'border-color 0.2s, background 0.2s' };
+    const base: React.CSSProperties = { fontFamily: UI.font, width: '100%', textAlign: 'left', padding: '14px 16px', borderRadius: '10px', fontSize: '16px', fontWeight: 500, background: 'var(--surface)', border: 'none', color: UI.text, cursor: picked ? 'default' : 'pointer', transition: 'border-color 0.2s, background 0.2s' };
     if (!picked || !q) return base;
     if (opt === q.answer) return { ...base, borderColor: '#3dff8b', background: 'rgba(61,255,139,0.08)', color: '#3dff8b' };
     if (opt === picked) return { ...base, borderColor: '#ff5252', background: 'rgba(255,82,82,0.08)', color: '#ff7a7a' };
@@ -48,42 +48,20 @@ const Quiz: React.FC = () => {
   };
 
   const btnLight: React.CSSProperties = { fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' };
-  const btnDark: React.CSSProperties = { fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid var(--line)', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' };
+  const btnDark: React.CSSProperties = { fontFamily: UI.font, background: 'var(--surface)', color: UI.text, border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' };
 
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
       <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
-        {/* HERO */}
-        <div className="qz-hero-bg" style={{ ...gridBg, padding: '100px 0 22px' }}>
-          <div className="qz-container" style={{ padding: '0 20px' }}>
-            <button
-              type="button"
-              onClick={() => navigate(challenge ? '/quiz' : '/')}
-              style={{ ...TX.lightMeta, background: 'none', border: 'none', padding: '8px 0', marginBottom: '10px', fontSize: '14px', cursor: 'pointer' }}
-            >
-              ← {challenge ? 'World Quiz' : 'Beranda'}
-            </button>
-            <p style={{ ...TX.lightLabel, marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#00c853', animation: 'tn-pulse 2s ease-in-out infinite' }} />
-              {challenge ? `Tantangan · ${ROUNDS} soal` : 'Tantangan edukasi interaktif'}
-            </p>
-            <h1 className="qz-hero-title" style={{ fontFamily: UI.font, fontSize: 'clamp(30px,9vw,56px)', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.01em', color: '#000', margin: 0, textTransform: 'uppercase' }}>
-              {challenge ? challenge.title : <>WORLD<br />QUIZ</>}
-            </h1>
-            {challenge && <p style={{ fontFamily: UI.font, fontSize: '15px', color: '#333', lineHeight: 1.6, margin: '10px 0 0' }}>{challenge.desc}</p>}
-          </div>
+        <div className="qz-container" style={{ padding: 'calc(72px + env(safe-area-inset-top, 0px)) 20px 20px' }}>
+          <button type="button" onClick={() => navigate(challenge ? '/quiz' : '/')} style={{ ...btnDark, borderRadius: '999px', padding: '9px 16px', fontSize: '13px', marginBottom: '16px' }}>← {challenge ? 'World Quiz' : 'Beranda'}</button>
+          <h1 style={{ fontFamily: UI.font, fontSize: '24px', color: UI.text, margin: '0 0 6px' }}>{challenge ? challenge.title : 'World Quiz'}</h1>
+          <p style={{ fontFamily: UI.font, fontSize: '13px', color: UI.textDim, lineHeight: 1.6, margin: 0 }}>{challenge ? challenge.desc : 'Tantangan edukasi interaktif'}</p>
         </div>
 
-        {/* DIVIDER */}
-        <div style={{ background: '#f5f5f7', lineHeight: 0 }}>
-          <svg viewBox="0 0 1440 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style={{ display: 'block', width: '100%', height: '65px' }}>
-            <path d="M0,140 L0,35 L700,35 Q780,35 820,8 Q850,0 1440,0 L1440,140 Z" fill="#000" />
-          </svg>
-        </div>
-
-        <div style={{ background: '#000', padding: '0 20px 80px', marginTop: '-30px', position: 'relative', zIndex: 2 }}>
+        <div style={{ background: 'var(--bg)', padding: '0 20px 80px', position: 'relative', zIndex: 2 }}>
           <div className="qz-container">
 
             {/* DAFTAR TANTANGAN */}
@@ -96,14 +74,12 @@ const Quiz: React.FC = () => {
                       key={c.kind}
                       type="button"
                       onClick={() => navigate(`/quiz/${c.kind}`)}
-                      style={{ textAlign: 'left', background: '#0a0a0a', border: '1px solid #1e1e1e', borderRadius: '12px', padding: '18px 16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', alignItems: 'center', gap: '16px' }}
-                      onMouseEnter={e => (e.currentTarget.style.borderColor = '#3a3a3a')}
-                      onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}
+                      style={{ textAlign: 'left', background: 'var(--surface)', border: 'none', borderRadius: '24px', padding: '18px 16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', alignItems: 'center', gap: '16px' }}
                     >
                       {/* simbol ikon saja yang memakai font mono, bukan teks */}
                       <span style={{ fontFamily: "'Share Tech Mono', monospace", fontSize: '28px', color: '#3dff8b', width: '36px', textAlign: 'center', flexShrink: 0 }}>{c.icon}</span>
                       <span style={{ flex: 1, minWidth: 0 }}>
-                        <span style={{ ...TX.title, display: 'block', marginBottom: '4px' }}>{c.title}</span>
+                        <span style={{ ...TX.title, fontSize: '16px', display: 'block', marginBottom: '4px' }}>{c.title}</span>
                         <span style={{ ...TX.desc, display: 'block' }}>{c.desc}</span>
                       </span>
                       <span style={{ ...TX.action, flexShrink: 0 }}>Main →</span>
@@ -120,7 +96,7 @@ const Quiz: React.FC = () => {
                   <span style={{ ...TX.meta, fontVariantNumeric: 'tabular-nums' }}>Soal {idx + 1}/{qs.length}</span>
                   <span style={{ ...TX.meta, color: '#3dff8b', fontVariantNumeric: 'tabular-nums' }}>Skor {score}</span>
                 </div>
-                <div style={{ height: '3px', background: '#1a1a1a', borderRadius: '2px', marginBottom: '18px', overflow: 'hidden' }}>
+                <div style={{ height: '3px', background: 'var(--surface2)', borderRadius: '2px', marginBottom: '18px', overflow: 'hidden' }}>
                   <div style={{ width: `${(idx / qs.length) * 100}%`, height: '100%', background: '#3dff8b', transition: 'width 0.3s' }} />
                 </div>
                 {q.kind === 'map' && (
@@ -169,13 +145,9 @@ const Quiz: React.FC = () => {
       <style>{`
         @keyframes tn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         .qz-container { max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 640px) { .qz-container { max-width: 100%; } }
-        @media (min-width: 900px) { .qz-list { grid-template-columns: 1fr 1fr; } }
-        @media (min-width: 1024px) {
-          .qz-hero-bg { padding-top: 130px !important; }
-          .qz-hero-title { font-size: 72px !important; }
-          .qz-sec { font-size: 22px !important; }
-        }
+        @media (min-width: 640px) { .qz-container { max-width: 720px; } }
+
+
       `}</style>
     </>
   );

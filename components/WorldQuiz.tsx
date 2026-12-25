@@ -38,10 +38,7 @@ const WorldQuiz: React.FC = () => {
         </div>
       </div>
       <style>{`
-        @media (min-width: 900px) {
-          .wq-row { display: grid !important; grid-template-columns: repeat(4, 1fr); overflow: visible !important; }
-          .wq-card { width: 100% !important; }
-        }
+
       `}</style>
     </div>
   );

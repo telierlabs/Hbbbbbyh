@@ -65,7 +65,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             title={hero.title}
             summary={hero.summary}
             cta="Baca Berita →"
-            meta={`${hero.author} · ${formatDate(hero.publishedAt)}`}
+            meta={`${hero.author}, ${formatDate(hero.publishedAt)}`}
             backLabel="Beranda"
             onClick={() => navigate(`/news/${hero.id}`)}
           />
@@ -85,9 +85,9 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             <TimelineCards articles={articles} inline />
 
             {/* BERITA TERBARU kategori */}
-            <SecTitle label={`Berita Terbaru · ${displayName}`} right={regular.length > 0 ? `${regular.length} berita` : undefined} />
+            <SecTitle label={`Berita ${displayName}`} right={regular.length > 0 ? `${regular.length} berita` : undefined} />
             {feed.length === 0 ? (
-              <div style={{ padding: '40px 0 48px', textAlign: 'center', border: '1px dashed var(--line)', borderRadius: '12px' }}>
+              <div style={{ padding: '40px 0 48px', textAlign: 'center', background: 'var(--surface)', borderRadius: '24px', marginBottom: '32px' }}>
                 <p style={{ ...TX.desc, fontSize: '15px', margin: 0 }}>Belum ada berita lain di kategori ini.</p>
               </div>
             ) : (
@@ -95,7 +95,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
                 <ArticleFeed items={feed.slice(0, limit)} />
                 {feed.length > limit && (
                   <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
-                    <button type="button" onClick={() => setLimit(n => n + PAGE)} style={{ fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid var(--line)', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}>
+                    <button type="button" onClick={() => setLimit(n => n + PAGE)} style={{ fontFamily: UI.font, background: 'var(--surface)', color: UI.text, border: 'none', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}>
                       Muat lebih banyak ({feed.length - limit})
                     </button>
                   </div>
@@ -106,7 +106,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             {/* DEEP DIVE kategori */}
             {deepDives.length > 0 && (
               <div style={{ marginTop: '36px' }}>
-                <SecTitle label={`Deep Dive · ${displayName}`} right={`${deepDives.length} artikel`} />
+                <SecTitle label={`Deep Dive ${displayName}`} right={`${deepDives.length} artikel`} />
                 <div className="cat-dd">
                   {deepDives.map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}
                 </div>
@@ -122,14 +122,9 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
         @keyframes tn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         div::-webkit-scrollbar { display: none; }
         .cat-container { max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 640px) { .cat-container { max-width: 100%; } }
-        @media (min-width: 900px) {
-          .cat-dd { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); column-gap: 20px; align-items: start; }
-        }
-        @media (min-width: 1024px) {
-          .cat-sec { font-size: 22px !important; }
-          .ex-sec { font-size: 22px !important; }
-        }
+        @media (min-width: 640px) { .cat-container { max-width: 720px; } }
+
+
       `}</style>
     </>
   );

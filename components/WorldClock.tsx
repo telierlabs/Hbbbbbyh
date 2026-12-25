@@ -57,10 +57,7 @@ const WorldClock: React.FC = () => {
         </div>
       </div>
       <style>{`
-        @media (min-width: 900px) {
-          .wc-row { display: grid !important; grid-template-columns: repeat(8, 1fr); overflow: visible !important; }
-          .wc-tile { width: 100% !important; }
-        }
+
       `}</style>
     </div>
   );

@@ -136,10 +136,7 @@ const StoryPage: React.FC<StoryPageProps> = ({ stories, articles }) => {
       <style>{`
         @keyframes tn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         .sp-container { max-width: 680px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 1024px) {
-          .sp-hero-bg { padding-top: 130px !important; }
-          .sp-hero-title { font-size: 64px !important; }
-        }
+
       `}</style>
     </>
   );

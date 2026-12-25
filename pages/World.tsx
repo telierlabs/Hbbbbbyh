@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NewsArticle } from '../types';
 import { COUNTRIES, getArticleCountry } from '../countries';
-import WorldMap from '../components/WorldMap';
+import Globe from '../components/Globe';
 import ArticleFeed from '../components/ArticleFeed';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { UI, TX } from '../theme';
@@ -51,45 +51,11 @@ const World: React.FC<WorldProps> = ({ articles }) => {
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
       <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
-        {/* HERO: peta bumi */}
-        <div
-          className="wd-hero-bg"
-          style={{ background: '#f5f5f7', backgroundImage: 'linear-gradient(rgba(0,0,0,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.07) 1px,transparent 1px)', backgroundSize: '40px 40px', padding: '100px 0 8px' }}
-        >
-          <div className="wd-container" style={{ padding: '0 20px' }}>
-            <p style={{ ...TX.lightLabel, marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#00c853', animation: 'tn-pulse 2s ease-in-out infinite' }} />
-              Global news map
-            </p>
-            <h1 className="wd-hero-title" style={{ fontFamily: UI.font, fontSize: 'clamp(28px,8vw,52px)', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.01em', color: '#000', margin: '0 0 8px' }}>
-              THE WORLD<br />RIGHT NOW
-            </h1>
-          </div>
-
-          <div className="wd-map-wrap" style={{ maxWidth: '1100px', margin: '0 auto', padding: '0 8px' }}>
-            <WorldMap counts={counts} onSelect={code => navigate(`/world/${code}`)} />
-          </div>
-
-          <div className="wd-container" style={{ padding: '6px 20px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', flexWrap: 'wrap' }}>
-            <span style={TX.lightMeta}>
-              {COUNTRIES.length} negara · {activeCountries} aktif · {articles.length} berita
-            </span>
-            <span style={{ ...TX.lightMeta, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#00c853', border: '1px solid var(--line)', display: 'inline-block' }} /> Ada berita
-              <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#f5f5f7', border: '1px solid #666', display: 'inline-block', marginLeft: '8px' }} /> Belum ada
-            </span>
-          </div>
-          <div style={{ height: '8px' }} />
+        <div className="wd-container" style={{ padding: 'calc(72px + env(safe-area-inset-top, 0px)) 12px 28px' }}>
+          <Globe counts={counts} title="Global News Map" />
         </div>
 
-        {/* DIVIDER */}
-        <div style={{ background: '#f5f5f7', lineHeight: 0 }}>
-          <svg viewBox="0 0 1440 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style={{ display: 'block', width: '100%', height: '65px' }}>
-            <path d="M0,140 L0,35 L700,35 Q780,35 820,8 Q850,0 1440,0 L1440,140 Z" fill="var(--bg)" />
-          </svg>
-        </div>
-
-        <div style={{ background: 'var(--bg)', padding: '0 20px 80px', marginTop: '-30px', position: 'relative', zIndex: 2 }}>
+        <div style={{ background: 'var(--bg)', padding: '0 20px 80px', position: 'relative', zIndex: 2 }}>
           <div className="wd-container">
 
             {/* BERITA TERBARU (global) */}
@@ -108,7 +74,7 @@ const World: React.FC<WorldProps> = ({ articles }) => {
                     <button
                       type="button"
                       onClick={() => setLimit(n => n + PAGE)}
-                      style={{ fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid var(--line)', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}
+                      style={{ fontFamily: UI.font, background: 'var(--surface)', color: UI.text, border: 'none', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}
                     >
                       Muat lebih banyak ({latest.length - limit})
                     </button>
@@ -131,12 +97,12 @@ const World: React.FC<WorldProps> = ({ articles }) => {
                       tabIndex={0}
                       onClick={() => navigate(`/world/${c.code}`)}
                       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/world/${c.code}`); } }}
-                      style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', padding: '16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: '16px', outline: 'none' }}
+                      style={{ background: 'var(--surface)', border: 'none', borderRadius: '12px', padding: '16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: '16px', outline: 'none' }}
                       onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                       onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span style={{ ...TX.tag, border: '1px solid var(--line)', padding: '3px 8px', borderRadius: '6px' }}>{c.code.toUpperCase()}</span>
+                        <span style={{ ...TX.tag, border: 'none', padding: '3px 8px', borderRadius: '6px' }}>{c.code.toUpperCase()}</span>
                         <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: n > 0 ? '#3dff8b' : 'var(--surface2)' }} />
                       </div>
                       <div>
@@ -160,25 +126,13 @@ const World: React.FC<WorldProps> = ({ articles }) => {
         div::-webkit-scrollbar { display: none; }
 
         .wd-container { max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 640px) { .wd-container { max-width: 100%; } }
-        @media (min-width: 2000px) { .wd-container { max-width: 1900px; } }
+        @media (min-width: 640px) { .wd-container { max-width: 720px; } }
+
 
         .wd-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
         @media (min-width: 640px) { .wd-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; } }
-        @media (min-width: 1024px) {
-          .wd-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; }
-          .wd-hero-bg { padding-top: 130px !important; }
-          .wd-hero-title { font-size: 68px !important; }
-          .wd-sec { font-size: 22px !important; }
-          .wd-card { padding: 20px !important; }
-          .wd-card-name { font-size: 18px !important; }
-        }
-        @media (min-width: 1440px) {
-          .wd-grid { grid-template-columns: repeat(6, 1fr); }
-          .wd-hero-bg { padding-top: 150px !important; }
-          .wd-hero-title { font-size: 84px !important; }
-          .wd-sec { font-size: 24px !important; }
-        }
+
+
       `}</style>
     </>
   );

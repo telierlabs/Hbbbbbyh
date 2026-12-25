@@ -18,3 +18,14 @@
 #root .tn-dark .bg-black{background-color:var(--bg)}
 #root .tn-dark .text-white{color:var(--text)}
 #root .tn-dark .text-gray-300,#root .tn-dark .text-gray-400{color:var(--dim)}
+
+/* tanpa garis scrollbar di mana pun, scroll tetap jalan */
+*{scrollbar-width:none!important}
+*::-webkit-scrollbar{display:none!important;width:0;height:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;overflow-x:clip}
+img{max-width:100%}
+/* pindah halaman: pudar halus, tanpa gerakan "jatuh" */
+@keyframes tn-page-in{from{opacity:0}to{opacity:1}}
+.tn-page{animation:tn-page-in .24s ease-out}
+button,[role=button],a{-webkit-tap-highlight-color:transparent}

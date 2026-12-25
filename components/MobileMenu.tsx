@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useSwipeClose } from '../services/swipe';
 import { Link, useLocation } from 'react-router-dom';
 import { UI } from '../theme';
 
@@ -29,11 +30,15 @@ const safeDecode = (s: string): string => {
   try { return decodeURIComponent(s); } catch { return s; }
 };
 
-const SLIDE = '0.22s';
+const SLIDE = '0.3s';
+const CURVE = 'cubic-bezier(.32,.72,0,1)';
 
 const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
   const location = useLocation();
   const currentPath = safeDecode(location.pathname);
+
+  const panel = useRef<HTMLDivElement>(null);
+  useSwipeClose(panel, isOpen, onClose);
 
   // Tutup dengan tombol Escape saat menu terbuka
   useEffect(() => {
@@ -61,6 +66,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
 
       {/* Panel transparan di atas scrim: latarnya tampak blur, tanpa blur kedua */}
       <div
+        ref={panel}
         aria-hidden={!isOpen}
         role="dialog"
         aria-label="Menu"
@@ -74,9 +80,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
           transform: isOpen ? 'translate3d(0,0,0)' : 'translate3d(100%,0,0)',
           visibility: isOpen ? 'visible' : 'hidden',
           willChange: 'transform',
+          touchAction: 'pan-y',
           transition: isOpen
-            ? `transform ${SLIDE} ease-out, visibility 0s linear 0s`
-            : `transform ${SLIDE} ease-in, visibility 0s linear ${SLIDE}`,
+            ? `transform ${SLIDE} ${CURVE}, visibility 0s linear 0s`
+            : `transform ${SLIDE} ${CURVE}, visibility 0s linear ${SLIDE}`,
           fontFamily: UI.font,
           color: UI.text,
           paddingBottom: 'calc(32px + env(safe-area-inset-bottom, 0px))',
@@ -169,7 +176,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
           margin: '32px 20px 0',
           fontSize: '13px', color: UI.textMute,
         }}>
-          © {new Date().getFullYear()} TelierNews · v2.0
+          © {new Date().getFullYear()} TelierNews
         </p>
       </div>
     </>

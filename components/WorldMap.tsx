@@ -96,7 +96,7 @@ const WorldMap: React.FC<WorldMapProps> = ({ counts, activeCode, onSelect, hideL
               padding: '6px 11px', borderRadius: '8px', pointerEvents: 'none', zIndex: 3,
             }}
           >
-            {hovered.name} · {n} berita
+            {hovered.name}, {n} berita
           </div>
         );
       })()}

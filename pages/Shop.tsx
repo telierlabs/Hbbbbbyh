@@ -71,8 +71,8 @@ export const getProductsByArticleTag = (articleCategory: string): ShopProduct[] 
 // Warna: ikut token bersama di theme.ts supaya konsisten dengan halaman lain
 const C = {
   bg:     'var(--bg)',
-  s1:     '#111',
-  s2:     '#181818',
+  s1:     'var(--surface)',
+  s2:     'var(--surface2)',
   border: 'var(--line)',
   text:   UI.text,
   sub:    UI.textDim,
@@ -105,7 +105,7 @@ export const ProductCard: React.FC<{ product: ShopProduct; compact?: boolean }> 
       style={{
         display: 'block', textDecoration: 'none',
         background: C.s1, borderRadius: '16px',
-        border: `1px solid ${C.border}`, overflow: 'hidden',
+        border: 'none', overflow: 'hidden',
       }}
     >
       {/* Foto */}
@@ -180,7 +180,7 @@ export const ProductCard: React.FC<{ product: ShopProduct; compact?: boolean }> 
           minHeight: '46px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: 'var(--text)',
-          borderRadius: '10px',
+          borderRadius: '999px',
           ...sans, fontSize: '15px', fontWeight: 600, color: 'var(--bg)',
         }}>
           Beli Sekarang
@@ -194,7 +194,7 @@ export const AffiliateSection: React.FC<{ category: string }> = ({ category }) =
   const products = getProductsByArticleTag(category);
   if (products.length === 0) return null;
   return (
-    <div style={{ margin: '40px 0', padding: '20px', background: C.s1, borderRadius: '16px', border: `1px solid ${C.border}` }}>
+    <div style={{ margin: '40px 0', padding: '20px', background: C.s1, borderRadius: '16px', border: 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <span style={{ ...TX.title, fontSize: '17px' }}>Produk Terkait</span>
         <a href="/shop" style={{ ...TX.action, textDecoration: 'none' }}>Lihat semua →</a>
@@ -259,7 +259,7 @@ const Shop: React.FC = () => {
           paddingTop: 'env(safe-area-inset-top, 0px)',
           background: 'var(--bg)',
         }}>
-          <div style={{ maxWidth: '480px', margin: '0 auto', padding: '0 12px' }}>
+          <div style={{ maxWidth: '720px', margin: '0 auto', padding: '0 12px' }}>
 
             {/* Header: ←  Shop */}
             <div style={{ display: 'grid', gridTemplateColumns: '48px 1fr 48px', alignItems: 'center', height: '60px' }}>
@@ -296,7 +296,7 @@ const Shop: React.FC = () => {
                   width: '100%', height: '48px',
                   padding: '0 44px 0 46px',
                   background: 'var(--surface)',
-                  border: '1px solid var(--line)',
+                  border: 'none',
                   borderRadius: '100px',
                   color: C.text,
                   ...sans, fontSize: '16px', fontWeight: 500, outline: 'none',
@@ -325,7 +325,7 @@ const Shop: React.FC = () => {
                       flex: '0 0 auto',
                       height: '40px', padding: '0 18px', borderRadius: '100px',
                       background: active ? 'var(--text)' : 'var(--surface)',
-                      border: `1px solid ${active ? '#fff' : 'var(--line)'}`,
+                      border: 'none',
                       ...sans, fontSize: '14px', fontWeight: active ? 600 : 500,
                       color: active ? 'var(--bg)' : UI.textDim,
                       whiteSpace: 'nowrap',
@@ -340,9 +340,9 @@ const Shop: React.FC = () => {
         </div>
 
         {/* ── GRID ── */}
-        <div style={{ maxWidth: '480px', margin: '0 auto', padding: '14px 16px 0' }}>
+        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '14px 12px 0' }}>
           <p style={{ ...TX.meta, margin: '0 0 14px' }}>
-            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{filtered.length}</span> produk{activeCat !== 'Semua' ? ` · ${activeCat}` : ''}
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{filtered.length}</span> produk{activeCat !== 'Semua' ? `, ${activeCat}` : ''}
           </p>
 
           {filtered.length === 0 ? (
@@ -356,7 +356,7 @@ const Shop: React.FC = () => {
               <p style={{ ...TX.desc, margin: 0 }}>Coba kategori lain</p>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' }}>
               {filtered.map(p => (
                 <ProductCard key={p.id} product={p} />
               ))}

@@ -49,7 +49,7 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
           title={latest.title}
           summary={latest.summary}
           cta="Baca Berita Terbaru →"
-          meta={`${dayLabel(latest.at) === 'Hari ini' ? 'Hari ini' : dayLabel(latest.at)} · ${formatClock(latest.at)}`}
+          meta={`${dayLabel(latest.at) === 'Hari ini' ? 'Hari ini' : dayLabel(latest.at)}, ${formatClock(latest.at)}`}
           backLabel="Beranda"
           onClick={() => navigate(`/news/${latest.articleId}`)}
         />
@@ -59,7 +59,7 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
             <TopStoriesRow items={topStories} />
             <CategoryChips articles={articles} />
 
-            <ExploreTitle label={`Kronologi · ${items.length} update`} />
+            <ExploreTitle label={`Kronologi, ${items.length} update`} />
             {groups.map(g => (
               <div key={g.day} style={{ marginBottom: '28px' }}>
                 <div style={{ ...TX.title, fontSize: '15px', paddingBottom: '8px', marginBottom: '16px', borderBottom: '1px solid var(--line)' }}>{g.day}</div>
@@ -71,7 +71,7 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
                       <li key={it.key} style={{ position: 'relative', padding: `0 0 ${lastInGroup ? 0 : 24}px 30px` }}>
                         {!lastInGroup && <span style={{ position: 'absolute', left: '5px', top: '16px', bottom: '-2px', width: '1px', background: '#2a2a2a' }} />}
                         <span style={{ position: 'absolute', left: 0, top: '4px', width: '11px', height: '11px', borderRadius: '50%', border: `1px solid ${isLast ? '#3dff8b' : '#777'}`, background: isLast ? '#3dff8b' : '#777', boxShadow: isLast ? '0 0 0 4px rgba(61,255,139,0.15)' : 'none', animation: isLast ? 'tn-pulse 2s ease-in-out infinite' : 'none' }} />
-                        <time style={{ ...TX.meta, ...TX.num, fontWeight: 500, display: 'block', color: isLast ? '#3dff8b' : UI.textDim, marginBottom: '4px' }}>{formatClock(it.at)}{isLast ? ' · Terbaru' : it.key === firstKey ? ' · Awal' : ''}</time>
+                        <time style={{ ...TX.meta, ...TX.num, fontWeight: 500, display: 'block', color: isLast ? '#3dff8b' : UI.textDim, marginBottom: '4px' }}>{formatClock(it.at)}{isLast ? ', Terbaru' : it.key === firstKey ? ', Awal' : ''}</time>
                         <div onClick={() => navigate(`/news/${it.articleId}`)} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', cursor: 'pointer' }}>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <span style={{ ...TX.meta, display: 'block', marginBottom: '4px' }}>{it.category}</span>
@@ -99,9 +99,7 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
       <style>{`
         @keyframes tn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         .sp-container { max-width: 680px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 1024px) {
-          .ex-sec { font-size: 22px !important; }
-        }
+
       `}</style>
     </>
   );

@@ -42,7 +42,7 @@ const StoryCards: React.FC<StoryCardsProps> = ({ stories, articles }) => {
                   {cover && <img src={cover} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'brightness(0.75)' }} />}
                   <span style={{ ...mono, position: 'absolute', top: '10px', left: '10px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '9px', letterSpacing: '0.18em', color: '#fff', background: 'rgba(0,0,0,0.65)', border: '1px solid rgba(255,255,255,0.25)', padding: '3px 7px', borderRadius: '4px' }}>
                     {live && <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#3dff8b', animation: 'tn-pulse 2s ease-in-out infinite' }} />}
-                    {live ? 'LIVE · ' : ''}{items.length} UPDATE
+                    {live ? 'LIVE, ' : ''}{items.length} UPDATE
                   </span>
                 </div>
                 <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
@@ -58,10 +58,7 @@ const StoryCards: React.FC<StoryCardsProps> = ({ stories, articles }) => {
         </div>
       </div>
       <style>{`
-        @media (min-width: 900px) {
-          .tn-story-row { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 14px !important; overflow: visible !important; }
-          .tn-story-card { width: 100% !important; }
-        }
+
       `}</style>
     </div>
   );

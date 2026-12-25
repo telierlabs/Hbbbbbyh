@@ -31,7 +31,7 @@ const TimelineCards: React.FC<{ articles: NewsArticle[]; excludeId?: string; tit
                 key={tl.id}
                 className="tn-story-card"
                 onClick={() => navigate(`/timeline/${tl.id}`)}
-                style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '280px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column' }}
+                style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '280px', background: 'var(--surface)', border: 'none', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column' }}
                 onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                 onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
               >
@@ -40,7 +40,7 @@ const TimelineCards: React.FC<{ articles: NewsArticle[]; excludeId?: string; tit
                   <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.25)', pointerEvents: 'none' }} />
                   <span style={{ ...TX.tag, position: 'absolute', top: '10px', left: '10px', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(0,0,0,0.7)', border: '1px solid rgba(255,255,255,0.3)', padding: '4px 10px', borderRadius: '6px' }}>
                     {live && <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#3dff8b', animation: 'tn-pulse 2s ease-in-out infinite' }} />}
-                    {live ? 'Live · ' : ''}{tl.items.length} update
+                    {live ? 'Live, ' : ''}{tl.items.length} update
                   </span>
                 </div>
                 <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
@@ -56,10 +56,7 @@ const TimelineCards: React.FC<{ articles: NewsArticle[]; excludeId?: string; tit
         </div>
       </div>
       <style>{`
-        @media (min-width: 900px) {
-          .tn-story-row { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 14px !important; overflow: visible !important; }
-          .tn-story-card { width: 100% !important; }
-        }
+
       `}</style>
     </div>
   );

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom';
+import Newsletter from './pages/Newsletter';
 import Header from './components/Header';
 import MobileMenu from './components/MobileMenu';
 import Footer from './components/Footer';
@@ -74,6 +75,25 @@ const AppContent = () => {
   const [articles,     setArticles]     = useState<NewsArticle[]>([]);
   const [loading,      setLoading]      = useState(true);
   const [searchQuery,  setSearchQuery]  = useState('');
+  const navType = useNavigationType();
+
+  // Tombol kembali: balik ke posisi scroll terakhir, bukan loncat ke atas
+  useEffect(() => {
+    const key = `tn_y:${location.key}`;
+    let timer = 0;
+    if (navType === 'POP') {
+      const y = Number(sessionStorage.getItem(key) || 0);
+      if (y) timer = window.setTimeout(() => window.scrollTo(0, y), 60);
+    } else window.scrollTo(0, 0);
+    let last = 0;
+    const save = () => { last = window.scrollY; };
+    const t0 = window.setTimeout(() => window.addEventListener('scroll', save, { passive: true }), 120);
+    return () => {
+      clearTimeout(timer); clearTimeout(t0);
+      window.removeEventListener('scroll', save);
+      sessionStorage.setItem(key, String(last));
+    };
+  }, [location.key, loading]);
 
   const isHomePage   = location.pathname === '/';
   const isNewsDetail = location.pathname.startsWith('/news/');
@@ -136,7 +156,7 @@ const AppContent = () => {
   // Padding atas = tinggi header (h-14 / md:h-16 / lg:h-20) + safe-area PWA.
   // Harus sama persis dengan tinggi di Header.tsx.
   const headerOffset =
-    'pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))]';
+    'pt-[calc(4rem+env(safe-area-inset-top,0px))]';
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
@@ -144,6 +164,7 @@ const AppContent = () => {
       <ChromeLayer showChrome={!isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} />
 
       <main className={`flex-grow ${isDarkPage ? 'tn-dark' : 'tn-light'} ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
+        <div key={location.pathname} className="tn-page">
         <Routes>
           <Route path="/"                element={<Home articles={articles} searchQuery={searchQuery} />} />
           {/* Kategori punya halaman sendiri; kalau sedang search, tetap pakai hasil pencarian di Home */}
@@ -162,6 +183,7 @@ const AppContent = () => {
           <Route path="/opini"           element={<Opini />} />
           <Route path="/login"           element={<Login />} />
           <Route path="/profile"         element={<Profile />} />
+          <Route path="/newsletter"      element={<Newsletter />} />
           <Route path="/subscribe"       element={<Subscribe />} />
           <Route path="/about"           element={<About />} />
           <Route path="/editorial"       element={<Editorial />} />
@@ -176,6 +198,7 @@ const AppContent = () => {
           <Route path="/admin/login"     element={<AdminLogin />} />
           <Route path="*"                element={<Navigate to="/" replace />} />
         </Routes>
+        </div>
       </main>
 
       {!isNewsDetail && !isInstagram && !isTikTok && <Footer />}

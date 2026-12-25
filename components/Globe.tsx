@@ -17,38 +17,40 @@ const load = (src: string) => new Promise<void>((ok, fail) => {
   s.addEventListener('error', () => { s!.remove(); fail(new Error(src)); });
 });
 
+const boot3d = () => load('/globe/d3-array.min.js')
+  .then(() => load('/globe/d3-geo.min.js'))
+  .then(() => load('/globe/world.js'))
+  .then(() => load('/globe/globe-engine.js'));
+
 const stars = Array.from({ length: 46 }, (_, i) => ({
   left: `${(i * 61.8) % 100}%`, top: `${(i * 37.3 + 7) % 100}%`, size: i % 7 === 0 ? 2 : 1,
   opacity: 0.3 + (i % 5) * 0.14, delay: `${(i % 9) * 0.45}s`,
 }));
 
-const Globe: React.FC<{ counts: Record<string, number> }> = ({ counts }) => {
+interface GlobeProps { counts: Record<string, number>; focus?: string; title?: string; }
+
+const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right Now' }) => {
+  const start = Object.keys(CODE).find(k => CODE[k] === focus) || 'Indonesia';
   const navigate = useNavigate();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [sel, setSel] = useState('Indonesia');
+  const [sel, setSel] = useState(start);
   const [now, setNow] = useState(Date.now());
   const [failed, setFailed] = useState(false);
 
-  // Skrip globe baru diunduh saat kartunya hampir kelihatan, supaya Beranda tetap ringan
+  // Disiapkan diam-diam sesaat setelah halaman tampil, jadi sudah jadi saat di-scroll
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
     let globe: { destroy: () => void } | null = null;
     let dead = false;
-    const boot = async () => {
-      try {
-        await load('/globe/d3-array.min.js');
-        await load('/globe/d3-geo.min.js');
-        await load('/globe/world.js');
-        await load('/globe/globe-engine.js');
-        if (!dead) globe = (window as any).TNGlobe(el, { texture: '/globe/earth.jpg', selected: 'Indonesia', time: () => Date.now(), onPick: setSel });
-      } catch { if (!dead) setFailed(true); }
-    };
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); boot(); } }, { rootMargin: '300px' });
-    io.observe(el);
+    const wait = window.setTimeout(() => {
+      boot3d()
+        .then(() => { if (!dead) globe = (window as any).TNGlobe(el, { texture: '/globe/earth.jpg', selected: start, time: () => Date.now(), onPick: setSel }); })
+        .catch(() => { if (!dead) setFailed(true); });
+    }, 500);
     const timer = setInterval(() => setNow(Date.now()), 10000);
-    return () => { dead = true; io.disconnect(); clearInterval(timer); globe?.destroy(); };
-  }, []);
+    return () => { dead = true; clearTimeout(wait); clearInterval(timer); globe?.destroy(); };
+  }, [start]);
 
   const code = CODE[sel];
   const country = COUNTRIES.find(c => c.code === code);
@@ -72,7 +74,7 @@ const Globe: React.FC<{ counts: Record<string, number> }> = ({ counts }) => {
         <span key={l} aria-hidden="true" className="tn-space" style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, width: 70, height: 1, background: 'linear-gradient(90deg,#fff,rgba(255,255,255,0))', opacity: 0, animation: `tnFall 6s linear ${d}s infinite` }} />
       ))}
       <div style={{ position: 'relative', padding: '24px 20px 0' }}>
-        <h2 style={{ margin: '0 0 8px', fontSize: 21 }}>The World Right Now</h2>
+        <h2 style={{ margin: '0 0 8px', fontSize: 21 }}>{title}</h2>
         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: '#b4b9c6' }}>Pilih negara, baca kabar terbarunya dari seluruh dunia.</p>
       </div>
       <canvas ref={canvas} role="img" aria-label={`Globe dunia, ${name} dipilih`} style={{ position: 'relative', display: 'block', width: '100%', maxWidth: 520, margin: '0 auto', aspectRatio: '1 / 1.04', touchAction: 'pan-y', cursor: 'grab' }} />

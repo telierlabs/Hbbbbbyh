@@ -210,7 +210,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {/* HERO */}
             <div className="tn-hero-bg" style={{ background: '#f5f5f7', backgroundImage: `linear-gradient(rgba(0,0,0,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.07) 1px,transparent 1px)`, backgroundSize: '40px 40px', paddingTop: '100px', paddingBottom: '16px', paddingLeft: '20px', paddingRight: '0', overflow: 'hidden' }}>
               <div className="tn-container tn-hero-row" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-                <div className="tn-hero-text" style={{ paddingBottom: '16px', flex: '1 1 auto' }}>
+                <div className="tn-hero-text" style={{ paddingBottom: '16px', flex: '0 0 auto', width: 'max-content' }}>
                   <p className="tn-hero-label" style={{ ...TX.lightLabel, fontSize: '9px', letterSpacing: '2px', marginBottom: '14px', display: 'block' }}>Cyberpunk Newsroom</p>
                   <h1 className="tn-hero-title" style={{ ...m, fontSize: 'clamp(28px,8vw,52px)', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.01em', color: '#000', margin: 0 }}>
                     FU<span style={{ position: 'relative', display: 'inline-block' }}>TURE
@@ -219,6 +219,15 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                       </svg>
                     </span><br />NEWS<br />DIMENSION
                   </h1>
+                  {!subscribed ? (
+                    <div className="tn-subscribe-box" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', marginTop: '14px' }}>
+                      <input className="tn-subscribe-input" type="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') handleSubscribe(); }} placeholder="Masukkan email kamu..."
+                        style={{ width: 0, minWidth: '100%', boxSizing: 'border-box', height: '40px', padding: '0 14px', background: '#e7e7ea', border: 'none', borderRadius: '999px', fontSize: '12px', color: '#111', fontFamily: UI.font, outline: 'none' }} />
+                      <button className="tn-subscribe-btn" onClick={handleSubscribe} style={{ height: '32px', padding: '0 16px', background: '#111', color: '#fff', border: 'none', borderRadius: '999px', fontSize: '11px', cursor: 'pointer', fontFamily: UI.font }}>Langganan</button>
+                    </div>
+                  ) : (
+                    <p style={{ ...m, fontSize: '12px', color: '#333', margin: '14px 0 0', maxWidth: '190px' }}>Terima kasih, email kamu tercatat.</p>
+                  )}
                 </div>
 
                 {/* VR IMAGE — tetap nempel bawah (flex-end), TIDAK di-override jadi center */}
@@ -227,10 +236,12 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                   src="/104411-removebg-preview.png"
                   alt="Cylen"
                   style={{
-                    height: 'clamp(220px,48vw,340px)',
+                    height: 'clamp(200px,48vw,340px)',
+                    minWidth: 0,
                     width: 'auto',
                     objectFit: 'contain',
-                    flexShrink: 0,
+                    objectPosition: 'bottom',
+                    flexShrink: 1,
                     mixBlendMode: 'multiply',
                     marginBottom: '-16px',
                     marginRight: '-10px',
@@ -249,31 +260,13 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {/* STATS + EMAIL */}
             <div style={{ background: 'var(--bg)' }}>
               <div className="tn-container">
-                <div className="tn-stats-row" style={{ padding: '16px 20px 0', marginTop: '-52px', position: 'relative', zIndex: 2 }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
-                    <div style={{ flex: 1 }}>
-                      {!subscribed ? (
-                        <div className="tn-subscribe-box" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
-                          <span aria-hidden="true" style={{ ...m, visibility: 'hidden', height: 0, overflow: 'hidden', marginBottom: '-8px', fontSize: 'clamp(28px,8vw,52px)', letterSpacing: '-0.01em', lineHeight: 1 }}>DIMENSION</span>
-                          <input className="tn-subscribe-input" type="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') handleSubscribe(); }} placeholder="Masukkan email kamu..."
-                            style={{ width: 0, minWidth: '100%', height: '40px', padding: '0 12px', background: 'var(--surface)', border: 'none', borderRadius: '8px', fontSize: '12px', color: UI.text, fontFamily: UI.font, outline: 'none' }} />
-                          <button className="tn-subscribe-btn" onClick={handleSubscribe} style={{ width: 'fit-content', height: '32px', padding: '0 14px', background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '8px', fontSize: '11px', cursor: 'pointer', fontFamily: UI.font }}>Langganan</button>
-                        </div>
-                      ) : (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                            <svg width="12" height="12" fill="none" stroke={UI.textDim} viewBox="0 0 24 24" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-                          </div>
-                          <span style={metaStyle}>Terima kasih! Kamu sudah terdaftar.</span>
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0, textAlign: 'right', paddingTop: '2px' }}>
+                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-30px', position: 'relative', zIndex: 2 }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: '16px' }}>
+                    <div style={{ display: 'flex', gap: '24px', flexShrink: 0, textAlign: 'right' }}>
                       <div>
                         <span className="tn-stat-number" style={{ ...TX.num, fontSize: '24px', color: UI.text, letterSpacing: '-0.01em', display: 'block', lineHeight: 1 }}>{articles.length || '—'}</span>
                         <span className="tn-stat-label" style={{ ...m, fontSize: '11px', color: UI.textDim, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Artikel</span>
                       </div>
-                      <div style={{ height: '4px' }} />
                       <div>
                         <span className="tn-stat-number" style={{ ...TX.num, fontSize: '24px', color: UI.text, letterSpacing: '-0.01em', display: 'block', lineHeight: 1 }}>{clock}</span>
                         <span className="tn-stat-label" style={{ ...m, fontSize: '11px', color: UI.textDim, letterSpacing: '0.08em', textTransform: 'uppercase' }}>WIB</span>
@@ -399,7 +392,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                         key={article.id}
                         className="tn-dd-card"
                         onClick={() => navigate(`/news/${article.id}`)}
-                        style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '280px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column' }}
+                        style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '280px', background: 'var(--surface)', border: 'none', borderRadius: '20px', overflow: 'hidden', cursor: 'pointer', display: 'flex', flexDirection: 'column' }}
                         onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                         onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                       >
@@ -534,98 +527,31 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
           width: 100%;
         }
         @media (min-width: 640px) {
-          .tn-container { max-width: 100%; }
+          .tn-container { max-width: 720px; }
         }
-        @media (min-width: 2000px) {
-          .tn-container { max-width: 1900px; }
-        }
+
 
         /* ===== HERO — lega di desktop, gambar TETAP nempel bawah (flex-end) ===== */
-        @media (min-width: 1024px) {
-          .tn-hero-bg { padding-top: 130px !important; padding-bottom: 32px !important; padding-right: 40px !important; }
-          .tn-hero-row { gap: 48px !important; align-items: flex-end !important; }
-          .tn-hero-label { font-size: 14px !important; margin-bottom: 20px !important; }
-          .tn-hero-title { font-size: 68px !important; }
-          .tn-hero-img { height: 420px !important; }
-        }
-        @media (min-width: 1440px) {
-          .tn-hero-bg { padding-top: 150px !important; padding-bottom: 40px !important; padding-right: 60px !important; }
-          .tn-hero-title { font-size: 84px !important; }
-          .tn-hero-img { height: 480px !important; }
-        }
-        @media (min-width: 1920px) {
-          .tn-hero-title { font-size: 96px !important; }
-          .tn-hero-img { height: 540px !important; }
-        }
+
+
+
 
         /* ===== STATS / SUBSCRIBE / EXPLORE — teks membesar di desktop, BUKAN mengecil ===== */
-        @media (min-width: 1024px) {
-          .tn-sec-header { font-size: 22px !important; }
-          .tn-stat-number { font-size: 40px !important; }
-          .tn-stat-label { font-size: 14px !important; }
-          .tn-subscribe-box { max-width: 340px !important; }
-          .tn-subscribe-input { font-size: 16px !important; padding: 14px 16px !important; }
-          .tn-subscribe-btn { font-size: 15px !important; padding: 11px 22px !important; }
-          .tn-explore-title { font-size: 28px !important; }
-          .tn-explore-desc { font-size: 17px !important; max-width: 420px; }
-        }
-        @media (min-width: 1440px) {
-          .tn-sec-header { font-size: 24px !important; }
-          .tn-stat-number { font-size: 48px !important; }
-          .tn-explore-title { font-size: 32px !important; }
-          .tn-explore-desc { font-size: 18px !important; max-width: 480px; }
-        }
+
+
 
         /* ===== TOP STORIES — grid di desktop, bukan scroll sempit ===== */
-        @media (min-width: 900px) {
-          .tn-scroll-row {
-            display: grid !important;
-            grid-template-columns: repeat(3, 1fr) !important;
-            overflow: visible !important;
-            padding: 0 !important;
-          }
-          .tn-trending-card { width: 100% !important; padding: 20px !important; }
-          .tn-trending-title { font-size: 17px !important; }
-          .tn-trending-num { font-size: 30px !important; }
-          .tn-trending-views { font-size: 14px !important; }
-        }
-        @media (min-width: 1280px) {
-          .tn-scroll-row { grid-template-columns: repeat(5, 1fr) !important; }
-        }
+
+
 
         /* ===== DEEP DIVE + WORLD — desktop ===== */
-        @media (min-width: 900px) {
-          .tn-dd-row {
-            display: grid !important;
-            grid-template-columns: repeat(3, 1fr) !important;
-            gap: 14px !important;
-            overflow: visible !important;
-          }
-          .tn-dd-card { width: 100% !important; }
-          .tn-dd-title { font-size: 18px !important; }
-          .tn-world-card { padding: 28px 32px 22px !important; }
-          .tn-world-title { font-size: 40px !important; }
-          .tn-world-map { padding: 10px 8px !important; }
-        }
+
 
         /* ===== STRIP KATEGORI + LATEST — desktop ===== */
-        @media (min-width: 900px) {
-          .tn-strip-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 14px !important; }
-          .tn-latest-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
-        }
+
 
         /* ===== FEED — 2 kolom di layar sangat lebar ===== */
-        @media (min-width: 1440px) {
-          .tn-feed-columns {
-            column-count: 2;
-            column-gap: 32px;
-          }
-          .tn-feed-columns > * {
-            break-inside: avoid;
-            -webkit-column-break-inside: avoid;
-            margin-bottom: 4px;
-          }
-        }
+
       `}</style>
     </>
   );

@@ -39,7 +39,7 @@ const DDCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
   return (
     <div
       onClick={() => navigate(`/news/${article.id}`)}
-      style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.25s', display: 'flex', flexDirection: 'column', height: '100%' }}
+      style={{ background: 'var(--surface)', border: 'none', borderRadius: '14px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.25s', display: 'flex', flexDirection: 'column', height: '100%' }}
       onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
       onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
     >
@@ -66,7 +66,7 @@ const DDCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
         <div style={{ height: '1px', background: 'var(--surface2)', marginTop: 'auto' }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <span style={{ ...TX.meta, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {article.author} · {formatDate(article.publishedAt)}
+            {article.author}, {formatDate(article.publishedAt)}
           </span>
           <BmBtn article={article} />
         </div>
@@ -109,8 +109,8 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
     minHeight: '40px',
     padding: '0 16px',
     borderRadius: '999px',
-    border: `1px solid ${active ? '#fff' : 'var(--line)'}`,
-    background: active ? 'var(--text)' : 'transparent',
+    border: 'none',
+    background: active ? 'var(--text)' : 'var(--surface)',
     color: active ? 'var(--bg)' : UI.textDim,
     fontSize: '14px',
     fontWeight: active ? 600 : 500,
@@ -133,7 +133,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
             title={hero.title}
             summary={hero.summary}
             cta="Baca Deep Dive →"
-            meta={`${hero.author} · ${formatDate(hero.publishedAt)}`}
+            meta={`${hero.author}, ${formatDate(hero.publishedAt)}`}
             backLabel="Beranda"
             onClick={() => navigate(`/news/${hero.id}`)}
           />
@@ -157,9 +157,9 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
                 <span className="ddp-sec" style={TX.sec}>Kategori</span>
               </div>
               <div className="ddp-chips" style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
-                <button type="button" onClick={() => setActiveCat(ALL)} style={chip(activeCat === ALL)}>Semua · {deepDives.length}</button>
+                <button type="button" onClick={() => setActiveCat(ALL)} style={chip(activeCat === ALL)}>Semua {deepDives.length}</button>
                 {categories.map(([cat, count]) => (
-                  <button key={cat} type="button" onClick={() => setActiveCat(cat)} style={chip(activeCat === cat)}>{cat} · {count}</button>
+                  <button key={cat} type="button" onClick={() => setActiveCat(cat)} style={chip(activeCat === cat)}>{cat} {count}</button>
                 ))}
               </div>
 
@@ -194,25 +194,17 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
         div::-webkit-scrollbar { display: none; }
 
         .ddp-container { max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 640px) { .ddp-container { max-width: 100%; } }
-        @media (min-width: 2000px) { .ddp-container { max-width: 1900px; } }
+        @media (min-width: 640px) { .ddp-container { max-width: 720px; } }
+
 
         .ddp-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 
         @media (min-width: 640px) {
           .ddp-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
         }
-        @media (min-width: 1024px) {
-          .ddp-sec { font-size: 22px !important; }
-          .ex-sec { font-size: 22px !important; }
-          .ddp-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        }
-        @media (min-width: 1440px) {
-          .ddp-sec { font-size: 24px !important; }
-        }
-        @media (min-width: 1600px) {
-          .ddp-grid { grid-template-columns: repeat(4, 1fr); }
-        }
+
+
+
       `}</style>
     </>
   );

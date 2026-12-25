@@ -39,7 +39,7 @@ export const TopStoriesRow: React.FC<{ items: NewsArticle[]; title?: string; sho
           <div
             key={a.id}
             onClick={() => navigate(`/news/${a.id}`)}
-            style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '260px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer' }}
+            style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '260px', background: 'var(--surface)', border: 'none', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer' }}
           >
             <div style={{ position: 'relative', paddingTop: '60%', background: 'var(--surface)' }}>
               <img src={a.imageUrl} alt={a.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -76,9 +76,9 @@ export const CategoryChips: React.FC<{ articles: NewsArticle[]; skipKey?: string
             key={cat}
             type="button"
             onClick={() => navigate(`/category/${encodeURIComponent(cat)}`)}
-            style={{ fontFamily: UI.font, flexShrink: 0, minHeight: '40px', padding: '0 16px', borderRadius: '999px', border: '1px solid var(--line)', background: 'transparent', color: UI.textDim, fontSize: '14px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
+            style={{ fontFamily: UI.font, flexShrink: 0, minHeight: '40px', padding: '0 16px', borderRadius: '999px', border: 'none', background: 'var(--surface)', color: UI.textDim, fontSize: '14px', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' }}
           >
-            {cat} · <span style={{ fontVariantNumeric: 'tabular-nums' }}>{n}</span>
+            {cat} <span style={{ fontVariantNumeric: 'tabular-nums' }}>{n}</span>
           </button>
         ))}
       </div>
