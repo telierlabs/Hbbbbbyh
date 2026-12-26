@@ -31,12 +31,12 @@
 :root[data-theme="dark"] .tn-logo-foot{filter:brightness(0) invert(1)}
 /* gelombang cahaya yang jalan di garis hero: dipotong pakai pola garis yang sama, gerak pakai transform */
 .tn-gridwave{position:absolute;inset:0;pointer-events:none;overflow:hidden;
-  -webkit-mask-image:linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px);
-  mask-image:linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px);
+  -webkit-mask-image:linear-gradient(#000 1px,transparent 1px);
+  mask-image:linear-gradient(#000 1px,transparent 1px);
   -webkit-mask-size:40px 40px;mask-size:40px 40px}
 .tn-gridwave::before{content:'';position:absolute;top:0;bottom:0;left:0;width:45%;
   background:linear-gradient(90deg,transparent,rgba(18,18,18,.65) 50%,transparent);
-  animation:tn-gridwave 3.8s linear infinite;will-change:transform}
+  animation:tn-gridwave 3.8s linear infinite reverse;will-change:transform}
 @keyframes tn-gridwave{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(190%,0,0)}}
 @media (prefers-reduced-motion:reduce){.tn-gridwave{display:none}}
 
@@ -75,3 +75,11 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}
   #root .tn-compact{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
   #root .tn-globe{max-width:640px;margin-left:auto;margin-right:auto}
 }
+/* kronologi: batang di kiri, cabang membelok ke tiap kartu */
+.tn-branch{position:relative;padding:0 0 16px 40px}
+.tn-branch::before{content:'';position:absolute;left:17px;top:0;width:21px;height:38px;border-left:2px solid var(--mute);border-bottom:2px solid var(--mute);border-bottom-left-radius:16px;opacity:.55}
+.tn-branch::after{content:'';position:absolute;left:17px;top:22px;bottom:0;border-left:2px solid var(--mute);opacity:.55}
+.tn-branch-end::after{display:none}
+.tn-branch-day{position:relative;padding-bottom:14px}
+.tn-branch-next::before{content:'';position:absolute;left:17px;top:0;bottom:0;border-left:2px solid var(--mute);opacity:.55}
+.tn-branch-day::after{content:'';position:absolute;left:17px;top:32px;bottom:0;border-left:2px solid var(--mute);opacity:.55}

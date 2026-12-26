@@ -5,26 +5,40 @@ import { UI } from '../theme';
 
 const label: React.CSSProperties = { display: 'block', fontSize: '11px', color: 'var(--mute)', margin: '0 0 8px' };
 
-// Produk afiliasi: baris kecil, tidak makan tempat. category kosong = semua produk (Home).
-export const ProductStrip: React.FC<{ category?: string; style?: React.CSSProperties }> = ({ category, style }) => {
+// Produk afiliasi: kartu foto yang digeser ke samping. category kosong = semua produk (Home).
+// seed (id artikel): kalau produknya lebih dari limit, tiap artikel dapat giliran produk yang berbeda.
+const SHAPE: Record<string, { ratio: string; width: string }> = {
+  '16:9': { ratio: '16 / 9', width: '84%' }, '1:1': { ratio: '1 / 1', width: '66%' }, '3:4': { ratio: '3 / 4', width: '56%' },
+};
+const hash = (t: string) => Array.from(t).reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+export const ProductStrip: React.FC<{ category?: string; seed?: string; limit?: number; style?: React.CSSProperties }> = ({ category, seed, limit = 6, style }) => {
   const [all, setAll] = useState<Product[]>([]);
   useEffect(() => { fetchProducts().then(setAll); }, []);
-  const list = (category ? all.filter(p => productShowsIn(p, category)) : all).slice(0, 6);
+  // 'lama' = contoh cadangan saat database belum bisa dibaca; jangan dipasang sebagai rekomendasi
+  const match = all.filter(p => p.id !== 'lama' && (!category || productShowsIn(p, category)));
+  const from = seed && match.length > limit ? hash(seed) % match.length : 0;
+  const list = [...match.slice(from), ...match.slice(0, from)].slice(0, limit);
   if (list.length === 0) return null;
   return (
-    <div style={{ fontFamily: UI.font, margin: '0 0 24px', ...style }}>
+    <div style={{ fontFamily: UI.font, margin: '0 0 28px', ...style }}>
       <span style={label}>Rekomendasi produk (afiliasi)</span>
-      <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', scrollSnapType: 'x mandatory' }}>
-        {list.map(p => (
-          <Link key={p.id} to={`/shop/${p.id}`} style={{ flex: list.length === 1 ? '0 0 100%' : '0 0 82%', minWidth: 0, boxSizing: 'border-box', scrollSnapAlign: 'start', display: 'flex', alignItems: 'center', gap: '12px', padding: '10px', background: 'var(--surface)', borderRadius: '22px', textDecoration: 'none' }}>
-            <img src={p.image} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ width: '64px', height: '64px', borderRadius: '16px', objectFit: 'cover', background: 'var(--surface2)', flexShrink: 0 }} />
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontSize: '13px', color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</span>
-              <span style={{ display: 'block', fontSize: '13px', color: 'var(--mute)', marginTop: '4px' }}>{rupiah(p.price)}</span>
-            </span>
-            <span style={{ flexShrink: 0, fontSize: '12px', background: 'var(--text)', color: 'var(--bg)', borderRadius: '999px', padding: '8px 14px' }}>Lihat</span>
-          </Link>
-        ))}
+      <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', scrollSnapType: 'x mandatory', alignItems: 'flex-start' }}>
+        {list.map(p => {
+          const shape = SHAPE[p.ratio || '1:1'] || SHAPE['1:1'];
+          return (
+            <Link key={p.id} to={`/shop/${p.id}`} style={{ flex: `0 0 ${list.length === 1 && p.ratio === '16:9' ? '100%' : shape.width}`, maxWidth: p.ratio === '16:9' ? '420px' : '280px', minWidth: 0, scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden', textDecoration: 'none' }}>
+              <span style={{ display: 'block', aspectRatio: shape.ratio, background: 'var(--surface2)' }}>
+                <img src={p.image} alt="" loading="lazy" referrerPolicy="no-referrer" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              </span>
+              <span style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: '12px 14px 14px' }}>
+                <span style={{ fontSize: '14px', lineHeight: 1.45, color: 'var(--text)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p.name}</span>
+                <span style={{ fontSize: '14px', color: 'var(--mute)', margin: '6px 0 12px' }}>{rupiah(p.price)}</span>
+                <span style={{ marginTop: 'auto', textAlign: 'center', fontSize: '13px', background: 'var(--text)', color: 'var(--bg)', borderRadius: '999px', padding: '11px 14px' }}>Lihat produk</span>
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

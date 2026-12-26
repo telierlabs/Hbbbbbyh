@@ -11,6 +11,7 @@ export interface Product {
   affiliateUrl: string;
   category: string;
   flashSale: boolean;
+  ratio?: '16:9' | '3:4' | '1:1'; // bentuk foto di kartu rekomendasi
   showIn?: string[];     // kategori berita tempat produk ini ikut muncul
   createdAt: string;
 }

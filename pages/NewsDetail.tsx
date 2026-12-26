@@ -563,7 +563,7 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
 
         {hasTimeline && <TimelineNav timeline={timeline!} currentArticleId={article.id} />}
 
-        <ProductStrip category={article.category} style={{ marginTop: '24px' }} />
+        <ProductStrip category={article.category} seed={article.id} limit={3} style={{ marginTop: '24px' }} />
         <AdSlot place="artikel" />
         <ArticleComments articleId={article.id} />
         <AdBanner />
