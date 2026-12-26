@@ -257,7 +257,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               <div className="tn-container">
                 <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-40px', position: 'relative', zIndex: 2 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: '16px' }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ flex: 1, minWidth: 0, position: 'relative', top: '-10px' }}>
                       {!subscribed ? (
                         <div className="tn-subscribe-box" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
                           <span aria-hidden="true" style={{ ...m, visibility: 'hidden', height: 0, overflow: 'hidden', marginBottom: '-8px', fontSize: 'clamp(28px,8vw,52px)', letterSpacing: '-0.01em', lineHeight: 1 }}>DIMENSION</span>
@@ -347,6 +347,13 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               </div>
             )}
 
+            {/* NEWSLETTER */}
+            <div style={{ background: 'var(--bg)' }}>
+              <div className="tn-container" style={{ padding: '24px 20px 28px' }}>
+                <NewsletterStrip flush={false} />
+              </div>
+            </div>
+
             {/* THE WORLD RIGHT NOW */}
             <div style={{ padding: '24px 16px' }}>
               <div className="tn-container">
@@ -381,13 +388,6 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {renderStrip(2)}
 
             <WorldQuiz />
-
-            {/* NEWSLETTER */}
-            <div style={{ background: 'var(--bg)' }}>
-              <div className="tn-container" style={{ padding: olderArticles.length > 0 ? '24px 20px 28px' : '24px 20px 80px' }}>
-                <NewsletterStrip flush={false} />
-              </div>
-            </div>
 
             {/* BERITA SEBELUMNYA — berita lama, di bawah Newsletter */}
             {olderArticles.length > 0 && (

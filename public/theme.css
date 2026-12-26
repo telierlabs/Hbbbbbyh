@@ -5,7 +5,8 @@
 #root,#root *{font-weight:500!important}
 #root *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 /* pengecualian: kaca buram ringan di header dan pencarian */
-#root header.tn-glass,#root header .tn-glass{backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+#root header.tn-glass{backdrop-filter:blur(22px) saturate(1.5)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5)!important}
+#root header .tn-glass{backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
 /* kelas Tailwind mengikuti tema */
 #root .bg-white{background-color:var(--bg)}
 #root .bg-gray-50,#root .bg-slate-50,#root .bg-gray-100,#root .bg-gray-50\/50{background-color:var(--surface)}
@@ -36,7 +37,7 @@
   -webkit-mask-size:40px 40px;mask-size:40px 40px}
 .tn-gridwave::before{content:'';position:absolute;top:0;bottom:0;left:0;width:45%;
   background:linear-gradient(90deg,transparent,rgba(18,18,18,.65) 50%,transparent);
-  animation:tn-gridwave 3.8s linear infinite reverse;will-change:transform}
+  animation:tn-gridwave 3.8s linear infinite;will-change:transform}
 @keyframes tn-gridwave{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(190%,0,0)}}
 @media (prefers-reduced-motion:reduce){.tn-gridwave{display:none}}
 
@@ -59,9 +60,16 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}
   #root .pf{width:auto;margin-left:0}
 }
 /* laptop: tata letak desktop (kolom kartu), ukuran huruf dan kartu tetap sama, tidak ditarik */
-@media (min-width:1024px){
-  #root main,#root footer,#root .tn-container{max-width:1000px}
-  #root header>div.mx-auto{max-width:1000px;padding-left:20px;padding-right:20px}
+@media (min-width:900px){
+  #root main,#root footer,#root .tn-container{max-width:1200px}
+  #root header>div.mx-auto{max-width:1200px;padding-left:20px;padding-right:20px}
+  #root .cat-container,#root .sp-container,#root .wd-container,#root .tn-narrow{max-width:1100px!important}
+  #root .af-feed,#root .tn-cards,#root .cat-dd,#root .ddp-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;align-items:start}
+  #root .af-feed>*,#root .tn-cards>*,#root .cat-dd>*,#root .ddp-grid>*{margin:0!important;min-width:0}
+  #root .af-feed>.af-pair{display:contents!important}
+  #root .tn-globe{max-width:640px}
+  #root .tn-hero{max-width:1100px!important;padding-left:20px;padding-right:20px}
+  #root .tn-hero-media{min-height:min(62vh,520px)!important;border-radius:28px}
   #root .tn-feed-columns{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px!important}
   #root .tn-feed-columns>*,#root .tn-feed-columns>.tn-pair-grid>*{grid-column:span 2}
   #root .tn-feed-columns>:first-child,#root .tn-feed-columns>.tn-pair-grid:nth-child(2)>:first-child{grid-column:span 3}
@@ -74,6 +82,17 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}
   #root .tn-tl-body{display:flex;flex-direction:column;justify-content:center;padding:20px!important}
   #root .tn-compact{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
   #root .tn-globe{max-width:640px;margin-left:auto;margin-right:auto}
+}
+/* halaman peta di desktop: bumi di kiri (ikut menempel), berita di kanan */
+@media (min-width:900px){
+  #root .tn-split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:24px;align-items:start;max-width:1100px;margin:0 auto}
+  #root .tn-split-side{position:sticky;top:0;min-width:0}
+  #root .tn-split>.wd-container.tn-split-side{padding-left:20px!important;padding-right:0!important}
+  #root .tn-split-main{min-width:0}
+  #root div.tn-split-main:not(.tn-narrow){padding-top:calc(72px + env(safe-area-inset-top, 0px))!important}
+  #root .tn-narrow.tn-split>.tn-split-side{top:72px}
+  #root .tn-narrow.tn-split #cn-news{margin-top:0!important}
+  #root .tn-split-main .tn-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 /* kronologi: batang di kiri, cabang membelok ke tiap kartu */
 .tn-branch{position:relative;padding:0 0 16px 40px}

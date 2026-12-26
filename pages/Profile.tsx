@@ -1,3 +1,4 @@
+import { goBack } from '../services/nav';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
@@ -73,6 +74,8 @@ const css = `
 .pf-name{display:flex;align-items:center;gap:4px}
 .pf-name h2{margin:0;font-size:20px;overflow-wrap:anywhere}
 .pf-name input{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px}
+.pf-reset{display:flex;gap:8px;margin-top:18px}
+.pf .pf-reset button{height:40px;padding:0 16px;border-radius:999px;background:var(--surface);font-size:13px}
 .pf-email{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .pf-sheet{margin-top:0;background:var(--bg);border-radius:28px 28px 0 0;padding:18px 20px 32px;display:flex;flex-direction:column;gap:20px}
 .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -89,8 +92,8 @@ const css = `
 .pf-badge{width:42px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center}
 .pf-switch{width:48px;height:28px;border-radius:14px;background:var(--surface2);padding:3px;display:flex;flex:none}
 .pf-switch i{width:22px;height:22px;border-radius:50%;background:#fff}
-.pf-switch.on{background:#1f9d55;justify-content:flex-end}
-.pf-switch.on i{background:#fff}
+.pf-switch.on{background:var(--text);justify-content:flex-end}
+.pf-switch.on i{background:var(--bg)}
 .pf h3{font-size:15px;margin:0 0 4px}
 .pf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .pf .pf-chips button{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:600}
@@ -159,8 +162,18 @@ function ProfileView({
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => setPhoto(String(reader.result));
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => { // dikecilkan supaya muat disimpan di HP
+        const side = Math.min(img.width, img.height);
+        const c = document.createElement('canvas'); c.width = c.height = 256;
+        c.getContext('2d')?.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+        setPhoto(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = String(reader.result);
+    };
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const toggleCategory = (c: string) =>
@@ -177,7 +190,7 @@ function ProfileView({
       <div className="pf-wrap">
         <div className="pf-head">
           <div className="pf-top">
-            <button className="pf-icon" onClick={onBack ?? (() => navigate(-1))} aria-label="Kembali"><Icon name="back" /></button>
+            <button className="pf-icon" onClick={onBack ?? (() => goBack(navigate, '/'))} aria-label="Kembali"><Icon name="back" /></button>
             <h1>Profil</h1>
           </div>
           <div className="pf-user">
@@ -207,6 +220,12 @@ function ProfileView({
               <div className="pf-email">{user.email}</div>
             </div>
           </div>
+          {(photo || name !== user.name) && (
+            <div className="pf-reset">
+              {photo && <button type="button" onClick={() => setPhoto('')}>Hapus foto</button>}
+              {name !== user.name && <button type="button" onClick={() => { setName(user.name); setEditing(false); }}>Hapus nama</button>}
+            </div>
+          )}
         </div>
 
         <div className="pf-sheet">

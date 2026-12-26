@@ -115,6 +115,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
         </div>
 
         {/* MAIN NAV */}
+        <div style={{ padding: '4px 20px 12px' }}>
+          <Link to="/subscribe" onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '48px', borderRadius: '999px', background: 'var(--text)', color: 'var(--bg)', fontSize: '15px', textDecoration: 'none' }}>Langganan</Link>
+        </div>
+
         <nav style={{ padding: '8px 20px 0' }}>
           {menuItems.map((item) => {
             const active = currentPath === item.path;
@@ -141,9 +145,6 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
           })}
         </nav>
 
-        <div style={{ padding: '14px 20px 0' }}>
-          <Link to="/subscribe" onClick={onClose} style={{ display: 'inline-flex', alignItems: 'center', height: '40px', padding: '0 22px', borderRadius: '999px', background: 'var(--text)', color: 'var(--bg)', fontSize: '14px', textDecoration: 'none' }}>Langganan</Link>
-        </div>
 
         {/* CATEGORIES */}
         <div style={{ padding: '28px 20px 0' }}>

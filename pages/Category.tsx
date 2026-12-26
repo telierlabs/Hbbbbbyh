@@ -98,7 +98,9 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
               </div>
             ) : (
               <>
-                <ArticleFeed items={feed.slice(0, limit)} />
+                <ArticleFeed items={feed.slice(0, 3)} />
+                <div style={{ margin: '20px 0 28px' }}><NewsletterStrip /></div>
+                <ArticleFeed items={feed.slice(3, limit)} />
                 {feed.length > limit && <AutoMore onMore={() => setLimit(n => n + PAGE)} />}
               </>
             )}
@@ -113,7 +115,6 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
               </div>
             )}
 
-            <NewsletterStrip />
           </div>
         </div>
       </div>

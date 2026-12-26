@@ -1,3 +1,4 @@
+import { goTo } from '../services/nav';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Product, fetchProducts, safeLink } from '../services/productService';
@@ -20,7 +21,7 @@ const ProductPage: React.FC = () => {
 
   return (
     <div style={{ ...font, maxWidth: '560px', margin: '0 auto', boxSizing: 'border-box', minHeight: '100vh', padding: 'calc(12px + env(safe-area-inset-top, 0px)) 16px 120px', color: 'var(--text)' }}>
-      <button type="button" style={{ ...round, marginBottom: '14px' }} onClick={() => navigate('/shop')}>← Shop</button>
+      <button type="button" style={{ ...round, marginBottom: '14px' }} onClick={() => goTo(navigate, '/shop')}>← Shop</button>
       {product === undefined && <p style={{ ...TX.desc, textAlign: 'center', padding: '60px 0' }}>Memuat produk...</p>}
       {product === null && <p style={{ ...TX.desc, textAlign: 'center', padding: '60px 0' }}>Produk tidak ditemukan.</p>}
       {product && (

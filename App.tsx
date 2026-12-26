@@ -1,3 +1,4 @@
+import { remember } from './services/nav';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSmoothLocation } from './services/transition';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
@@ -52,6 +53,7 @@ interface ChromeLayerProps {
 
 const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch }) => {
   const location = useLocation();
+  remember(location.pathname);
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Menu selalu tertutup saat pindah halaman (termasuk tombol back browser)

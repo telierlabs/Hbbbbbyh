@@ -261,7 +261,9 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
   const fgContrast = iconDark ? '#ffffff' : '#111111';
   const logoDark = iconDark;
   const glass = !overHero && !searchGlass && scrolled && !searchQuery.trim();
-  const headerBg = overHero || searchGlass ? 'transparent' : glass ? 'color-mix(in srgb, var(--bg) 72%, transparent)' : 'var(--bg)';
+  const headerBg = searchGlass ? 'transparent'
+    : overHero ? 'linear-gradient(to bottom, rgba(0,0,0,0.26) 0%, rgba(0,0,0,0.10) 55%, rgba(0,0,0,0) 100%)'
+    : glass ? (theme === 'dark' ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.55)') : 'var(--bg)';
 
   // Warna status bar HP disamakan dengan latar halaman.
   const statusColor = theme === 'dark' ? '#121212' : '#eef0f2';

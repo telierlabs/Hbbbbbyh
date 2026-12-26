@@ -1,3 +1,4 @@
+import { goBack } from '../services/nav';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Product, PRODUCT_CATEGORIES, fetchProducts, rupiah, discount } from '../services/productService';
@@ -97,8 +98,7 @@ const Shop: React.FC = () => {
   };
 
   const goBack = () => {
-    if (window.history.length > 1) navigate(-1);
-    else navigate('/');
+    goBack(navigate, '/');
   };
 
   const filtered = (products || []).filter(p => {
