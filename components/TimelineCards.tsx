@@ -4,55 +4,54 @@ import { NewsArticle } from '../types';
 import { getTimelines, dayLabel, Timeline } from '../timeline';
 import { UI, TX } from '../theme';
 
-// Satu kartu = satu cerita. Geser foto (atau daftarnya) ke kiri/kanan: foto dan judul ganti ke update lain.
+// Satu kartu = satu cerita. Geser daftar teksnya ke atas/bawah (satu geseran = satu berita): foto dan judul kartu ikut ganti.
+const ROW = 64;
 const Card: React.FC<{ tl: Timeline }> = ({ tl }) => {
   const navigate = useNavigate();
-  const items = [...tl.items].reverse(); // terbaru dulu
+  const items = [...tl.items].reverse(); // terbaru di atas: geser ke atas = berita sebelumnya
   const [active, setActive] = useState(0);
-  const slider = useRef<HTMLDivElement>(null);
   const touch = useRef<number | null>(null);
-
-  const go = (i: number) => {
-    const n = Math.max(0, Math.min(items.length - 1, i));
-    setActive(n);
-    slider.current?.scrollTo({ left: n * slider.current.clientWidth, behavior: 'smooth' });
-  };
-  const start = Math.max(0, Math.min(active - 1, items.length - 3));
-  const shown = items.slice(start, start + 3);
+  const last = items.length - 1;
+  const current = items[Math.min(active, last)];
+  const many = items.length > 1;
+  const go = (i: number) => setActive(Math.max(0, Math.min(last, i)));
+  const start = Math.max(0, Math.min(active, items.length - 2)); // selalu dua baris terlihat
+  // di ujung daftar, arah yang sudah mentok diteruskan ke halaman supaya tetap bisa di-scroll
+  const action = !many ? 'auto' : active === 0 ? 'pan-up' : active === last ? 'pan-down' : 'none';
 
   return (
-    <div style={{ background: 'var(--surface)', borderRadius: '28px', overflow: 'hidden', fontFamily: UI.font }}>
-      <div style={{ position: 'relative' }}>
-        <div ref={slider} onScroll={e => { const el = e.currentTarget; const n = Math.round(el.scrollLeft / (el.clientWidth || 1)); if (n !== active) setActive(n); }}
-          style={{ display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain' }}>
-          {items.map(it => (
-            <div key={it.key} onClick={() => navigate(`/news/${it.articleId}`)} style={{ flex: '0 0 100%', scrollSnapAlign: 'start', scrollSnapStop: 'always', position: 'relative', aspectRatio: '4 / 3', background: 'var(--surface2)', cursor: 'pointer' }}>
-              {it.imageUrl && <img src={it.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.05) 65%)' }} />
-              <div style={{ position: 'absolute', left: '16px', right: '16px', bottom: '14px', fontSize: '19px', lineHeight: 1.35, color: '#fff', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{it.title}</div>
-            </div>
-          ))}
-        </div>
-        <span style={{ position: 'absolute', top: '12px', left: '12px', fontSize: '12px', color: '#fff', background: 'rgba(0,0,0,0.65)', padding: '6px 12px', borderRadius: '999px', pointerEvents: 'none' }}>
-          {items.length > 1 ? `Update ${items.length - active} dari ${items.length}` : '1 update'}
+    <div className="tn-tl-card" style={{ background: 'var(--surface)', borderRadius: '28px', overflow: 'hidden', fontFamily: UI.font }}>
+      <div className="tn-tl-photo" onClick={() => navigate(`/news/${current.articleId}`)} style={{ position: 'relative', aspectRatio: '4 / 3', background: 'var(--surface2)', cursor: 'pointer' }}>
+        {items.map((it, i) => it.imageUrl && (
+          <img key={it.key} src={it.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: i === active ? 1 : 0, transition: 'opacity .28s ease' }} />
+        ))}
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.05) 65%)' }} />
+        <div style={{ position: 'absolute', left: '16px', right: '16px', bottom: '14px', fontSize: '19px', lineHeight: 1.35, color: '#fff', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{current.title}</div>
+        <span style={{ position: 'absolute', top: '12px', left: '12px', fontSize: '12px', color: '#fff', background: 'rgba(0,0,0,0.65)', padding: '6px 12px', borderRadius: '999px' }}>
+          {many ? `Update ${items.length - active} dari ${items.length}` : '1 update'}
         </span>
       </div>
 
-      <div style={{ padding: '14px 14px 16px' }}>
-        <div style={{ position: 'relative' }}
-          onTouchStart={e => { touch.current = e.touches[0].clientX; }}
-          onTouchEnd={e => { if (touch.current === null) return; const dx = e.changedTouches[0].clientX - touch.current; touch.current = null; if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1)); }}>
-          {shown.length > 1 && <div aria-hidden="true" style={{ position: 'absolute', left: '30px', top: '24px', bottom: '24px', width: '2px', background: 'var(--mute)', opacity: 0.45 }} />}
-          {shown.map((it, i) => {
-            const on = start + i === active;
-            return (
-              <div key={it.key} role="button" tabIndex={0} onClick={() => (on ? navigate(`/news/${it.articleId}`) : go(start + i))} onKeyDown={e => { if (e.key === 'Enter') go(start + i); }}
-                style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '12px', minHeight: '54px', padding: '4px 0', cursor: 'pointer' }}>
-                <span style={{ flexShrink: 0, width: '62px', textAlign: 'center', fontSize: '11px', lineHeight: 1.3, color: on ? 'var(--bg)' : 'var(--text)', background: on ? 'var(--text)' : 'var(--surface2)', borderRadius: '999px', padding: '8px 4px' }}>{dayLabel(it.at).replace(/ \d{4}$/, '')}</span>
-                <span style={{ fontSize: '13px', lineHeight: 1.45, color: on ? UI.text : UI.textMute, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{it.title}</span>
-              </div>
-            );
-          })}
+      <div className="tn-tl-body" style={{ padding: '10px 14px 16px' }}>
+        <div
+          onTouchStart={e => { touch.current = e.touches[0].clientY; }}
+          onTouchCancel={() => { touch.current = null; }}
+          onTouchEnd={e => { if (touch.current === null) return; const dy = e.changedTouches[0].clientY - touch.current; touch.current = null; if (Math.abs(dy) > 28) go(active + (dy < 0 ? 1 : -1)); }}
+          onWheel={e => { if (Math.abs(e.deltaY) > 20) go(active + (e.deltaY > 0 ? 1 : -1)); }}
+          style={{ height: many ? ROW * 2 : ROW, overflow: 'hidden', touchAction: action }}>
+          <div style={{ position: 'relative', transform: `translateY(${-start * ROW}px)`, transition: 'transform .28s ease' }}>
+            {many && <div aria-hidden="true" style={{ position: 'absolute', left: '30px', top: ROW / 2, height: last * ROW, width: '2px', background: 'var(--mute)', opacity: 0.45 }} />}
+            {items.map((it, i) => {
+              const on = i === active;
+              return (
+                <div key={it.key} role="button" tabIndex={0} onClick={() => (on ? navigate(`/news/${it.articleId}`) : go(i))} onKeyDown={e => { if (e.key === 'Enter') go(i); }}
+                  style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '12px', height: ROW, cursor: 'pointer' }}>
+                  <span style={{ flexShrink: 0, width: '62px', textAlign: 'center', fontSize: '11px', lineHeight: 1.3, color: on ? 'var(--bg)' : 'var(--text)', background: on ? 'var(--text)' : 'var(--surface2)', borderRadius: '999px', padding: '8px 4px' }}>{dayLabel(it.at).replace(/ \d{4}$/, '')}</span>
+                  <span style={{ fontSize: '13px', lineHeight: 1.45, color: on ? UI.text : UI.textMute, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{it.title}</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
         <button type="button" onClick={() => navigate(`/timeline/${tl.id}`)} style={{ display: 'block', width: '100%', marginTop: '10px', fontFamily: UI.font, fontSize: '13px', background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '999px', padding: '13px 18px', cursor: 'pointer' }}>Buka lini masa</button>
       </div>

@@ -252,10 +252,10 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               </svg>
             </div>
 
-            {/* STATS + EMAIL */}
-            <div style={{ background: 'var(--bg)' }}>
+            {/* STATS + EMAIL — flow-root supaya latar ini tidak menutupi lekukan garis hero */}
+            <div style={{ background: 'var(--bg)', display: 'flow-root' }}>
               <div className="tn-container">
-                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-72px', position: 'relative', zIndex: 2 }}>
+                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-40px', position: 'relative', zIndex: 2 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: '16px' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       {!subscribed ? (
@@ -269,7 +269,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                         <p style={{ ...metaStyle, margin: 0 }}>{subscribed === 'ok' ? 'Terima kasih, email kamu tercatat.' : 'Email belum bisa disimpan, coba lagi nanti.'}</p>
                       )}
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexShrink: 0, textAlign: 'right', marginTop: '10px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexShrink: 0, textAlign: 'right' }}>
                       <div>
                         <span className="tn-stat-number" style={{ ...TX.num, fontSize: '24px', color: UI.text, letterSpacing: '-0.01em', display: 'block', lineHeight: 1 }}>{articles.length || '—'}</span>
                         <span className="tn-stat-label" style={{ ...m, fontSize: '11px', color: UI.textDim, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Artikel</span>

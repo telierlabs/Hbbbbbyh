@@ -62,12 +62,16 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}
 @media (min-width:1024px){
   #root main,#root footer,#root .tn-container{max-width:1000px}
   #root header>div.mx-auto{max-width:1000px;padding-left:20px;padding-right:20px}
-  #root .tn-feed-columns{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px!important}
+  #root .tn-feed-columns{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px!important}
+  #root .tn-feed-columns>*,#root .tn-feed-columns>.tn-pair-grid>*{grid-column:span 2}
+  #root .tn-feed-columns>:first-child,#root .tn-feed-columns>.tn-pair-grid:nth-child(2)>:first-child{grid-column:span 3}
   #root .tn-feed-columns>*{margin:0!important;min-width:0}
   #root .tn-feed-columns>.tn-pair-grid{display:contents!important}
   #root .tn-feed-columns>:not(.tn-pair-grid):not(:has(img)){grid-column:1/-1}
   #root .tn-strip-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
-  #root .tn-tl-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  #root .tn-tl-card{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  #root .tn-tl-photo{aspect-ratio:16/10!important}
+  #root .tn-tl-body{display:flex;flex-direction:column;justify-content:center;padding:20px!important}
   #root .tn-compact{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
   #root .tn-globe{max-width:640px;margin-left:auto;margin-right:auto}
 }
