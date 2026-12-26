@@ -90,7 +90,8 @@ window.TNGlobe = function (canvas, opt) {
   if (io) io.observe(canvas);
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function radius() { return canvas.clientWidth * 0.43 * zoom; }
+  // layar lebar (desktop): ukuran bumi ikut tinggi bingkai, dibuat sedikit lebih besar
+  function radius() { var w = canvas.clientWidth, h = canvas.clientHeight; return (w > h * 1.3 ? h * 0.47 : w * 0.43) * zoom; }
   function local(e) { var r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.clientWidth / r.width, (e.clientY - r.top) * canvas.clientHeight / r.height]; }
   function invert(x, y) {
     var R = radius(), qx = (x - canvas.clientWidth / 2) / R, qy = (canvas.clientHeight / 2 - y) / R, r2 = qx * qx + qy * qy;

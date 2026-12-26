@@ -67,7 +67,6 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}
   #root .af-feed,#root .tn-cards,#root .cat-dd,#root .ddp-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;align-items:start}
   #root .af-feed>*,#root .tn-cards>*,#root .cat-dd>*,#root .ddp-grid>*{margin:0!important;min-width:0}
   #root .af-feed>.af-pair{display:contents!important}
-  #root .tn-globe{max-width:640px}
   #root .tn-hero{max-width:1100px!important;padding-left:20px;padding-right:20px}
   #root .tn-hero-media{min-height:min(62vh,520px)!important;border-radius:28px}
   #root .tn-feed-columns{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px!important}
@@ -77,22 +76,57 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}
   #root .tn-feed-columns>.tn-pair-grid{display:contents!important}
   #root .tn-feed-columns>:not(.tn-pair-grid):not(:has(img)){grid-column:1/-1}
   #root .tn-strip-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
-  #root .tn-tl-card{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
-  #root .tn-tl-photo{aspect-ratio:16/10!important}
-  #root .tn-tl-body{display:flex;flex-direction:column;justify-content:center;padding:20px!important}
+  #root .tn-tl-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px!important;align-items:start}
   #root .tn-compact{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
-  #root .tn-globe{max-width:640px;margin-left:auto;margin-right:auto}
 }
-/* halaman peta di desktop: bumi di kiri (ikut menempel), berita di kanan */
+/* desktop: bumi jadi bingkai lebar 16:9, judul kiri atas, tombol kanan bawah */
 @media (min-width:900px){
-  #root .tn-split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:24px;align-items:start;max-width:1100px;margin:0 auto}
-  #root .tn-split-side{position:sticky;top:0;min-width:0}
-  #root .tn-split>.wd-container.tn-split-side{padding-left:20px!important;padding-right:0!important}
-  #root .tn-split-main{min-width:0}
-  #root div.tn-split-main:not(.tn-narrow){padding-top:calc(72px + env(safe-area-inset-top, 0px))!important}
-  #root .tn-narrow.tn-split>.tn-split-side{top:72px}
-  #root .tn-narrow.tn-split #cn-news{margin-top:0!important}
-  #root .tn-split-main .tn-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #root .tn-globe{max-width:none;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 96px)}
+  #root .tn-globe-canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important}
+  #root .tn-globe-head{z-index:1;max-width:300px;pointer-events:none}
+  #root .tn-globe-pill{position:absolute!important;z-index:1;right:16px;bottom:16px;width:340px!important;margin:0!important}
+  /* artikel: isi di kiri, ringkasan dan bacaan lain di kanan */
+  #root .tn-art{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:24px;align-items:start;max-width:1140px;margin:0 auto;padding:0 20px}
+  #root .tn-art-main,#root .tn-art-side{min-width:0}
+  #root .tn-art-main>div:first-child{max-width:none!important;padding-left:0!important}
+  #root .tn-art-main>div:nth-child(2){max-width:none!important}
+  #root .tn-art-main>div:nth-child(2)>div:first-child{border-radius:28px}
+  #root .tn-art-main>div:nth-child(2) h1{font-size:30px!important;margin-left:0!important;margin-right:0!important}
+  #root .tn-art-body{max-width:none!important;padding:0 0 40px!important}
+  #root .tn-art-side{padding-top:56px;padding-bottom:40px}
+  #root .tn-askbar{left:calc(50% - 182px)!important;max-width:560px!important}
+  #root footer>div{max-width:1140px!important;padding-left:20px;padding-right:20px}
+  #root .tn-subs>h2{max-width:560px;margin-left:auto!important;margin-right:auto!important}
+  #root .tn-art-side>div{margin-bottom:12px}
+  #root .tn-art-side .tn-compact{grid-template-columns:1fr}
+  #root .tn-art-more{max-width:1140px;margin:0 auto;padding:8px 20px 110px}
+  /* daftar kartu dan halaman lain */
+  #root .tn-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #root .tn-duo>*,#root .tn-grid3>*{margin:0!important;min-width:0}
+  #root .tn-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+  #root .tn-side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:1200px;margin:0 auto}
+  #root .tn-side-by-side>*{min-width:0}
+  #root .tn-side-by-side .tn-tl-list{grid-template-columns:minmax(0,1fr)}
+  #root .tn-side-by-side .tn-compact{grid-template-columns:1fr}
+  #root .tn-wide,#root .ddp-container{max-width:1100px!important}
+  #root .shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+  #root .tn-nlgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:24px 16px!important}
+  #root .tn-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  #root .tn-plans>button{margin:0!important;height:100%;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start}
+  #root .tn-subs>button{max-width:560px;margin-left:auto;margin-right:auto;display:block}
+  #root .tn-prod{max-width:1040px!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-content:start;align-items:start}
+  #root .tn-prod>button{grid-column:1/-1;justify-self:start}
+  #root .tn-prod-info{margin-top:0!important}
+  #root .tn-buybar{position:static!important;grid-column:2;padding:20px 0 0!important}
+  #root .pf-wrap{max-width:1000px;display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:24px;align-items:start;padding:8px 20px 40px}
+  #root .pf-head{position:sticky;top:8px;padding:12px 0}
+  #root .pf-sheet{padding:12px 0 0}
+}
+/* HP miring mode desktop: layarnya pendek, hero dikecilkan dan bumi tidak menempel */
+@media (min-width:900px) and (max-height:600px){
+  #root .tn-hero-bg{padding-top:56px!important;padding-bottom:8px!important}
+  #root .tn-hero-img{height:220px!important}
+  #root .tn-hero-title{font-size:38px!important}
 }
 /* kronologi: batang di kiri, cabang membelok ke tiap kartu */
 .tn-branch{position:relative;padding:0 0 16px 40px}

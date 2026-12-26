@@ -26,7 +26,7 @@ const TopStoriesPage: React.FC<TopStoriesPageProps> = ({ articles }) => {
   const items = articles.slice(1);
 
   return (
-    <div style={{ maxWidth: '720px', margin: '0 auto', padding: '24px 20px 80px', background: 'var(--bg)', minHeight: '100vh' }}>
+    <div className="tn-wide" style={{ maxWidth: '720px', margin: '0 auto', padding: '24px 20px 80px', background: 'var(--bg)', minHeight: '100vh' }}>
       <div style={{ marginBottom: '14px' }}><BackPill /></div>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
       <h1 style={{ ...m, fontSize: '24px', fontWeight: 600, color: THEME.text, marginBottom: '20px' }}>Top Stories</h1>

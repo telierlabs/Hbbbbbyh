@@ -44,7 +44,7 @@ const Newsletter: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
     return (
       <div style={{ fontFamily: UI.font, color: UI.text }}>
         <HeroCard topGap={false} image={one.icon} title={one.name} summary={DESC[one.id]} cta={active ? 'Diikuti' : 'Ikuti'} ctaActive={active} onClick={() => toggle(one.id)} />
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '0 20px 40px' }}>
+        <div className="tn-wide" style={{ maxWidth: '720px', margin: '0 auto', padding: '0 20px 40px' }}>
         {items.length === 0
           ? <p style={{ fontSize: '14px', color: UI.textMute, textAlign: 'center' }}>Belum ada berita untuk topik ini.</p>
           : <ArticleFeed items={items.slice(0, limit)} />}
@@ -55,11 +55,11 @@ const Newsletter: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
   }
 
   return (
-    <div style={{ maxWidth: '560px', margin: '0 auto', padding: '20px 20px 40px', fontFamily: UI.font, color: UI.text }}>
+    <div className="tn-wide" style={{ maxWidth: '560px', margin: '0 auto', padding: '20px 20px 40px', fontFamily: UI.font, color: UI.text }}>
       <div style={{ marginBottom: '14px' }}><BackPill /></div>
       <h1 style={{ fontSize: '24px', margin: '0 0 8px' }}>Newsletter</h1>
       <p style={{ fontSize: '14px', color: UI.textDim, lineHeight: 1.6, margin: '0 0 20px' }}>Pilih topik yang mau kamu ikuti.</p>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px 12px' }}>
+      <div className="tn-nlgrid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px 12px' }}>
       {NEWSLETTERS.map(n => {
         const active = on.includes(n.id);
         return (

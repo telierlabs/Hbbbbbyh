@@ -20,14 +20,14 @@ const ProductPage: React.FC = () => {
   }, [id]);
 
   return (
-    <div style={{ ...font, maxWidth: '560px', margin: '0 auto', boxSizing: 'border-box', minHeight: '100vh', padding: 'calc(12px + env(safe-area-inset-top, 0px)) 16px 120px', color: 'var(--text)' }}>
+    <div className={product ? 'tn-prod' : 'tn-wide'} style={{ ...font, maxWidth: '560px', margin: '0 auto', boxSizing: 'border-box', minHeight: '100vh', padding: 'calc(12px + env(safe-area-inset-top, 0px)) 16px 120px', color: 'var(--text)' }}>
       <button type="button" style={{ ...round, marginBottom: '14px' }} onClick={() => goTo(navigate, '/shop')}>← Shop</button>
       {product === undefined && <p style={{ ...TX.desc, textAlign: 'center', padding: '60px 0' }}>Memuat produk...</p>}
       {product === null && <p style={{ ...TX.desc, textAlign: 'center', padding: '60px 0' }}>Produk tidak ditemukan.</p>}
       {product && (
         <>
-          <ProductImage src={product.image} alt={product.name} radius="28px" />
-          <div style={{ marginTop: '18px', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'flex-start' }}>
+          <div className="tn-prod-img"><ProductImage src={product.image} alt={product.name} radius="28px" /></div>
+          <div className="tn-prod-info" style={{ marginTop: '18px', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'flex-start' }}>
             {product.flashSale && <FlashPill />}
             <PriceLine product={product} big />
             <h1 style={{ margin: 0, fontSize: '20px', fontWeight: 500, lineHeight: 1.4 }}>{product.name}</h1>
@@ -35,7 +35,7 @@ const ProductPage: React.FC = () => {
             <p style={{ ...TX.meta, margin: 0, color: 'var(--mute)' }}>Link afiliasi, TelierNews bisa mendapat komisi.</p>
           </div>
           {safeLink(product.affiliateUrl) && (
-            <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))', background: 'var(--bg)', zIndex: 30 }}>
+            <div className="tn-buybar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))', background: 'var(--bg)', zIndex: 30 }}>
               <a href={product.affiliateUrl} target="_blank" rel="noopener noreferrer sponsored"
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', maxWidth: '528px', margin: '0 auto', height: '52px', borderRadius: '999px', background: 'var(--text)', color: 'var(--bg)', fontSize: '16px', textDecoration: 'none' }}>
                 Beli

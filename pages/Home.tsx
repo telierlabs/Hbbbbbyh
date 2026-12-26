@@ -1,3 +1,5 @@
+import { getTimelines } from '../timeline';
+import { useDesktop } from '../services/useDesktop';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTopStories } from '../services/topStories';
@@ -101,6 +103,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
       .catch(() => setSubscribed('gagal'));
   };
 
+  const desktop = useDesktop();
   const isSearching = searchQuery.trim().length > 0;
 
   // Deep Dive TERPISAH dari berita biasa (Top Stories, Berita Terbaru, kategori).
@@ -132,9 +135,11 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
   }), [articles, regularArticles, isSearching, categoryName, searchQuery, activeTopics]);
 
   // Home: Berita Terbaru -> daftar Latest -> strip kategori -> Berita Sebelumnya
-  const topLatest = filteredArticles.slice(0, HOME_LATEST_COUNT);
-  const listLatest = filteredArticles.slice(HOME_LATEST_COUNT, HOME_LATEST_COUNT + HOME_LIST_COUNT);
-  const rest = filteredArticles.slice(HOME_LATEST_COUNT + HOME_LIST_COUNT);
+  const newCount = desktop ? 2 : HOME_LATEST_COUNT;
+  const listCount = desktop ? 4 : HOME_LIST_COUNT;
+  const topLatest = filteredArticles.slice(0, newCount);
+  const listLatest = filteredArticles.slice(newCount, newCount + listCount);
+  const rest = filteredArticles.slice(newCount + listCount);
 
   // Strip kategori: maksimal 3 kategori terbanyak (minimal 2 berita) dari sisa berita
   const catMap = new Map<string, NewsArticle[]>();
@@ -143,7 +148,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
     .filter(([, list]) => list.length >= 2)
     .sort((a, b) => b[1].length - a[1].length)
     .slice(0, 3)
-    .map(([cat, list]) => ({ cat, items: list.slice(0, STRIP_COUNT) }));
+    .map(([cat, list]) => ({ cat, items: list.slice(0, desktop ? 4 : STRIP_COUNT) }));
   const stripIds = new Set(strips.flatMap(s => s.items.map(a => a.id)));
   const olderArticles = rest.filter(a => !stripIds.has(a.id));
 
@@ -246,7 +251,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             </div>
 
             {/* DIVIDER */}
-            <div style={{ background: 'var(--hero)', lineHeight: 0 }}>
+            <div style={{ background: 'linear-gradient(var(--hero) 50%, var(--bg) 50%)', lineHeight: 0 }}>
               <svg viewBox="0 0 1440 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style={{ display: 'block', width: '100%', height: '65px' }}>
                 <path d="M0,140 L0,35 L700,35 Q780,35 820,8 Q850,0 1440,0 L1440,140 Z" fill="var(--bg)" />
               </svg>
@@ -321,9 +326,13 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                     <p style={{ ...m, color: UI.textDim, fontSize: '16px' }}>Belum ada berita untuk saat ini.</p>
                   </div>
                 ) : (
-                  <div className="tn-feed-columns">
-                    {renderMixedFeed(topLatest)}
-                  </div>
+                  desktop ? (
+                    <div className="tn-duo">{topLatest.map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}</div>
+                  ) : (
+                    <div className="tn-feed-columns">
+                      {renderMixedFeed(topLatest)}
+                    </div>
+                  )
                 )}
               </div>
             </div>
@@ -334,6 +343,8 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               <AdSlot place="home" />
             </div>
 
+            {/* desktop + cuma satu cerita: lini masa di kiri, Latest di sebelahnya */}
+            <div className={desktop && getTimelines(articles).length === 1 && listLatest.length > 0 ? 'tn-side-by-side' : undefined}>
             {/* SEDANG BERKEMBANG (lini masa) — hilang sendiri kalau tidak ada cerita aktif */}
             <TimelineCards articles={articles} />
 
@@ -346,6 +357,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                 </div>
               </div>
             )}
+            </div>
 
             {/* NEWSLETTER */}
             <div style={{ background: 'var(--bg)' }}>
@@ -394,9 +406,13 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               <div style={{ background: 'var(--bg)', padding: '28px 20px 80px' }}>
                 <div className="tn-container">
                   <SecHeader label="Berita Sebelumnya" />
-                  <div className="tn-feed-columns">
-                    {renderMixedFeed(olderArticles.slice(0, olderLimit))}
-                  </div>
+                  {desktop ? (
+                    <div className="tn-grid3">{olderArticles.slice(0, olderLimit).map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}</div>
+                  ) : (
+                    <div className="tn-feed-columns">
+                      {renderMixedFeed(olderArticles.slice(0, olderLimit))}
+                    </div>
+                  )}
                   {olderArticles.length > olderLimit && <AutoMore onMore={() => setOlderLimit(n => n + HOME_FEED_PAGE)} />}
                 </div>
               </div>
@@ -423,7 +439,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                     <p style={{ ...m, color: UI.textDim, fontSize: '16px' }}>Belum ada berita untuk kategori ini.</p>
                   </div>
                 ) : (
-                  <div className="tn-feed-columns" style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+                  <div className="tn-grid3">
                     {filteredArticles.map(article => <NewsCard key={article.id} article={article} variant="horizontal" />)}
                   </div>
                 )}
@@ -442,7 +458,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                     <p style={{ ...m, color: UI.textDim, fontSize: '16px' }}>Tidak ada berita untuk "{searchQuery}".</p>
                   </div>
                 ) : (
-                  <div className="tn-feed-columns" style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+                  <div className="tn-grid3">
                     {filteredArticles.map(article => <NewsCard key={article.id} article={article} variant="horizontal" />)}
                   </div>
                 )}

@@ -128,7 +128,7 @@ const Shop: React.FC = () => {
           paddingTop: 'env(safe-area-inset-top, 0px)',
           background: 'var(--bg)',
         }}>
-          <div style={{ maxWidth: '720px', margin: '0 auto', padding: '0 12px' }}>
+          <div className="tn-wide" style={{ maxWidth: '720px', margin: '0 auto', padding: '0 12px' }}>
 
             {/* Header: ←  Shop */}
             <div style={{ display: 'grid', gridTemplateColumns: '48px 1fr 48px', alignItems: 'center', height: '60px' }}>
@@ -209,7 +209,7 @@ const Shop: React.FC = () => {
         </div>
 
         {/* ── GRID ── */}
-        <div style={{ maxWidth: '720px', margin: '0 auto', padding: '14px 12px 0', minHeight: '65vh', touchAction: 'pan-y' }} onTouchStart={onStart} onTouchEnd={onEnd}>
+        <div className="tn-wide" style={{ maxWidth: '720px', margin: '0 auto', padding: '14px 12px 0', minHeight: '65vh', touchAction: 'pan-y' }} onTouchStart={onStart} onTouchEnd={onEnd}>
           <p style={{ ...TX.meta, margin: '0 0 14px' }}>
             <span style={{ fontVariantNumeric: 'tabular-nums' }}>{filtered.length}</span> produk{activeCat !== 'Semua' ? `, ${activeCat}` : ''}
           </p>

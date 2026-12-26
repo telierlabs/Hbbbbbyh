@@ -20,7 +20,7 @@ export const load = (src: string) => new Promise<void>((ok, fail) => {
 const boot3d = () => load('/globe/d3-array.min.js')
   .then(() => load('/globe/d3-geo.min.js'))
   .then(() => load('/globe/world.js'))
-  .then(() => load('/globe/globe-engine.js?v=3'));
+  .then(() => load('/globe/globe-engine.js?v=4'));
 
 // Arah awal globe di halaman negara. Nama harus sama dengan data peta.
 const FOCUS: Record<string, string> = {
@@ -91,13 +91,13 @@ const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right N
       {[[80, 6, 0], [55, 2, 2.2], [94, 34, 4.1]].map(([l, t, d]) => (
         <span key={l} aria-hidden="true" className="tn-space" style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, width: 70, height: 1, background: 'linear-gradient(90deg,#fff,rgba(255,255,255,0))', opacity: 0, animation: `tnFall 6s linear ${d}s infinite` }} />
       ))}
-      <div style={{ position: 'relative', padding: '24px 20px 0' }}>
+      <div className="tn-globe-head" style={{ position: 'relative', padding: '24px 20px 0' }}>
         <h2 style={{ margin: '0 0 8px', fontSize: 21 }}>{title}</h2>
         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: '#b4b9c6' }}>{focus ? 'Geser bumi untuk memilih negara lain.' : 'Pilih negara, baca kabar terbarunya dari seluruh dunia.'}</p>
       </div>
-      <canvas key={gen} ref={canvas} role="img" aria-label={`Globe dunia, ${name} dipilih`} style={{ position: 'relative', display: 'block', width: '100%', maxWidth: 520, margin: '0 auto', aspectRatio: '1 / 1.04', touchAction: 'pan-y', cursor: 'grab' }} />
+      <canvas className="tn-globe-canvas" key={gen} ref={canvas} role="img" aria-label={`Globe dunia, ${name} dipilih`} style={{ position: 'relative', display: 'block', width: '100%', maxWidth: 520, margin: '0 auto', aspectRatio: '1 / 1.04', touchAction: 'pan-y', cursor: 'grab' }} />
       {failed && <p style={{ position: 'relative', textAlign: 'center', fontSize: 13, padding: '0 20px 12px' }}>Globe gagal dimuat.</p>}
-      <button type="button" onClick={() => { if (focus && code === focus && onSame) onSame(); else navigate(code ? `/world/${code}` : '/world'); }} style={{ position: 'relative', width: 'calc(100% - 24px)', margin: '0 12px 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 14px 14px 22px', borderRadius: 999, background: 'rgba(255,255,255,0.09)', border: 'none', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
+      <button className="tn-globe-pill" type="button" onClick={() => { if (focus && code === focus && onSame) onSame(); else navigate(code ? `/world/${code}` : '/world'); }} style={{ position: 'relative', width: 'calc(100% - 24px)', margin: '0 12px 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 14px 14px 22px', borderRadius: 999, background: 'rgba(255,255,255,0.09)', border: 'none', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 15 }}>Berita {name}</span>
           {country && <span style={{ display: 'block', fontSize: 12, color: '#b4b9c6', marginTop: 4 }}>{count} berita</span>}

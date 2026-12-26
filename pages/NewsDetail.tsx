@@ -1,3 +1,5 @@
+import { useDesktop } from '../services/useDesktop';
+import CompactList from '../components/CompactList';
 import AutoMore from '../components/AutoMore';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
@@ -477,6 +479,7 @@ const ChatFullscreen: React.FC<{ article: NewsArticle; fullText: string; onClose
 };
 
 const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
+  const desktop = useDesktop();
   const { id } = useParams<{ id: string }>();
   const article = articles.find(a => a.id === id);
   const [chatMode, setChatMode] = useState(false);
@@ -519,10 +522,12 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
       {viewer && <ImageViewer items={viewer.items} startIndex={viewer.index} onClose={() => setViewer(null)} />}
       {chatMode && <ChatFullscreen article={article} fullText={fullText} onClose={() => setChatMode(false)} />}
 
+      <div className="tn-art">
+      <div className="tn-art-main">
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '8px 16px 10px' }}><BackPill /></div>
       <ArticleCarousel items={carouselItems} title={article.title} category={article.category} publishedAt={article.publishedAt} onOpenViewer={(index) => setViewer({ items: carouselMediaItems, index })} />
 
-      <article style={{ maxWidth: '680px', margin: '0 auto', padding: '0 20px 100px' }}>
+      <article className="tn-art-body" style={{ maxWidth: '680px', margin: '0 auto', padding: '0 20px 100px' }}>
         {hasTimeline && <TimelineChip timeline={timeline!} />}
 
         <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Roboto+Slab:wght@300;400;600&display=swap" rel="stylesheet" />
@@ -553,9 +558,9 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
         </div>
         {prefsOpen && <ReadingPrefsPanel prefs={prefs} onChange={setPrefs} />}
 
-        <AIInsight article={article} fullText={fullText} />
+        {!desktop && <AIInsight article={article} fullText={fullText} />}
 
-        {hasTimeline && <TimelineBox timeline={timeline!} currentArticleId={article.id} />}
+        {!desktop && hasTimeline && <TimelineBox timeline={timeline!} currentArticleId={article.id} />}
 
         {article.pages && article.pages.length > 0
           ? <NovelPages key={article.id} pages={article.pages} prefs={prefs} onOpenViewer={(items, index) => setViewer({ items, index })} />
@@ -563,12 +568,12 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
 
         {hasTimeline && <TimelineNav timeline={timeline!} currentArticleId={article.id} />}
 
-        <ProductStrip category={article.category} seed={article.id} limit={3} style={{ marginTop: '24px' }} />
-        <AdSlot place="artikel" />
+        {!desktop && <ProductStrip category={article.category} seed={article.id} limit={3} style={{ marginTop: '24px' }} />}
+        {!desktop && <AdSlot place="artikel" />}
         <ArticleComments articleId={article.id} />
         <AdBanner />
 
-        {relatedArticles.length > 0 && (
+        {!desktop && relatedArticles.length > 0 && (
           <div style={{ marginTop: '40px' }}>
             <h2 style={{ fontSize: '18px', marginBottom: '16px' }}>Berita Lainnya</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -578,9 +583,34 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
           </div>
         )}
       </article>
+      </div>
+      {desktop && (
+        <aside className="tn-art-side">
+          <AIInsight key={article.id} article={article} fullText={fullText} />
+          {hasTimeline && <TimelineBox timeline={timeline!} currentArticleId={article.id} />}
+          {relatedArticles.length > 0 && (
+            <div>
+              <h2 style={{ fontSize: '16px', margin: '14px 0 10px', color: 'var(--text)' }}>Baca juga</h2>
+              <CompactList articles={relatedArticles.slice(0, 4)} />
+            </div>
+          )}
+          <ProductStrip category={article.category} seed={article.id} limit={3} />
+          <AdSlot place="artikel" />
+        </aside>
+      )}
+      </div>
+      {desktop && relatedArticles.length > 4 && (
+        <div className="tn-art-more">
+          <h2 style={{ fontSize: '18px', marginBottom: '16px', color: 'var(--text)' }}>Berita Lainnya</h2>
+          <div className="tn-grid3">
+            {ordered.slice(4, 5 + relLimit).map(related => <NewsCard key={related.id} article={related} variant="feed" />)}
+          </div>
+          {ordered.length > 5 + relLimit && <AutoMore onMore={() => setRelLimit(n => n + 6)} />}
+        </div>
+      )}
 
       {!chatMode && !viewer && (
-        <button type="button" onClick={() => setChatMode(true)} style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(14px + env(safe-area-inset-bottom, 0px))', width: 'calc(100% - 32px)', maxWidth: '640px', height: '54px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 8px', background: 'var(--surface2)', border: 'none', borderRadius: '999px', cursor: 'text', zIndex: 40, boxShadow: '0 8px 28px rgba(0,0,0,0.28)' }}>
+        <button className="tn-askbar" type="button" onClick={() => setChatMode(true)} style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(14px + env(safe-area-inset-bottom, 0px))', width: 'calc(100% - 32px)', maxWidth: '640px', height: '54px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 8px', background: 'var(--surface2)', border: 'none', borderRadius: '999px', cursor: 'text', zIndex: 40, boxShadow: '0 8px 28px rgba(0,0,0,0.28)' }}>
           <img src="/IMG_20260110_200713_512.webp" alt="" style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover' }} />
           <span style={{ flex: 1, textAlign: 'left', fontSize: '14px', color: 'var(--mute)' }}>Tanya Cylen AI soal artikel ini</span>
           <span style={{ width: '38px', height: '38px', borderRadius: '50%', background: 'var(--text)', color: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
