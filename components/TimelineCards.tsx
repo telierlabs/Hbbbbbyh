@@ -73,7 +73,7 @@ const TimelineCards: React.FC<{ articles: NewsArticle[]; excludeId?: string; tit
         <button type="button" onClick={() => navigate('/timeline')} style={{ ...TX.action, background: 'none', border: 'none', padding: '6px 0', cursor: 'pointer' }}>Lihat semua</button>
       </div>
       <div className="tn-container">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', padding: `0 ${pad}` }}>
+        <div className="tn-tl-list" style={{ display: 'flex', flexDirection: 'column', gap: '14px', padding: `0 ${pad}` }}>
           {list.map(tl => <Card key={tl.id} tl={tl} />)}
         </div>
       </div>

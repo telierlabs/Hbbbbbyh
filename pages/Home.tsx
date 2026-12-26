@@ -237,7 +237,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                     objectFit: 'contain',
                     objectPosition: 'bottom',
                     flexShrink: 1,
-                    mixBlendMode: 'multiply',
+                    position: 'relative',
                     marginBottom: '-16px',
                     marginRight: '-10px',
                   }}
@@ -255,7 +255,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {/* STATS + EMAIL */}
             <div style={{ background: 'var(--bg)' }}>
               <div className="tn-container">
-                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-52px', position: 'relative', zIndex: 2 }}>
+                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-72px', position: 'relative', zIndex: 2 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: '16px' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       {!subscribed ? (
@@ -269,7 +269,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                         <p style={{ ...metaStyle, margin: 0 }}>{subscribed === 'ok' ? 'Terima kasih, email kamu tercatat.' : 'Email belum bisa disimpan, coba lagi nanti.'}</p>
                       )}
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexShrink: 0, textAlign: 'right' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexShrink: 0, textAlign: 'right', marginTop: '10px' }}>
                       <div>
                         <span className="tn-stat-number" style={{ ...TX.num, fontSize: '24px', color: UI.text, letterSpacing: '-0.01em', display: 'block', lineHeight: 1 }}>{articles.length || '—'}</span>
                         <span className="tn-stat-label" style={{ ...m, fontSize: '11px', color: UI.textDim, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Artikel</span>

@@ -9,7 +9,7 @@ import { UI } from '../theme';
 const CompactList: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
   const navigate = useNavigate();
   return (
-    <div style={{ background: 'var(--surface)', borderRadius: '24px', padding: '6px 14px', fontFamily: UI.font }}>
+    <div className="tn-compact" style={{ background: 'var(--surface)', borderRadius: '24px', padding: '6px 14px', fontFamily: UI.font }}>
       {articles.map(a => (
         <div key={a.id} role="link" tabIndex={0} onClick={() => navigate(`/news/${a.id}`)} onKeyDown={e => { if (e.key === 'Enter') navigate(`/news/${a.id}`); }}
           style={{ padding: '12px 0', cursor: 'pointer' }}>

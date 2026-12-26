@@ -79,7 +79,7 @@ const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right N
   const count = code ? counts[code] || 0 : 0;
 
   return (
-    <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 28, background: 'radial-gradient(120% 70% at 50% 40%, #0b1222, #020307 75%)', color: '#fff' }}>
+    <div className="tn-globe" style={{ position: 'relative', overflow: 'hidden', borderRadius: 28, background: 'radial-gradient(120% 70% at 50% 40%, #0b1222, #020307 75%)', color: '#fff' }}>
       <style>{`
         @keyframes tnTw{50%{opacity:.15}}
         @keyframes tnFall{0%{transform:translate(60px,-42px) rotate(-35deg);opacity:0}8%{opacity:.8}35%,100%{transform:translate(-220px,154px) rotate(-35deg);opacity:0}}

@@ -103,7 +103,7 @@ const Shop: React.FC = () => {
 
   const filtered = (products || []).filter(p => {
     const matchCat    = activeCat === 'Semua' || p.category === activeCat;
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = (p.name || '').toLowerCase().includes(search.toLowerCase());
     return matchCat && matchSearch;
   });
 

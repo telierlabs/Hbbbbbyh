@@ -31,11 +31,11 @@
 :root[data-theme="dark"] .tn-logo-foot{filter:brightness(0) invert(1)}
 /* gelombang cahaya yang jalan di garis hero: dipotong pakai pola garis yang sama, gerak pakai transform */
 .tn-gridwave{position:absolute;inset:0;pointer-events:none;overflow:hidden;
-  -webkit-mask-image:linear-gradient(#000 2px,transparent 2px),linear-gradient(90deg,#000 2px,transparent 2px);
-  mask-image:linear-gradient(#000 2px,transparent 2px),linear-gradient(90deg,#000 2px,transparent 2px);
+  -webkit-mask-image:linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px);
+  mask-image:linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px);
   -webkit-mask-size:40px 40px;mask-size:40px 40px}
-.tn-gridwave::before{content:'';position:absolute;top:0;bottom:0;left:0;width:55%;
-  background:linear-gradient(90deg,transparent,rgba(18,18,18,.45) 30%,#121212 55%,rgba(18,18,18,.45) 75%,transparent);
+.tn-gridwave::before{content:'';position:absolute;top:0;bottom:0;left:0;width:45%;
+  background:linear-gradient(90deg,transparent,rgba(18,18,18,.65) 50%,transparent);
   animation:tn-gridwave 3.8s linear infinite;will-change:transform}
 @keyframes tn-gridwave{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(190%,0,0)}}
 @media (prefers-reduced-motion:reduce){.tn-gridwave{display:none}}
@@ -53,8 +53,21 @@ img{max-width:100%}
 html.tn-vt .tn-page{animation:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:ease}
 button,[role=button],a{-webkit-tap-highlight-color:transparent}
-/* tablet & laptop: satu kolom di tengah, tidak ditarik melebar */
+/* tablet: satu kolom di tengah */
 @media (min-width:760px){
   #root main,#root footer{max-width:720px;margin-left:auto;margin-right:auto;width:100%}
   #root .pf{width:auto;margin-left:0}
+}
+/* laptop: tata letak desktop (kolom kartu), ukuran huruf dan kartu tetap sama, tidak ditarik */
+@media (min-width:1024px){
+  #root main,#root footer,#root .tn-container{max-width:1000px}
+  #root header>div.mx-auto{max-width:1000px;padding-left:20px;padding-right:20px}
+  #root .tn-feed-columns{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px!important}
+  #root .tn-feed-columns>*{margin:0!important;min-width:0}
+  #root .tn-feed-columns>.tn-pair-grid{display:contents!important}
+  #root .tn-feed-columns>:not(.tn-pair-grid):not(:has(img)){grid-column:1/-1}
+  #root .tn-strip-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+  #root .tn-tl-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  #root .tn-compact{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+  #root .tn-globe{max-width:640px;margin-left:auto;margin-right:auto}
 }

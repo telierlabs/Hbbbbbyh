@@ -101,7 +101,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
         onClick={e => e.stopPropagation()}
         style={{
           position: 'absolute', top: 0, right: 0, bottom: 0,
-          width: '100%', maxWidth: '720px',
+          width: '100%', maxWidth: '480px',
           background: 'var(--bg)',
           overflowY: 'auto', overscrollBehavior: 'contain',
           touchAction: 'pan-y',
