@@ -18,7 +18,7 @@ const WorldQuiz: React.FC = () => {
         </div>
       </div>
       <div className="tn-container">
-        <div className="wq-row" style={{ display: 'flex', gap: '10px', padding: '0 20px', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
+        <div className="wq-row" style={{ display: 'flex', gap: '10px', padding: '0 20px', scrollPadding: '0 20px', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
           {CHALLENGES.map(c => (
             <button
               key={c.kind}

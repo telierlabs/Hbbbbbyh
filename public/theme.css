@@ -27,6 +27,19 @@
 #root .tn-admin input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),#root .tn-admin textarea,#root .tn-admin select{background-color:var(--surface2);color:var(--text);border:none;font-size:14px}
 #root .tn-admin [contenteditable]{color:var(--text)}
 
+.tn-logo-foot{filter:none}
+:root[data-theme="dark"] .tn-logo-foot{filter:brightness(0) invert(1)}
+/* gelombang cahaya yang jalan di garis hero: dipotong pakai pola garis yang sama, gerak pakai transform */
+.tn-gridwave{position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 1.5px,transparent 1.5px),linear-gradient(90deg,#000 1.5px,transparent 1.5px);
+  mask-image:linear-gradient(#000 1.5px,transparent 1.5px),linear-gradient(90deg,#000 1.5px,transparent 1.5px);
+  -webkit-mask-size:40px 40px;mask-size:40px 40px}
+.tn-gridwave::before{content:'';position:absolute;top:0;bottom:0;left:0;width:55%;
+  background:linear-gradient(90deg,transparent,rgba(0,214,106,.35) 30%,#00d66a 55%,rgba(0,214,106,.35) 75%,transparent);
+  animation:tn-gridwave 3.8s linear infinite;will-change:transform}
+@keyframes tn-gridwave{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(190%,0,0)}}
+@media (prefers-reduced-motion:reduce){.tn-gridwave{display:none}}
+
 /* tanpa garis scrollbar di mana pun, scroll tetap jalan */
 *{scrollbar-width:none!important}
 *::-webkit-scrollbar{display:none!important;width:0;height:0}

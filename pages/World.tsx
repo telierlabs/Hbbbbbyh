@@ -64,7 +64,7 @@ const World: React.FC<WorldProps> = ({ articles }) => {
             {/* BERITA TERBARU (global) */}
             <SecTitle label="Berita Terbaru" right={latest.length > 0 ? `${latest.length} berita` : undefined} />
             {latest.length === 0 ? (
-              <div style={{ padding: '40px 0 48px', textAlign: 'center', border: '1px dashed var(--line)', borderRadius: '12px', marginBottom: '8px' }}>
+              <div style={{ padding: '40px 0 48px', textAlign: 'center', background: 'var(--surface)', borderRadius: '24px', marginBottom: '8px' }}>
                 <p style={{ ...TX.desc, margin: 0, padding: '0 16px', lineHeight: 1.6 }}>
                   Belum ada berita.
                 </p>
@@ -90,7 +90,7 @@ const World: React.FC<WorldProps> = ({ articles }) => {
                       tabIndex={0}
                       onClick={() => navigate(`/world/${c.code}`)}
                       onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/world/${c.code}`); } }}
-                      style={{ background: 'var(--surface)', border: 'none', borderRadius: '12px', padding: '16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: '16px', outline: 'none' }}
+                      style={{ background: 'var(--surface)', border: 'none', borderRadius: '24px', padding: '16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', flexDirection: 'column', gap: '16px', outline: 'none' }}
                       onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                       onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
                     >
@@ -100,7 +100,7 @@ const World: React.FC<WorldProps> = ({ articles }) => {
                       </div>
                       <div>
                         <div className="wd-card-name" style={{ ...TX.title, marginBottom: '6px' }}>{c.name}</div>
-                        <div style={{ ...TX.meta, color: n > 0 ? UI.textDim : UI.textMute }}>{n > 0 ? `${n} berita →` : 'Belum ada berita'}</div>
+                        <div style={{ ...TX.meta, color: n > 0 ? UI.textDim : UI.textMute }}>{n > 0 ? `${n} berita` : 'Belum ada berita'}</div>
                       </div>
                     </div>
                   );

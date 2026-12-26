@@ -73,7 +73,19 @@ window.TNGlobe = function (canvas, opt) {
   }).catch(function (e) { console.warn('Foto bumi gagal dimuat', e); });
 
   var lon = 112, lat = 4, zoom = 1, goal = null, vx = 0, vy = 0, touched = false;
+  // opt.focus: buka langsung mengarah ke negara terpilih dan tidak berputar sendiri
+  var preset = false;
+  if (opt.focus) {
+    var ff = world.find(function (x) { return x.properties.e === selected; }), at = opt.focus.point;
+    if (ff) {
+      var g = ff.geometry, polys = (g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates]).map(function (c) { return { type: 'Polygon', coordinates: c }; });
+      var main = polys.reduce(function (a, b) { return d3.geoArea(b) > d3.geoArea(a) ? b : a; }), mid = d3.geoCentroid(main);
+      at = d3.geoCentroid({ type: 'GeometryCollection', geometries: polys.filter(function (p) { return d3.geoDistance(d3.geoCentroid(p), mid) < 0.6; }) });
+    }
+    if (at) { lon = at[0]; lat = Math.max(-60, Math.min(60, at[1])); zoom = opt.focus.zoom || 1.08; preset = true; }
+  }
   var pts = new Map(), moved = 0, pinch = 0, raf, start = performance.now(), prev = start;
+  if (preset) touched = true;
   var key = '', visible = true, io = window.IntersectionObserver ? new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }) : null;
   if (io) io.observe(canvas);
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');

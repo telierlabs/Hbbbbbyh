@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NewsArticle } from '../types';
-import { articleText, stopSpeech, toggleSpeech, ttsSupported, useTts } from '../services/tts';
+import { articleText, toggleSpeech, ttsSupported, useTts } from '../services/tts';
 
 const font = "'Montserrat', sans-serif";
 const base: React.CSSProperties = { border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontFamily: font, padding: 0 };
@@ -77,11 +77,6 @@ export const ListenPill: React.FC<{ id: string; text: string }> = ({ id, text })
         {playing ? 'Jeda' : mine ? 'Lanjut' : 'Dengarkan'}
         {mine && <span style={{ position: 'absolute', left: 0, bottom: 0, height: 4, width: `${progress}%`, background: 'var(--mute)', transition: 'width .4s' }} />}
       </button>
-      {mine && (
-        <button type="button" aria-label="Stop" onClick={stopSpeech} style={{ ...base, width: 46, height: 46, borderRadius: '50%', background: 'var(--surface)', color: 'var(--text)' }}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3" /></svg>
-        </button>
-      )}
     </>
   );
 };

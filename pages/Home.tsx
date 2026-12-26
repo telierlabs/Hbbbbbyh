@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { NewsArticle } from '../types';
-import NewsCard, { ViewsBadge, CardActions, Person, metaStyle } from '../components/NewsCard';
+import NewsCard, { metaStyle } from '../components/NewsCard';
 import { formatViews } from '../services/articleService';
 import { getArticleCountry } from '../countries';
 import Globe from '../components/Globe';
@@ -9,8 +9,8 @@ import WorldClock from '../components/WorldClock';
 import WorldQuiz from '../components/WorldQuiz';
 import TimelineCards from '../components/TimelineCards';
 import NewsletterStrip from '../components/NewsletterStrip';
-import { timeAgo } from '../timeline';
 import TopStoryCard from '../components/TopStoryCard';
+import AutoMore from '../components/AutoMore';
 import { UI, TX } from '../theme';
 
 interface HomeProps { articles: NewsArticle[]; searchQuery?: string; }
@@ -47,10 +47,6 @@ const HOME_LATEST_COUNT = 5;
 const HOME_LIST_COUNT = 5;
 const HOME_FEED_PAGE = 10;
 const STRIP_COUNT = 4;
-
-// Estimasi waktu baca (200 kata/menit)
-const readMinutes = (a: NewsArticle): number =>
-  Math.max(1, Math.round((a.content || '').split(/\s+/).filter(Boolean).length / 200));
 
 const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
   // ✅ Filter topik dari Profile — [] = semua, ['Tech','AI'] = filter aktif
@@ -209,8 +205,9 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
         {!categoryName && !isSearching && (
           <>
             {/* HERO */}
-            <div className="tn-hero-bg" style={{ background: '#f5f5f7', backgroundImage: `linear-gradient(rgba(0,0,0,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.07) 1px,transparent 1px)`, backgroundSize: '40px 40px', paddingTop: '100px', paddingBottom: '16px', paddingLeft: '20px', paddingRight: '0', overflow: 'hidden' }}>
-              <div className="tn-container tn-hero-row" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+            <div className="tn-hero-bg" style={{ background: '#f5f5f7', backgroundImage: `linear-gradient(rgba(0,0,0,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.07) 1px,transparent 1px)`, backgroundSize: '40px 40px', position: 'relative', paddingTop: '100px', paddingBottom: '16px', paddingLeft: '20px', paddingRight: '0', overflow: 'hidden' }}>
+              <span className="tn-gridwave" aria-hidden="true" />
+              <div className="tn-container tn-hero-row" style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
                 <div className="tn-hero-text" style={{ paddingBottom: '16px', flex: '0 0 auto', width: 'max-content' }}>
                   <p className="tn-hero-label" style={{ ...TX.lightLabel, fontSize: '9px', letterSpacing: '2px', marginBottom: '14px', display: 'block' }}>Cyberpunk Newsroom</p>
                   <h1 className="tn-hero-title" style={{ ...m, fontSize: 'clamp(28px,8vw,52px)', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.01em', color: '#000', margin: 0 }}>
@@ -333,20 +330,8 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               <div style={{ background: 'var(--bg)', padding: '24px 20px' }}>
                 <div className="tn-container">
                   <SecHeader label="Latest" />
-                  <div className="tn-latest-list">
-                    {listLatest.map(a => (
-                      <div
-                        key={a.id}
-                        onClick={() => navigate(`/news/${a.id}`)}
-                        style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '12px', marginBottom: '10px', borderRadius: '20px', background: 'var(--surface)', cursor: 'pointer' }}
-                      >
-                        <span style={{ ...m, width: '52px', height: '56px', flexShrink: 0, borderRadius: '14px', background: 'var(--surface2)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontSize: '10px', color: 'var(--mute)' }}>
-                          <span style={{ fontSize: '18px', color: 'var(--text)' }}>{timeAgo(a.publishedAt).split(' ')[0]}</span>
-                          {timeAgo(a.publishedAt).split(' ')[1]}
-                        </span>
-                        <span style={{ ...m, fontSize: '13px', color: UI.text, lineHeight: 1.5 }}>{a.title}</span>
-                      </div>
-                    ))}
+                  <div className="tn-feed-columns">
+                    {listLatest.map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}
                   </div>
                 </div>
               </div>
@@ -370,29 +355,8 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                 <div className="tn-container">
                   <div className="tn-dd-row" style={{ display: 'flex', gap: '12px', padding: '0 20px', scrollPadding: '0 20px', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
                     {deepDiveArticles.map(article => (
-                      <div
-                        key={article.id}
-                        className="tn-dd-card"
-                        onClick={() => navigate(`/news/${article.id}`)}
-                        style={{ flexShrink: 0, scrollSnapAlign: 'start', width: '280px', background: 'var(--surface)', border: 'none', borderRadius: '20px', overflow: 'hidden', cursor: 'pointer', display: 'flex', flexDirection: 'column' }}
-                        onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
-                        onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
-                      >
-                        <div style={{ position: 'relative', aspectRatio: '16/10', background: 'var(--surface)' }}>
-                          <img src={article.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                          <span style={{ ...m, position: 'absolute', top: '10px', left: '10px', fontSize: '12px', fontWeight: 600, color: UI.text, background: 'rgba(0,0,0,0.7)', border: '1px solid rgba(255,255,255,0.3)', padding: '4px 10px', borderRadius: '6px' }}>Deep Dive</span>
-                          <span style={{ ...m, position: 'absolute', bottom: '10px', right: '10px', fontSize: '12px', fontWeight: 500, color: UI.text, background: 'rgba(0,0,0,0.7)', padding: '4px 10px', borderRadius: '6px' }}>{readMinutes(article)} mnt baca</span>
-                        </div>
-                        <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-                          <span style={metaStyle}>{article.category}</span>
-                          <div className="tn-dd-title" style={{ ...m, fontSize: '16px', fontWeight: 600, color: UI.text, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
-                          <div style={{ ...m, fontSize: '14px', color: UI.textDim, lineHeight: 1.6, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.summary}</div>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginTop: 'auto', paddingTop: '6px' }}>
-                            <span style={{ ...metaStyle, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{article.author}</span>
-                            <ViewsBadge articleId={article.id} />
-                            <CardActions article={article} />
-                          </div>
-                        </div>
+                      <div key={article.id} style={{ flex: deepDiveArticles.length === 1 ? '0 0 100%' : '0 0 min(86%, 360px)', scrollSnapAlign: 'start', minWidth: 0 }}>
+                        <NewsCard article={article} variant="feed" />
                       </div>
                     ))}
                   </div>
@@ -423,17 +387,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                   <div className="tn-feed-columns">
                     {renderMixedFeed(olderArticles.slice(0, olderLimit))}
                   </div>
-                  {olderArticles.length > olderLimit && (
-                    <div style={{ display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
-                      <button
-                        type="button"
-                        onClick={() => setOlderLimit(n => n + HOME_FEED_PAGE)}
-                        style={{ ...m, background: 'transparent', color: UI.text, border: '1px solid var(--line)', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}
-                      >
-                        Muat lebih banyak ({olderArticles.length - olderLimit})
-                      </button>
-                    </div>
-                  )}
+                  {olderArticles.length > olderLimit && <AutoMore onMore={() => setOlderLimit(n => n + HOME_FEED_PAGE)} />}
                 </div>
               </div>
             )}

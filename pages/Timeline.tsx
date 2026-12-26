@@ -6,7 +6,8 @@ import { TopStoriesRow, CategoryChips, ExploreTitle, pickTopStories } from '../c
 import TimelineCards from '../components/TimelineCards';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { getTimeline, dayLabel, formatClock, TimelineItem } from '../timeline';
-import { UI, TX } from '../theme';
+import { UI } from '../theme';
+import { ViewsBadge } from '../components/NewsCard';
 
 interface TimelinePageProps { articles: NewsArticle[]; }
 
@@ -62,34 +63,32 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
 
             <ExploreTitle label={`Kronologi, ${items.length} update`} />
             {groups.map(g => (
-              <div key={g.day} style={{ marginBottom: '28px' }}>
-                <div style={{ ...TX.title, fontSize: '15px', paddingBottom: '8px', marginBottom: '16px', borderBottom: '1px solid var(--line)' }}>{g.day}</div>
-                <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                  {g.list.map((it, idx) => {
+              <div key={g.day} style={{ marginBottom: '28px', fontFamily: UI.font }}>
+                <span style={{ display: 'inline-block', fontSize: '13px', color: UI.text, background: 'var(--surface)', borderRadius: '999px', padding: '8px 16px', marginBottom: '12px' }}>{g.day}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {g.list.map(it => {
                     const isLast = it.key === lastKey;
-                    const lastInGroup = idx === g.list.length - 1;
                     return (
-                      <li key={it.key} style={{ position: 'relative', padding: `0 0 ${lastInGroup ? 0 : 24}px 30px` }}>
-                        {!lastInGroup && <span style={{ position: 'absolute', left: '5px', top: '16px', bottom: '-2px', width: '1px', background: '#2a2a2a' }} />}
-                        <span style={{ position: 'absolute', left: 0, top: '4px', width: '11px', height: '11px', borderRadius: '50%', border: `1px solid ${isLast ? '#3dff8b' : '#777'}`, background: isLast ? '#3dff8b' : '#777', boxShadow: isLast ? '0 0 0 4px rgba(61,255,139,0.15)' : 'none', animation: isLast ? 'tn-pulse 2s ease-in-out infinite' : 'none' }} />
-                        <time style={{ ...TX.meta, ...TX.num, fontWeight: 500, display: 'block', color: isLast ? '#3dff8b' : UI.textDim, marginBottom: '4px' }}>{formatClock(it.at)}{isLast ? ', Terbaru' : it.key === firstKey ? ', Awal' : ''}</time>
-                        <div onClick={() => navigate(`/news/${it.articleId}`)} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', cursor: 'pointer' }}>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <span style={{ ...TX.meta, display: 'block', marginBottom: '4px' }}>{it.category}</span>
-                            <span style={{ ...TX.title, display: 'block' }}>{it.title}</span>
-                            <span style={{ ...TX.action, display: 'block', marginTop: '8px' }}>Baca artikel →</span>
+                      <div key={it.key} onClick={() => navigate(`/news/${it.articleId}`)} role="link" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') navigate(`/news/${it.articleId}`); }} style={{ background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden', cursor: 'pointer' }}>
+                        {it.imageUrl && <img src={it.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />}
+                        <div style={{ padding: '14px 16px 16px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: UI.textMute, marginBottom: '8px' }}>
+                            {isLast && <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3dff8b', animation: 'tn-pulse 2s ease-in-out infinite' }} />}
+                            <span style={{ fontVariantNumeric: 'tabular-nums', color: UI.text }}>{formatClock(it.at)}</span>
+                            <span>{isLast ? 'Terbaru' : it.key === firstKey ? 'Awal' : it.category}</span>
+                            <span style={{ marginLeft: 'auto' }}><ViewsBadge articleId={it.articleId} /></span>
                           </div>
-                          {it.imageUrl && <img src={it.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ width: '88px', height: '66px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }} />}
+                          <div style={{ fontSize: '16px', lineHeight: 1.45, color: UI.text }}>{it.title}</div>
                         </div>
-                      </li>
+                      </div>
                     );
                   })}
-                </ol>
+                </div>
               </div>
             ))}
 
             <div style={{ marginTop: '36px' }}>
-              <TimelineCards articles={articles} excludeId={timeline.id} title="Timeline Lain" hours={24 * 365} inline />
+              <TimelineCards articles={articles} excludeId={timeline.id} title="Timeline Lain" inline />
             </div>
 
             <NewsletterStrip />

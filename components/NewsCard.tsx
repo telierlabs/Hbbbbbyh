@@ -9,7 +9,6 @@ import { fetchViews, formatViews, saveBookmark, removeBookmark, isBookmarked, Bo
 export type CardVariant = 'featured' | 'small' | 'horizontal' | 'feed' | 'default';
 interface NewsCardProps { article: NewsArticle; variant?: CardVariant; }
 
-const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 const m: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 export const metaStyle: React.CSSProperties = { ...m, fontSize: '13px', fontWeight: 500, color: 'var(--dim)' };
 
@@ -28,17 +27,6 @@ const formatDate = (dateStr: string) => {
   return `${d.getDate().toString().padStart(2,'0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
 };
 
-const getBullets = (summary: string): string[] => {
-  const sentences = summary.split(/[.!?]+/).map(s => s.trim()).filter(s => s.length > 10);
-  if (sentences.length >= 2) return [sentences[0], sentences[1]];
-  if (sentences.length === 1) {
-    const half = Math.floor(sentences[0].length / 2);
-    const cut = sentences[0].lastIndexOf(' ', half);
-    return [sentences[0].slice(0, cut), sentences[0].slice(cut + 1)];
-  }
-  return [summary];
-};
-
 export const Person: React.FC<{ name: string }> = ({ name }) => (
   <span style={{ ...m, display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--mute)', minWidth: 0 }}>
     <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8} style={{ flexShrink: 0 }}><path strokeLinecap="round" d="M12 11a4 4 0 100-8 4 4 0 000 8zM5 21a7 7 0 0114 0" /></svg>
@@ -47,7 +35,7 @@ export const Person: React.FC<{ name: string }> = ({ name }) => (
 );
 
 const Badge: React.FC<{ cat: string }> = ({ cat }) => (
-  <span style={{ ...m, fontSize: '10px', color: '#fff', padding: '5px 10px', borderRadius: '999px', background: 'rgba(0,0,0,0.65)' }}>
+  <span style={{ ...m, fontSize: '10px', color: '#fff', padding: '5px 10px', borderRadius: '999px', background: 'rgba(0,0,0,0.65)', display: 'inline-block', maxWidth: '100%', boxSizing: 'border-box', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
     {cat}
   </span>
 );
@@ -159,29 +147,6 @@ export const CardActions: React.FC<{ article: NewsArticle; spread?: boolean }> =
   );
 };
 
-const FeaturedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
-  <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', marginBottom: '12px' }} className="group">
-    <div style={{ background: 'var(--surface)', borderRadius: '20px', overflow: 'hidden', transition: 'border-color 0.25s' }}>
-      <div style={{ position: 'relative', width: '100%', paddingTop: '56%', overflow: 'hidden' }}>
-        <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.6s' }}
-          className="group-hover:scale-[1.03]" />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top,rgba(0,0,0,0.92) 0%,transparent 55%)' }} />
-        <div style={{ position: 'absolute', top: '12px', left: '12px' }}><Badge cat={article.category} /></div>
-        <div style={{ position: 'absolute', bottom: '14px', left: '16px', right: '16px', ...m, fontSize: '18px', fontWeight: 700, color: '#fff', lineHeight: 1.25, letterSpacing: '-0.01em' }}>{article.title}</div>
-      </div>
-      <div style={{ padding: '14px 16px 0' }}><Person name={article.author} /></div>
-      <div style={{ padding: '12px 16px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ ...m, fontSize: '11px', color: 'var(--mute)' }}>{formatDate(article.publishedAt)}</span>
-          <ViewsBadge articleId={article.id} />
-        </div>
-        <CardActions article={article} />
-      </div>
-    </div>
-  </Link>
-);
-
 const SmallCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
   <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', height: '100%' }} className="group">
     <div style={{ background: 'var(--surface)', borderRadius: '20px', overflow: 'hidden', transition: 'border-color 0.25s', height: '100%' }}>
@@ -189,7 +154,7 @@ const SmallCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
         <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer"
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s' }}
           className="group-hover:scale-[1.05]" />
-        <div style={{ position: 'absolute', top: '8px', left: '8px' }}><Badge cat={article.category} /></div>
+        <div style={{ position: 'absolute', top: '8px', left: '8px', right: '8px' }}><Badge cat={article.category} /></div>
       </div>
       <div style={{ padding: '10px 12px 12px' }}>
         <div style={{ ...m, fontSize: '13px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, marginBottom: '10px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
@@ -205,77 +170,12 @@ const SmallCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
   </Link>
 );
 
-const HorizontalCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
-  <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', marginBottom: '10px' }} className="group">
-    <div style={{ display: 'flex', background: 'var(--surface)', borderRadius: '20px', overflow: 'hidden', transition: 'border-color 0.25s' }}>
-      <div style={{ position: 'relative', width: '120px', flexShrink: 0, overflow: 'hidden', minHeight: '96px' }}>
-        <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer"
-          style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s', display: 'block', position: 'absolute', inset: 0 }}
-          className="group-hover:scale-[1.05]" />
-        <div style={{ position: 'absolute', top: '8px', left: '8px' }}><Badge cat={article.category} /></div>
-      </div>
-      <div style={{ flex: 1, padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
-        <div style={{ ...m, fontSize: '14px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
-        <div style={{ display: 'flex', flexDirection: 'column', marginTop: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ ...m, fontSize: '11px', color: 'var(--mute)' }}>{getRelativeTime(article.publishedAt)}</span>
-            <ViewsBadge articleId={article.id} />
-          </div>
-          <CardActions article={article} spread />
-        </div>
-      </div>
-    </div>
-  </Link>
-);
-
-const DefaultCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
-  const bullets = getBullets(article.summary);
-  return (
-    <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', marginBottom: '12px' }} className="group">
-      <div style={{ background: 'var(--surface)', borderRadius: '20px', overflow: 'hidden', transition: 'border-color 0.25s' }}>
-        <div style={{ position: 'relative', width: '100%', paddingTop: '52%', overflow: 'hidden' }}>
-          <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer"
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s' }}
-            className="group-hover:scale-[1.03]" />
-            <div style={{ position: 'absolute', top: '10px', left: '10px' }}><Badge cat={article.category} /></div>
-        </div>
-        <div style={{ padding: '14px 16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <span style={{ ...m, fontSize: '11px', color: 'var(--mute)' }}>{formatDate(article.publishedAt)}</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ViewsBadge articleId={article.id} />
-              <span style={{ ...m, fontSize: '11px', color: 'var(--mute)' }}>{getRelativeTime(article.publishedAt)}</span>
-            </div>
-          </div>
-          <div style={{ ...m, fontSize: '15px', fontWeight: 700, color: 'var(--text)', lineHeight: 1.4, marginBottom: '10px' }}>{article.title}</div>
-          <ul style={{ listStyle: 'none', marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
-            {bullets.map((b, i) => (
-              <li key={i} style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
-                <span style={{ color: 'var(--mute)', fontSize: '13px', flexShrink: 0 }}>›</span>
-                <span style={{ ...m, fontSize: '13px', color: 'var(--dim)', lineHeight: 1.6 }}>{b}</span>
-              </li>
-            ))}
-          </ul>
-          <div style={{ height: '1px', background: 'var(--surface2)', marginBottom: '10px' }} />
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ ...mono, fontSize: '9px', color: 'var(--mute)', letterSpacing: '0.2em', textTransform: 'uppercase', border: '1px solid var(--line)', padding: '2px 8px', borderRadius: '3px' }}>TelierNews</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ ...mono, fontSize: '10px', color: 'var(--mute)' }}>{article.author}</span>
-              <BmBtn article={article} />
-            </div>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
-};
-
 // Kartu besar (Berita Lainnya): foto, judul, penulis, tanggal, lalu baris ikon.
 const FeedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
-  <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden' }}>
+  <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', height: '100%', background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden' }}>
     <div style={{ position: 'relative' }}>
       <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer" loading="lazy" decoding="async" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />
-      <div style={{ position: 'absolute', top: '12px', left: '12px' }}><Badge cat={article.category} /></div>
+      <div style={{ position: 'absolute', top: '12px', left: '12px' }}><Badge cat={article.articleType === 'deepdive' ? 'Deep Dive' : article.category} /></div>
     </div>
     <div style={{ padding: '14px 16px 12px' }}>
       <div style={{ ...m, fontSize: '16px', color: 'var(--text)', lineHeight: 1.45, marginBottom: '12px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
@@ -296,11 +196,8 @@ const FeedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
 );
 
 const NewsCard: React.FC<NewsCardProps> = ({ article, variant = 'default' }) => {
-  if (variant === 'featured') return <FeaturedCard article={article} />;
   if (variant === 'small') return <SmallCard article={article} />;
-  if (variant === 'feed') return <FeedCard article={article} />;
-  if (variant === 'horizontal') return <HorizontalCard article={article} />;
-  return <DefaultCard article={article} />;
+  return <div style={{ marginBottom: '12px', height: variant === 'feed' ? '100%' : undefined }}><FeedCard article={article} /></div>;
 };
 
 export default NewsCard;

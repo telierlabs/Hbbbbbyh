@@ -9,13 +9,14 @@ import { getTimelines } from '../timeline';
 import DataBlockEditor from '../components/DataBlockEditor';
 import AutoStructure from '../components/AutoStructure';
 import AdminAnalytics from '../components/AdminAnalytics';
+import AdminShop from '../components/AdminShop';
 import { BLOCK_LABEL, ALL_BLOCK_TYPES, newDataBlock, isDataBlock, blockToText } from '../components/DataBlocks';
 
 interface AdminProps {
   articles: NewsArticle[];
   onAddArticle: (article: NewsArticle) => Promise<string | null>;
-  onUpdateArticle: (articleId: string, updates: Partial<NewsArticle>) => void;
-  onDeleteArticle: (id: string) => void;
+  onUpdateArticle: (articleId: string, updates: Partial<NewsArticle>) => Promise<boolean>;
+  onDeleteArticle: (id: string) => Promise<boolean>;
 }
 
 const CLOUDINARY_CLOUD_NAME = 'dwtxsn7zo';
@@ -53,6 +54,13 @@ const submitToIndexing = async (articleId: string, type: 'URL_UPDATED' | 'URL_DE
   } catch (err) {
     console.error('Gagal submit indexing:', err);
   }
+};
+
+// HTML -> teks biasa, dengan spasi antar paragraf (supaya kalimat tidak menempel)
+const htmlToText = (html: string): string => {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = (html || '').replace(/<br\s*\/?>|<\/(p|div|h2|h3|li|blockquote)>/gi, '$& \n');
+  return (tmp.textContent || '').replace(/[ \t]+/g, ' ').trim();
 };
 
 const emptyBlock = (): ContentBlock => ({ type: 'text', content: '' });
@@ -267,7 +275,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
   const [uploadingCarousel, setUploadingCarousel] = useState(false);
   const [pages, setPages] = useState<ArticlePage[]>([emptyPage()]);
   const [activePageIdx, setActivePageIdx] = useState(0);
-  const [view, setView] = useState<'artikel' | 'statistik'>('artikel'); // tab di halaman daftar
+  const [view, setView] = useState<'artikel' | 'statistik' | 'shop'>('artikel'); // tab di halaman daftar
   const [menuAt, setMenuAt] = useState<number | null>(null); // posisi menu "sisipkan blok"
   const [aiInsight, setAiInsight] = useState<string[]>([]);
   const [generatingInsight, setGeneratingInsight] = useState(false);
@@ -394,9 +402,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
     setGeneratingInsight(true);
     const allText = pages.flatMap(p => p.blocks.filter(b => b.type === 'text' || isDataBlock(b.type)).map(b => {
       if (b.type !== 'text') return blockToText(b);
-      const tmp = document.createElement('div');
-      tmp.innerHTML = b.content;
-      return tmp.textContent || '';
+      return htmlToText(b.content);
     })).join('. ');
     try {
       // Pakai Gemini (geminiService). Sebelumnya memanggil api.anthropic.com langsung dari browser
@@ -437,11 +443,6 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
     if (!thumb) { alert('Upload minimal 1 foto di header!'); return; }
     setSaving(true);
     try {
-      const getPlainText = (html: string) => {
-        const tmp = document.createElement('div');
-        tmp.innerHTML = html;
-        return tmp.textContent || '';
-      };
       const articleData: Partial<NewsArticle> = {
         title, summary, category, author,
         articleType, country, timeline: timelineName.trim(),
@@ -449,21 +450,20 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
         carouselItems: carouselItems.length > 0 ? carouselItems : [{ type: 'image', url: thumb }],
         pages,
         aiInsight: aiInsight.length > 0 ? aiInsight : undefined,
-        content: pages.flatMap(p => p.blocks.filter(b => b.type === 'text' || isDataBlock(b.type)).map(b => b.type === 'text' ? getPlainText(b.content) : blockToText(b))).join('\n\n'),
+        content: pages.flatMap(p => p.blocks.filter(b => b.type === 'text' || isDataBlock(b.type)).map(b => b.type === 'text' ? htmlToText(b.content) : blockToText(b))).join('\n\n'),
         contentBlocks: pages[0]?.blocks.filter(b => b.type === 'text' || b.type === 'image' || b.type === 'video').map(b => ({ type: b.type, content: b.content })),
       };
       if (mode === 'edit' && editingId) {
-        await onUpdateArticle(editingId, articleData);
+        if (!(await onUpdateArticle(editingId, articleData))) return; // gagal: form tetap terisi
         submitToIndexing(editingId, 'URL_UPDATED');
         alert('✅ Artikel berhasil diupdate!');
         setMode('list'); setEditingId(null); resetForm();
       } else {
         const newArticle = { ...articleData, publishedAt: new Date().toISOString() } as NewsArticle;
         const newId = await onAddArticle(newArticle);
-        if (newId) {
-          submitToIndexing(newId, 'URL_UPDATED');
-          setLastPublishedId(newId);
-        }
+        if (!newId) return; // gagal simpan: form tetap terisi
+        submitToIndexing(newId, 'URL_UPDATED');
+        setLastPublishedId(newId);
         setLastPublished(newArticle);
         setShowNotifPopup(true); setNotifResult(null);
         setMode('list'); resetForm();
@@ -481,9 +481,9 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
     finally { setSendingNotif(false); }
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm('Hapus artikel ini?')) return;
-    onDeleteArticle(id);
+    if (!(await onDeleteArticle(id))) return;
     submitToIndexing(id, 'URL_DELETED');
   };
 
@@ -505,7 +505,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
           <div style={{ background: 'var(--surface)', borderRadius: '24px', padding: '28px', maxWidth: '360px', width: '100%' }}>
             <div style={{ textAlign: 'center', marginBottom: '18px' }}>
               <div style={{ width: '48px', height: '48px', background: 'var(--text)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-                <svg width="22" height="22" fill="none" stroke="#fff" viewBox="0 0 24 24" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                <svg width="22" height="22" fill="none" stroke="var(--bg)" viewBox="0 0 24 24" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
               </div>
               <p style={{ fontSize: '16px', fontWeight: 700, marginBottom: '4px' }}>Artikel Dipublish!</p>
               <p style={{ fontSize: '12px', color: 'var(--mute)' }}>Kirim notifikasi ke subscriber?</p>
@@ -535,13 +535,14 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
 
       {mode === 'list' && (
         <div style={{ display: 'flex', background: 'var(--surface2)', borderRadius: '12px', padding: '3px', gap: '2px', marginBottom: '14px' }}>
-          {([['artikel', 'Artikel'], ['statistik', '📊 Statistik']] as const).map(([k, label]) => (
+          {([['artikel', 'Artikel'], ['shop', 'Shop'], ['statistik', 'Statistik']] as const).map(([k, label]) => (
             <button key={k} type="button" onClick={() => setView(k)} style={{ flex: 1, padding: '9px 0', border: 'none', borderRadius: '10px', background: view === k ? 'var(--text)' : 'transparent', color: view === k ? 'var(--bg)' : 'var(--mute)', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>{label}</button>
           ))}
         </div>
       )}
 
       {mode === 'list' && view === 'statistik' && <AdminAnalytics articles={articles} />}
+      {mode === 'list' && view === 'shop' && <AdminShop onUpload={uploadToCloudinary} />}
 
       {mode === 'list' && view === 'artikel' && (
         <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
@@ -639,7 +640,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
                   <input type="file" accept="video/*" style={{ display: 'none' }} onChange={e => handleCarouselUpload(e, 'video')} disabled={uploadingCarousel} />
                 </label>
               </div>
-              <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', textAlign: 'center' }}>Geser → untuk lihat semua · Tap × untuk hapus</p>
+              <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', textAlign: 'center' }}>Geser untuk lihat semua, tap × untuk hapus</p>
             </div>
           </div>
 

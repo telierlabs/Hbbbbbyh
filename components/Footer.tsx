@@ -7,7 +7,7 @@ const Footer: React.FC = () => {
       {/* ✅ FULL-WIDTH: max-w-7xl (1280px) diganti fluid + cap besar cuma di layar raksasa */}
       <div className="w-full max-w-[720px] mx-auto py-14 px-4 ">
         <div className="mb-12 ">
-          <h2 className="text-3xl font-semibold tracking-tight mb-6">TELIERNEWS</h2>
+          <h2 className="mb-6"><img src="/IMG_20260220_144200.png" alt="TelierNews" loading="lazy" className="tn-logo-foot" style={{ display: 'block', height: 'auto', width: '240px', maxWidth: '70%' }} /></h2>
           <p className="text-[var(--dim)] max-w-3xl text-lg leading-relaxed">
             Cyberpunk Newsroom
           </p>

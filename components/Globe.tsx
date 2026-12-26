@@ -20,17 +20,24 @@ export const load = (src: string) => new Promise<void>((ok, fail) => {
 const boot3d = () => load('/globe/d3-array.min.js')
   .then(() => load('/globe/d3-geo.min.js'))
   .then(() => load('/globe/world.js'))
-  .then(() => load('/globe/globe-engine.js'));
+  .then(() => load('/globe/globe-engine.js?v=2'));
+
+// Arah awal globe di halaman negara. Nama harus sama dengan data peta.
+const FOCUS: Record<string, string> = {
+  id: 'Indonesia', us: 'United States', cn: 'China', jp: 'Japan', ru: 'Russia', in: 'India',
+  gb: 'United Kingdom', de: 'Germany', au: 'Australia', my: 'Malaysia', kr: 'Korea', fr: 'France',
+  br: 'Brazil', ua: 'Ukraine', sa: 'Saudi Arabia', sg: 'Singapore',
+};
 
 const stars = Array.from({ length: 46 }, (_, i) => ({
   left: `${(i * 61.8) % 100}%`, top: `${(i * 37.3 + 7) % 100}%`, size: i % 7 === 0 ? 2 : 1,
   opacity: 0.3 + (i % 5) * 0.14, delay: `${(i % 9) * 0.45}s`,
 }));
 
-interface GlobeProps { counts: Record<string, number>; focus?: string; title?: string; }
+interface GlobeProps { counts: Record<string, number>; focus?: string; title?: string; onSame?: () => void; }
 
-const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right Now' }) => {
-  const start = Object.keys(CODE).find(k => CODE[k] === focus) || 'Indonesia';
+const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right Now', onSame }) => {
+  const start = (focus && FOCUS[focus]) || 'Indonesia';
   const navigate = useNavigate();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [sel, setSel] = useState(start);
@@ -45,12 +52,12 @@ const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right N
     let dead = false;
     const wait = window.setTimeout(() => {
       boot3d()
-        .then(() => { if (!dead) globe = (window as any).TNGlobe(el, { texture: '/globe/earth.jpg', selected: start, time: () => Date.now(), onPick: setSel }); })
+        .then(() => { if (!dead) globe = (window as any).TNGlobe(el, { texture: '/globe/earth.jpg', selected: start, focus: focus ? { zoom: 1.08, point: focus === 'sg' ? [103.8, 1.35] : undefined } : undefined, time: () => Date.now(), onPick: setSel }); })
         .catch(() => { if (!dead) setFailed(true); });
     }, 500);
     const timer = setInterval(() => setNow(Date.now()), 10000);
     return () => { dead = true; clearTimeout(wait); clearInterval(timer); globe?.destroy(); };
-  }, [start]);
+  }, [start, focus]);
 
   const code = CODE[sel];
   const country = COUNTRIES.find(c => c.code === code);
@@ -75,11 +82,11 @@ const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right N
       ))}
       <div style={{ position: 'relative', padding: '24px 20px 0' }}>
         <h2 style={{ margin: '0 0 8px', fontSize: 21 }}>{title}</h2>
-        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: '#b4b9c6' }}>Pilih negara, baca kabar terbarunya dari seluruh dunia.</p>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: '#b4b9c6' }}>{focus ? 'Geser bumi untuk memilih negara lain.' : 'Pilih negara, baca kabar terbarunya dari seluruh dunia.'}</p>
       </div>
       <canvas ref={canvas} role="img" aria-label={`Globe dunia, ${name} dipilih`} style={{ position: 'relative', display: 'block', width: '100%', maxWidth: 520, margin: '0 auto', aspectRatio: '1 / 1.04', touchAction: 'pan-y', cursor: 'grab' }} />
       {failed && <p style={{ position: 'relative', textAlign: 'center', fontSize: 13, padding: '0 20px 12px' }}>Globe gagal dimuat.</p>}
-      <button type="button" onClick={() => navigate(code ? `/world/${code}` : '/world')} style={{ position: 'relative', width: 'calc(100% - 24px)', margin: '0 12px 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 14px 14px 22px', borderRadius: 999, background: 'rgba(255,255,255,0.09)', border: 'none', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
+      <button type="button" onClick={() => { if (focus && code === focus && onSame) onSame(); else navigate(code ? `/world/${code}` : '/world'); }} style={{ position: 'relative', width: 'calc(100% - 24px)', margin: '0 12px 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 14px 14px 22px', borderRadius: 999, background: 'rgba(255,255,255,0.09)', border: 'none', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 15 }}>Berita {name}</span>
           {country && <span style={{ display: 'block', fontSize: 12, color: '#b4b9c6', marginTop: 4 }}>{count} berita</span>}

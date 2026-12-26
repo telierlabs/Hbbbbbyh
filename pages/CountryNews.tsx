@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
 import { COUNTRIES, getCountry, getArticleCountry } from '../countries';
-import CountryMap from '../components/CountryMap';
+import Globe from '../components/Globe';
 import ArticleFeed from '../components/ArticleFeed';
 import NewsCard from '../components/NewsCard';
 import AutoMore from '../components/AutoMore';
@@ -12,6 +12,8 @@ interface CountryNewsProps { articles: NewsArticle[]; }
 
 const PAGE = 8;
 const m: React.CSSProperties = { fontFamily: UI.font };
+
+const pill: React.CSSProperties = { ...m, background: 'var(--surface)', border: 'none', borderRadius: '999px', minHeight: '40px', padding: '0 18px', fontSize: '13px', color: UI.text, cursor: 'pointer' };
 
 const SecTitle: React.FC<{ label: string }> = ({ label }) => (
   <div style={{ marginBottom: '14px' }}><span style={TX.sec}>{label}</span></div>
@@ -40,11 +42,14 @@ const CountryNews: React.FC<CountryNewsProps> = ({ articles }) => {
   const others = COUNTRIES.filter(c => c.code !== country.code).sort((a, b) => (counts[b.code] || 0) - (counts[a.code] || 0));
 
   return (
-    <div style={{ maxWidth: '720px', margin: '0 auto', boxSizing: 'border-box', padding: 'calc(72px + env(safe-area-inset-top, 0px)) 20px 40px' }}>
-      <button type="button" onClick={() => navigate('/world')} style={{ ...m, background: 'var(--surface)', border: 'none', borderRadius: '999px', minHeight: '40px', padding: '0 16px', fontSize: '13px', color: UI.text, cursor: 'pointer' }}>← Peta dunia</button>
-      <h1 style={{ ...m, fontSize: '26px', lineHeight: 1.2, color: UI.text, margin: '18px 0 6px' }}>{country.name}</h1>
-      <p style={{ ...m, fontSize: '13px', color: UI.textMute, margin: '0 0 16px' }}>{regular.length} berita, {deepDives.length} deep dive</p>
-      <CountryMap code={country.code} name={country.name} />
+    <div style={{ maxWidth: '720px', margin: '0 auto', boxSizing: 'border-box', padding: 'calc(72px + env(safe-area-inset-top, 0px)) 14px 40px' }}>
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
+        <button type="button" onClick={() => navigate('/')} style={pill}>← Beranda</button>
+        <button type="button" onClick={() => navigate('/world')} style={pill}>Peta dunia</button>
+      </div>
+      <Globe key={country.code} counts={counts} focus={country.code} title={country.name}
+        onSame={() => document.getElementById('cn-news')?.scrollIntoView({ behavior: 'smooth' })} />
+      <p id="cn-news" style={{ ...m, fontSize: '13px', color: UI.textMute, margin: '16px 0 0', scrollMarginTop: '80px' }}>{regular.length} berita, {deepDives.length} deep dive</p>
 
       <div style={{ marginTop: '28px' }}>
         <SecTitle label={`Berita ${country.name}`} />

@@ -1,8 +1,7 @@
-import { ViewsBadge } from '../components/NewsCard';
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
-import { BmBtn } from '../components/NewsCard';
+import NewsCard from '../components/NewsCard';
 import HeroCard from '../components/HeroCard';
 import { TopStoriesRow, pickTopStories } from '../components/ExploreRows';
 import TimelineCards from '../components/TimelineCards';
@@ -12,11 +11,6 @@ import { UI, TX } from '../theme';
 interface DeepDiveProps { articles: NewsArticle[]; }
 
 const ALL = 'Semua';
-
-const scanline: React.CSSProperties = {
-  position: 'absolute', inset: 0, pointerEvents: 'none',
-  background: 'repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px)',
-};
 
 // Estimasi waktu baca (200 kata/menit)
 const readMinutes = (a: NewsArticle): number =>
@@ -28,60 +22,19 @@ const formatDate = (dateStr: string) => {
   return `${d.getDate().toString().padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
 };
 
-const Tag: React.FC<{ label: string }> = ({ label }) => (
-  <span style={{ ...TX.tag, display: 'inline-block', padding: '4px 10px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(0,0,0,0.7)' }}>
-    {label}
-  </span>
-);
-
-// ── Kartu artikel Deep Dive (untuk daftar) ──
-const DDCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
-  const navigate = useNavigate();
-  return (
-    <div
-      onClick={() => navigate(`/news/${article.id}`)}
-      style={{ background: 'var(--surface)', border: 'none', borderRadius: '14px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.25s', display: 'flex', flexDirection: 'column', height: '100%' }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = 'var(--line)')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--line)')}
-    >
-      <div style={{ position: 'relative', width: '100%', paddingTop: '58%', overflow: 'hidden', background: 'var(--surface)' }}>
-        <img
-          src={article.imageUrl}
-          alt={article.title}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-        />
-        <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.28)', pointerEvents: 'none' }} />
-        <div style={scanline} />
-        <div style={{ position: 'absolute', top: '10px', left: '10px' }}><Tag label="Deep Dive" /></div>
-        <span style={{ ...TX.tag, position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(0,0,0,0.7)', padding: '4px 10px', borderRadius: '6px' }}>
-          {readMinutes(article)} mnt baca
-        </span>
-      </div>
-      <div style={{ padding: '14px 16px 14px', display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-        <span style={TX.meta}>{article.category}</span>
-        <div style={{ ...TX.title, fontSize: '17px', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
-        <div style={{ ...TX.desc, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.summary}</div>
-        <div style={{ height: '1px', background: 'var(--surface2)', marginTop: 'auto' }} />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-          <span style={{ ...TX.meta, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {article.author}, {formatDate(article.publishedAt)}
-          </span>
-          <ViewsBadge articleId={article.id} />
-          <BmBtn article={article} />
-        </div>
-      </div>
-    </div>
-  );
-};
-
 const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
   const navigate = useNavigate();
   const [activeCat, setActiveCat] = useState<string>(ALL);
 
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  // /deep-dive?cat=Markets (dari menu) langsung membuka daftar kategori itu
+  const [params] = useSearchParams();
+  const wanted = params.get('cat');
+  useEffect(() => {
+    setActiveCat(wanted || ALL);
+    if (!wanted) { window.scrollTo(0, 0); return; }
+    const t = window.setTimeout(() => document.getElementById('dd-list')?.scrollIntoView({ block: 'start' }), 350);
+    return () => clearTimeout(t);
+  }, [wanted]);
 
   // Semua artikel Deep Dive, terbaru dulu
   const deepDives = useMemo(
@@ -167,7 +120,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
               </div>
 
               {/* DAFTAR */}
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '26px 0 14px' }}>
+              <div id="dd-list" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '26px 0 14px', scrollMarginTop: '80px' }}>
                 <span className="ddp-sec" style={TX.sec}>
                   {activeCat === ALL ? 'Semua Deep Dive' : activeCat}
                 </span>
@@ -182,7 +135,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
                 </div>
               ) : (
                 <div className="ddp-grid">
-                  {list.map(article => <DDCard key={article.id} article={article} />)}
+                  {list.map(article => <NewsCard key={article.id} article={article} variant="feed" />)}
                 </div>
               )}
 

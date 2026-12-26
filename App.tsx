@@ -34,6 +34,7 @@ import Team from './pages/Team';
 import Instagram from './pages/Instagram';
 import TikTok from './pages/TikTok';
 import Shop from './pages/Shop';
+import ProductPage from './pages/Product';
 import Opini from './pages/Opini';
 import { NewsArticle } from './types';
 import { fetchArticles, addArticle, deleteArticle, updateArticle } from './services/articleService';
@@ -119,11 +120,13 @@ const AppContent = () => {
   const handleUpdateArticle = async (articleId: string, updates: Partial<NewsArticle>) => {
     const success = await updateArticle(articleId, updates);
     if (success) await loadArticles();
+    return success;
   };
 
   const handleDeleteArticle = async (id: string) => {
     const success = await deleteArticle(id);
     if (success) await loadArticles();
+    return success;
   };
 
   useTheme(); // pasang tema di semua halaman, termasuk yang tanpa header
@@ -166,6 +169,7 @@ const AppContent = () => {
           <Route path="/instagram"       element={<Instagram articles={articles} />} />
           <Route path="/tiktok"          element={<TikTok articles={articles} />} />
           <Route path="/shop"            element={<Shop />} />
+          <Route path="/shop/:id"        element={<ProductPage />} />
           <Route path="/opini"           element={<Opini />} />
           <Route path="/login"           element={<Login />} />
           <Route path="/profile"         element={<Profile />} />
@@ -189,7 +193,7 @@ const AppContent = () => {
         </div>
       </main>
 
-      {!isNewsDetail && !isInstagram && !isTikTok && <Footer />}
+      {!isNewsDetail && !isInstagram && !isTikTok && !location.pathname.startsWith('/shop/') && <Footer />}
     </div>
   );
 };
