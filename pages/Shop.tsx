@@ -24,7 +24,7 @@ export const ProductImage: React.FC<{ src: string; alt: string; radius?: string 
   return (
     <div style={{ position: 'relative', width: '100%', aspectRatio: '1 / 1', background: C.s2, overflow: 'hidden', borderRadius: radius }}>
       {stage < 2
-        ? <img key={stage} src={url} alt={alt} referrerPolicy="no-referrer" loading="lazy" decoding="async" onError={() => setStage(s => s + 1)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        ? <img key={stage} src={url} alt={alt} referrerPolicy="no-referrer" loading="lazy" onError={() => setStage(s => s + 1)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         : <span style={{ ...TX.meta, position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: C.dim }}>Gambar belum tersedia</span>}
     </div>
   );
@@ -58,26 +58,6 @@ export const ProductCard: React.FC<{ product: Product }> = ({ product }) => (
   </Link>
 );
 
-// Kotak "Produk Terkait" di halaman artikel
-export const AffiliateSection: React.FC<{ category: string }> = ({ category }) => {
-  const [all, setAll] = useState<Product[]>([]);
-  useEffect(() => { fetchProducts().then(setAll); }, []);
-  const tech = ['technology', 'artificial intelligence', 'ai', 'tech'].includes(category.toLowerCase());
-  const products = tech ? all.filter(p => p.category === 'Gadget' || p.category === 'AI Tools').slice(0, 4) : [];
-  if (products.length === 0) return null;
-  return (
-    <div style={{ margin: '40px 0' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-        <span style={{ ...TX.title, fontSize: '17px', color: C.text }}>Produk Terkait</span>
-        <Link to="/shop" style={{ ...TX.action, textDecoration: 'none' }}>Lihat semua</Link>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: '10px' }}>
-        {products.map(p => <ProductCard key={p.id} product={p} />)}
-      </div>
-    </div>
-  );
-};
-
 // ══════════════════════════════════════
 //  HALAMAN SHOP — header sendiri (← Shop). Header Home disembunyikan oleh App.tsx.
 // ══════════════════════════════════════
@@ -96,7 +76,7 @@ const Shop: React.FC = () => {
       meta.name = 'theme-color';
       document.head.appendChild(meta);
     }
-    meta.content = document.documentElement.dataset.theme === 'light' ? '#ffffff' : '#121212';
+    meta.content = document.documentElement.dataset.theme === 'light' ? '#eef0f2' : '#121212';
     document.documentElement.style.backgroundColor = 'var(--bg)';
     document.body.style.backgroundColor = 'var(--bg)';
     window.scrollTo(0, 0);

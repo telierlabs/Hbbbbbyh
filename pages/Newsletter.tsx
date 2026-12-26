@@ -64,7 +64,7 @@ const Newsletter: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
         const active = on.includes(n.id);
         return (
           <div key={n.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', minWidth: 0 }}>
-            <img onClick={() => navigate(`/newsletter/${n.id}`)} src={n.icon} alt={n.name} loading="lazy" decoding="async" style={{ width: '100%', aspectRatio: '16 / 9', borderRadius: '16px', objectFit: 'cover', cursor: 'pointer' }} />
+            <img onClick={() => navigate(`/newsletter/${n.id}`)} src={n.icon} alt={n.name} loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', borderRadius: '16px', objectFit: 'cover', cursor: 'pointer' }} />
             <div onClick={() => navigate(`/newsletter/${n.id}`)} style={{ fontSize: '14px', cursor: 'pointer' }}>{n.name}</div>
             <button type="button" aria-pressed={active} onClick={() => toggle(n.id)} style={{ fontFamily: UI.font, height: '34px', padding: '0 18px', border: 'none', borderRadius: '999px', fontSize: '12px', cursor: 'pointer', background: active ? 'var(--surface2)' : 'var(--text)', color: active ? UI.text : 'var(--bg)' }}>
               {active ? 'Diikuti' : 'Ikuti'}

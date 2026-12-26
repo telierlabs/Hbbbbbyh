@@ -24,7 +24,7 @@ interface HeroCardProps {
 const HeroCard: React.FC<HeroCardProps> = ({ image, alt, tags = [], title, summary, cta, meta, articleId, backLabel = 'Kembali', onClick, topGap = true, ctaActive }) => (
   <div style={{ position: 'relative', maxWidth: '720px', margin: '0 auto 24px', paddingTop: topGap ? 'calc(64px + env(safe-area-inset-top, 0px))' : 0 }}>
     <div style={{ position: 'relative', minHeight: 'min(72vh, 620px)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', textAlign: 'center', overflow: 'hidden', background: '#151515' }}>
-      {image && <img src={image} alt={alt || title} referrerPolicy="no-referrer" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+      {image && <img src={image} alt={alt || title} referrerPolicy="no-referrer" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.1) 75%)' }} />
       <div style={{ position: 'absolute', top: '12px', left: '16px' }}><BackPill label={backLabel} overlay /></div>
       <div style={{ position: 'relative', width: '100%', boxSizing: 'border-box', padding: '80px 24px 28px', fontFamily: UI.font, color: '#fff' }}>

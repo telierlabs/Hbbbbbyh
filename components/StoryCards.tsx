@@ -20,7 +20,6 @@ const StoryCards: React.FC<StoryCardsProps> = ({ stories, articles }) => {
       <div className="tn-container" style={{ padding: '0 20px 12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '10px' }}>
           <span className="tn-sec-header" style={{ ...m, fontSize: '16px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#fff', whiteSpace: 'nowrap' }}>Sedang Berkembang</span>
-          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#3dff8b', animation: 'tn-pulse 2s ease-in-out infinite' }} />
         </div>
       </div>
       <div className="tn-container">
@@ -41,7 +40,6 @@ const StoryCards: React.FC<StoryCardsProps> = ({ stories, articles }) => {
                 <div style={{ position: 'relative', aspectRatio: '16/10', background: '#111' }}>
                   {cover && <img src={cover} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'brightness(0.75)' }} />}
                   <span style={{ ...mono, position: 'absolute', top: '10px', left: '10px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '9px', letterSpacing: '0.18em', color: '#fff', background: 'rgba(0,0,0,0.65)', border: '1px solid rgba(255,255,255,0.25)', padding: '3px 7px', borderRadius: '4px' }}>
-                    {live && <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#3dff8b', animation: 'tn-pulse 2s ease-in-out infinite' }} />}
                     {live ? 'LIVE, ' : ''}{items.length} UPDATE
                   </span>
                 </div>

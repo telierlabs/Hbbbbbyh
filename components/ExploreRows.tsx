@@ -14,13 +14,6 @@ export const ExploreTitle: React.FC<{ label: string; right?: string; onRight?: (
   </div>
 );
 
-// Pilih Top Stories dari seluruh berita biasa: paling banyak dibaca dulu, lalu yang terbaru.
-export const pickTopStories = (articles: NewsArticle[], excludeIds: string[] = [], limit = 6): NewsArticle[] =>
-  articles
-    .filter(a => a.articleType !== 'deepdive' && !excludeIds.includes(a.id))
-    .sort((a, b) => ((b.views || 0) - (a.views || 0)) || (new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()))
-    .slice(0, limit);
-
 // Baris kartu Top Stories (geser ke samping)
 export const TopStoriesRow: React.FC<{ items: NewsArticle[]; title?: string; showAll?: boolean }> = ({ items, title = 'Top Stories', showAll = true }) => {
   const navigate = useNavigate();

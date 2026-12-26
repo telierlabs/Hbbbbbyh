@@ -20,7 +20,7 @@ export const load = (src: string) => new Promise<void>((ok, fail) => {
 const boot3d = () => load('/globe/d3-array.min.js')
   .then(() => load('/globe/d3-geo.min.js'))
   .then(() => load('/globe/world.js'))
-  .then(() => load('/globe/globe-engine.js?v=2'));
+  .then(() => load('/globe/globe-engine.js?v=3'));
 
 // Arah awal globe di halaman negara. Nama harus sama dengan data peta.
 const FOCUS: Record<string, string> = {
@@ -43,6 +43,7 @@ const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right N
   const [sel, setSel] = useState(start);
   const [now, setNow] = useState(Date.now());
   const [failed, setFailed] = useState(false);
+  const [gen, setGen] = useState(0); // naik = bumi dibuat ulang (HP membuang grafisnya saat web ditinggal)
 
   // Disiapkan diam-diam sesaat setelah halaman tampil, jadi sudah jadi saat di-scroll
   useEffect(() => {
@@ -50,14 +51,24 @@ const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right N
     if (!el) return;
     let globe: { destroy: () => void } | null = null;
     let dead = false;
+    let lost = false;
+    const rebuild = () => { if (!dead && lost && !document.hidden) setGen(n => n + 1); };
+    const onLost = (e: Event) => { e.preventDefault(); lost = true; window.setTimeout(rebuild, 300); };
+    el.addEventListener('webglcontextlost', onLost);
+    el.addEventListener('webglcontextrestored', rebuild);
+    document.addEventListener('visibilitychange', rebuild);
+    window.addEventListener('pageshow', rebuild);
     const wait = window.setTimeout(() => {
       boot3d()
         .then(() => { if (!dead) globe = (window as any).TNGlobe(el, { texture: '/globe/earth.jpg', selected: start, focus: focus ? { zoom: 1.08, point: focus === 'sg' ? [103.8, 1.35] : undefined } : undefined, time: () => Date.now(), onPick: setSel }); })
         .catch(() => { if (!dead) setFailed(true); });
     }, 500);
     const timer = setInterval(() => setNow(Date.now()), 10000);
-    return () => { dead = true; clearTimeout(wait); clearInterval(timer); globe?.destroy(); };
-  }, [start, focus]);
+    return () => {
+      el.removeEventListener('webglcontextlost', onLost); el.removeEventListener('webglcontextrestored', rebuild);
+      document.removeEventListener('visibilitychange', rebuild); window.removeEventListener('pageshow', rebuild);
+      dead = true; clearTimeout(wait); clearInterval(timer); globe?.destroy(); };
+  }, [start, focus, gen]);
 
   const code = CODE[sel];
   const country = COUNTRIES.find(c => c.code === code);
@@ -84,7 +95,7 @@ const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right N
         <h2 style={{ margin: '0 0 8px', fontSize: 21 }}>{title}</h2>
         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: '#b4b9c6' }}>{focus ? 'Geser bumi untuk memilih negara lain.' : 'Pilih negara, baca kabar terbarunya dari seluruh dunia.'}</p>
       </div>
-      <canvas ref={canvas} role="img" aria-label={`Globe dunia, ${name} dipilih`} style={{ position: 'relative', display: 'block', width: '100%', maxWidth: 520, margin: '0 auto', aspectRatio: '1 / 1.04', touchAction: 'pan-y', cursor: 'grab' }} />
+      <canvas key={gen} ref={canvas} role="img" aria-label={`Globe dunia, ${name} dipilih`} style={{ position: 'relative', display: 'block', width: '100%', maxWidth: 520, margin: '0 auto', aspectRatio: '1 / 1.04', touchAction: 'pan-y', cursor: 'grab' }} />
       {failed && <p style={{ position: 'relative', textAlign: 'center', fontSize: 13, padding: '0 20px 12px' }}>Globe gagal dimuat.</p>}
       <button type="button" onClick={() => { if (focus && code === focus && onSame) onSame(); else navigate(code ? `/world/${code}` : '/world'); }} style={{ position: 'relative', width: 'calc(100% - 24px)', margin: '0 12px 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 14px 14px 22px', borderRadius: 999, background: 'rgba(255,255,255,0.09)', border: 'none', color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
         <span style={{ flex: 1, minWidth: 0 }}>

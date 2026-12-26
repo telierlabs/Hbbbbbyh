@@ -3,8 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
 import NewsCard from '../components/NewsCard';
 import HeroCard from '../components/HeroCard';
-import { TopStoriesRow, pickTopStories } from '../components/ExploreRows';
+import { TopStoriesRow } from '../components/ExploreRows';
 import TimelineCards from '../components/TimelineCards';
+import { useTopStories } from '../services/topStories';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { UI, TX } from '../theme';
 
@@ -46,7 +47,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
   );
 
   const hero = deepDives[0];
-  const topStories = useMemo(() => pickTopStories(articles), [articles]);
+  const topStories = useTopStories(articles);
 
   // Kategori yang ada di Deep Dive + jumlahnya (terbanyak dulu)
   const categories = useMemo(() => {

@@ -11,8 +11,30 @@ export interface Product {
   affiliateUrl: string;
   category: string;
   flashSale: boolean;
+  showIn?: string[];     // kategori berita tempat produk ini ikut muncul
   createdAt: string;
 }
+
+export interface Ad {
+  id: string;
+  type: 'ad';
+  name: string;
+  image: string;
+  affiliateUrl: string;
+  size: 'tipis' | 'sedang' | 'kotak';
+  placements: string[];  // 'home', 'artikel', atau nama kategori
+  active: boolean;
+  createdAt: string;
+}
+
+export const NEWS_CATEGORIES = ['Technology', 'Artificial Intelligence', 'Markets', 'Business', 'Politics', 'Geopolitics', 'Science', 'Wealth'];
+
+// Kalau admin tidak memilih, ditebak dari kategori toko
+const AUTO: Record<string, string[]> = {
+  Gadget: ['Technology'], 'AI Tools': ['Technology', 'Artificial Intelligence'], Buku: ['Markets', 'Business', 'Wealth'],
+};
+export const productShowsIn = (p: Product, category: string) =>
+  (p.showIn?.length ? p.showIn : AUTO[p.category] || []).some(c => c.toLowerCase() === category.toLowerCase());
 
 const COL = 'products';
 export const PRODUCT_CATEGORIES = ['Semua', 'Gadget', 'Fashion', 'Lifestyle', 'Buku', 'AI Tools', 'Sport'];
@@ -21,6 +43,10 @@ export const PRODUCT_CATEGORIES = ['Semua', 'Gadget', 'Fashion', 'Lifestyle', 'B
 export const PRODUCT_RULES = `match /products/{id} {
   allow read: if true;
   allow write: if request.auth != null && request.auth.token.email == 'yatumnn@gmail.com';
+}
+match /subscribers/{id} {
+  allow create: if true;
+  allow read, delete: if request.auth != null && request.auth.token.email == 'yatumnn@gmail.com';
 }`;
 
 // Produk lama, dipakai hanya kalau database produk belum bisa dibaca
@@ -43,23 +69,35 @@ export const safeLink = (u: string) => /^https?:\/\//i.test((u || '').trim());
 
 const newest = (a: Product, b: Product) => (b.createdAt || '').localeCompare(a.createdAt || '');
 
-export const listProducts = async (): Promise<Product[]> => {
+const listAll = async (): Promise<any[]> => {
   const snap = await getDocs(collection(db, COL));
-  const list: Product[] = [];
-  snap.forEach((d: any) => list.push({ ...(d.data() as Omit<Product, 'id'>), id: d.id }));
+  const list: any[] = [];
+  snap.forEach((d: any) => list.push({ ...d.data(), id: d.id }));
   return list.sort(newest);
 };
 
-// Untuk halaman pengunjung: kalau database menolak, tampilkan produk lama
+export const listProducts = async (): Promise<Product[]> => (await listAll()).filter(x => x.type !== 'ad');
+export const listAds = async (): Promise<Ad[]> => (await listAll()).filter(x => x.type === 'ad');
+
+// Untuk halaman pengunjung: dibaca sekali tiap 1 menit
+let cache: { at: number; data: Promise<any[]> } | null = null;
+const cached = () => {
+  if (!cache || Date.now() - cache.at > 60000) cache = { at: Date.now(), data: listAll() };
+  return cache.data;
+};
 export const fetchProducts = async (): Promise<Product[]> => {
-  try { return await listProducts(); }
+  try { return (await cached()).filter(x => x.type !== 'ad'); }
   catch (e) { console.warn('Produk tidak bisa dimuat', e); return [{ ...OLD_PRODUCT, id: 'lama' }]; }
 };
+export const fetchAds = async (): Promise<Ad[]> => {
+  try { return (await cached()).filter(x => x.type === 'ad'); } catch { return []; }
+};
 
-export const saveProduct = async (data: Omit<Product, 'id'>, id?: string) => {
+export const saveProduct = async (data: Omit<Product, 'id'> | Omit<Ad, 'id'>, id?: string) => {
+  cache = null;
   const clean = JSON.parse(JSON.stringify(data));
   if (id) await updateDoc(doc(db, COL, id), clean);
   else await addDoc(collection(db, COL), clean);
 };
 
-export const removeProduct = async (id: string) => { await deleteDoc(doc(db, COL, id)); };
+export const removeProduct = async (id: string) => { cache = null; await deleteDoc(doc(db, COL, id)); };

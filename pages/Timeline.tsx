@@ -2,8 +2,10 @@ import React, { useEffect, useMemo } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
 import HeroCard from '../components/HeroCard';
-import { TopStoriesRow, CategoryChips, ExploreTitle, pickTopStories } from '../components/ExploreRows';
+import { TopStoriesRow, CategoryChips, ExploreTitle } from '../components/ExploreRows';
 import TimelineCards from '../components/TimelineCards';
+import { useTopStories } from '../services/topStories';
+import CompactList from '../components/CompactList';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { getTimeline, dayLabel, formatClock, TimelineItem } from '../timeline';
 import { UI } from '../theme';
@@ -19,13 +21,15 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
   const timeline = useMemo(() => getTimeline(articles, id), [articles, id]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
+  const skipIds = timeline ? timeline.items.map(i => i.articleId) : [];
+  const topStories = useTopStories(articles, skipIds);
 
   if (!timeline) return <Navigate to="/" replace />;
 
   // Terbaru di ATAS, awal di bawah — biar timeline panjang nggak perlu scroll jauh buat lihat update terakhir
   const items = [...timeline.items].reverse();
   const latest = items[0];
-  const topStories = pickTopStories(articles, items.map(i => i.articleId));
+  const others = articles.filter(a => a.articleType !== 'deepdive' && !items.some(i => i.articleId === a.id)).slice(0, 5);
   const lastKey = latest.key;
   const firstKey = items[items.length - 1].key;
 
@@ -62,36 +66,41 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
             <CategoryChips articles={articles} />
 
             <ExploreTitle label={`Kronologi, ${items.length} update`} />
-            {groups.map(g => (
-              <div key={g.day} style={{ marginBottom: '28px', fontFamily: UI.font }}>
-                <span style={{ display: 'inline-block', fontSize: '13px', color: UI.text, background: 'var(--surface)', borderRadius: '999px', padding: '8px 16px', marginBottom: '12px' }}>{g.day}</span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {g.list.map(it => {
-                    const isLast = it.key === lastKey;
-                    return (
-                      <div key={it.key} onClick={() => navigate(`/news/${it.articleId}`)} role="link" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') navigate(`/news/${it.articleId}`); }} style={{ background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden', cursor: 'pointer' }}>
-                        {it.imageUrl && <img src={it.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />}
-                        <div style={{ padding: '14px 16px 16px' }}>
+            <div style={{ position: 'relative', fontFamily: UI.font, marginBottom: '32px' }}>
+              <div aria-hidden="true" style={{ position: 'absolute', left: '25px', top: '12px', bottom: '40px', width: '2px', background: 'var(--mute)', opacity: 0.45 }} />
+              {groups.map(g => (
+                <div key={g.day}>
+                  <span style={{ position: 'relative', display: 'inline-block', fontSize: '13px', color: 'var(--bg)', background: 'var(--text)', borderRadius: '999px', padding: '8px 16px', marginBottom: '14px' }}>{g.day}</span>
+                  {g.list.map(it => (
+                    <div key={it.key} style={{ position: 'relative', display: 'grid', gridTemplateColumns: '52px minmax(0,1fr)', gap: '10px', paddingBottom: '16px' }}>
+                      <span style={{ alignSelf: 'start', marginTop: '14px', textAlign: 'center', fontSize: '11px', color: UI.text, background: 'var(--surface2)', borderRadius: '999px', padding: '7px 0', fontVariantNumeric: 'tabular-nums' }}>{formatClock(it.at)}</span>
+                      <div onClick={() => navigate(`/news/${it.articleId}`)} role="link" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') navigate(`/news/${it.articleId}`); }} style={{ background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden', cursor: 'pointer' }}>
+                        {it.imageUrl && <img src={it.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />}
+                        <div style={{ padding: '12px 14px 14px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: UI.textMute, marginBottom: '8px' }}>
-                            {isLast && <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#3dff8b', animation: 'tn-pulse 2s ease-in-out infinite' }} />}
-                            <span style={{ fontVariantNumeric: 'tabular-nums', color: UI.text }}>{formatClock(it.at)}</span>
-                            <span>{isLast ? 'Terbaru' : it.key === firstKey ? 'Awal' : it.category}</span>
+                            <span>{it.key === lastKey ? 'Terbaru' : it.key === firstKey ? 'Awal' : it.category}</span>
                             <span style={{ marginLeft: 'auto' }}><ViewsBadge articleId={it.articleId} /></span>
                           </div>
-                          <div style={{ fontSize: '16px', lineHeight: 1.45, color: UI.text }}>{it.title}</div>
+                          <div style={{ fontSize: '15px', lineHeight: 1.45, color: UI.text }}>{it.title}</div>
                         </div>
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+
+            <NewsletterStrip />
 
             <div style={{ marginTop: '36px' }}>
               <TimelineCards articles={articles} excludeId={timeline.id} title="Timeline Lain" inline />
             </div>
-
-            <NewsletterStrip />
+            {others.length > 0 && (
+              <>
+                <ExploreTitle label="Berita Lainnya" />
+                <CompactList articles={others} />
+              </>
+            )}
           </div>
         </div>
       </div>

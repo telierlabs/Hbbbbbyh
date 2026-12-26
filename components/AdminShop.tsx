@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Product, PRODUCT_CATEGORIES, PRODUCT_RULES, OLD_PRODUCT, listProducts, saveProduct, removeProduct, rupiah, discount, safeLink } from '../services/productService';
+import { Product, PRODUCT_CATEGORIES, NEWS_CATEGORIES, PRODUCT_RULES, OLD_PRODUCT, listProducts, saveProduct, removeProduct, rupiah, discount, safeLink } from '../services/productService';
 
 // Kelola produk Shop: foto, judul, deskripsi, link afiliasi, harga, harga sebelum diskon, flash sale.
 const font = "'Montserrat', sans-serif";
@@ -9,7 +9,7 @@ const btn: React.CSSProperties = { border: 'none', borderRadius: '999px', minHei
 const solid: React.CSSProperties = { ...btn, background: 'var(--text)', color: 'var(--bg)' };
 const box: React.CSSProperties = { background: 'var(--surface)', borderRadius: '24px', padding: '16px', marginBottom: '10px' };
 
-const empty = { name: '', description: '', price: '', priceOri: '', image: '', affiliateUrl: '', category: 'Gadget', flashSale: false };
+const empty = { name: '', description: '', price: '', priceOri: '', image: '', affiliateUrl: '', category: 'Gadget', flashSale: false, showIn: [] as string[] };
 const digits = (s: string) => Number(s.replace(/\D/g, '')) || 0;
 
 const AdminShop: React.FC<{ onUpload: (file: File) => Promise<string> }> = ({ onUpload }) => {
@@ -21,7 +21,7 @@ const AdminShop: React.FC<{ onUpload: (file: File) => Promise<string> }> = ({ on
   const [error, setError] = useState('');
   const [denied, setDenied] = useState(false);
   const [copied, setCopied] = useState(false);
-  const set = (k: keyof typeof empty, v: string | boolean) => setForm(f => ({ ...f, [k]: v }));
+  const set = (k: keyof typeof empty, v: string | boolean | string[]) => setForm(f => ({ ...f, [k]: v }));
 
   const fail = (e: any) => {
     if (e?.code === 'permission-denied') setDenied(true);
@@ -47,7 +47,7 @@ const AdminShop: React.FC<{ onUpload: (file: File) => Promise<string> }> = ({ on
     try {
       await saveProduct({
         name: form.name.trim(), description: form.description.trim(), price, priceOri: priceOri || 0,
-        image: form.image.trim(), affiliateUrl: form.affiliateUrl.trim(), category: form.category, flashSale: form.flashSale,
+        image: form.image.trim(), affiliateUrl: form.affiliateUrl.trim(), category: form.category, flashSale: form.flashSale, showIn: form.showIn,
         createdAt: editing?.createdAt || new Date().toISOString(),
       }, editing?.id);
       reset(); await load();
@@ -57,7 +57,7 @@ const AdminShop: React.FC<{ onUpload: (file: File) => Promise<string> }> = ({ on
 
   const edit = (p: Product) => {
     setEditing(p);
-    setForm({ name: p.name, description: p.description || '', price: String(p.price), priceOri: p.priceOri ? String(p.priceOri) : '', image: p.image, affiliateUrl: p.affiliateUrl, category: p.category, flashSale: p.flashSale });
+    setForm({ name: p.name, description: p.description || '', price: String(p.price), priceOri: p.priceOri ? String(p.priceOri) : '', image: p.image, affiliateUrl: p.affiliateUrl, category: p.category, flashSale: p.flashSale, showIn: p.showIn || [] });
     window.scrollTo(0, 0);
   };
 
@@ -103,6 +103,14 @@ const AdminShop: React.FC<{ onUpload: (file: File) => Promise<string> }> = ({ on
           <select style={inp} value={form.category} onChange={e => set('category', e.target.value)}>
             {PRODUCT_CATEGORIES.slice(1).map(c => <option key={c}>{c}</option>)}
           </select>
+        </div>
+        <div><span style={lbl}>Muncul juga di berita kategori (kosong = otomatis)</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            {NEWS_CATEGORIES.map(c => {
+              const on = form.showIn.includes(c);
+              return <button key={c} type="button" aria-pressed={on} onClick={() => set('showIn', on ? form.showIn.filter(x => x !== c) : [...form.showIn, c])} style={on ? { ...solid, minHeight: '36px' } : { ...btn, minHeight: '36px' }}>{c}</button>;
+            })}
+          </div>
         </div>
         <button type="button" onClick={() => set('flashSale', !form.flashSale)} aria-pressed={form.flashSale} style={form.flashSale ? { ...btn, background: '#ff3b30', color: '#fff' } : btn}>
           Flash sale: {form.flashSale ? 'aktif' : 'mati'}

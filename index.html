@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <!-- viewport-fit=cover: satu-satunya tambahan, supaya safe-area bisa dipakai -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <script>
+      /* Semua HP diperlakukan selebar 390: setelan ukuran tampilan yang beda tidak bikin elemen kebesaran/nabrak */
+      try { if (Math.min(screen.width, screen.height) < 600) document.querySelector('meta[name=viewport]').setAttribute('content', 'width=390, viewport-fit=cover, interactive-widget=resizes-content'); } catch (e) {}
+    </script>
     <title>TelierNews</title>
     <meta name="robots" content="max-image-preview:large">
 

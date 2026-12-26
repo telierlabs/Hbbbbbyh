@@ -96,7 +96,6 @@ const World: React.FC<WorldProps> = ({ articles }) => {
                     >
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <span style={{ ...TX.tag, border: 'none', padding: '3px 8px', borderRadius: '6px' }}>{c.code.toUpperCase()}</span>
-                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: n > 0 ? '#3dff8b' : 'var(--surface2)' }} />
                       </div>
                       <div>
                         <div className="wd-card-name" style={{ ...TX.title, marginBottom: '6px' }}>{c.name}</div>

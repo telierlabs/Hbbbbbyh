@@ -60,21 +60,21 @@ const css = `
 .pf button,.pf input{font:inherit;color:inherit}
 .pf button{cursor:pointer;background:none;border:0;padding:0}
 .pf :focus-visible{outline:2px solid var(--text);outline-offset:2px}
-.pf-head{background:var(--surface);padding:12px 20px 52px}
+.pf-head{background:var(--bg);padding:12px 20px 8px}
 .pf-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
 .pf-top h1{font-size:15px;margin:0}
 .pf .pf-icon{width:44px;height:44px;display:grid;place-items:center;flex:none}
 .pf-user{display:flex;gap:18px;align-items:center;margin-top:18px}
 .pf-avatar{position:relative;flex:none;width:80px;height:80px}
-.pf-avatar>div{width:80px;height:80px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:500;overflow:hidden}
+.pf-avatar>div{width:80px;height:80px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:500;overflow:hidden}
 .pf-avatar img{width:100%;height:100%;object-fit:cover}
-.pf .pf-cam{position:absolute;right:-10px;bottom:-8px;width:44px;height:44px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;border:3px solid var(--surface)}
+.pf .pf-cam{position:absolute;right:-10px;bottom:-8px;width:44px;height:44px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;border:3px solid var(--bg)}
 .pf-id{min-width:0;flex:1}
 .pf-name{display:flex;align-items:center;gap:4px}
 .pf-name h2{margin:0;font-size:20px;overflow-wrap:anywhere}
 .pf-name input{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px}
 .pf-email{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
-.pf-sheet{margin-top:-28px;background:var(--bg);border-radius:28px 28px 0 0;padding:18px 20px 32px;display:flex;flex-direction:column;gap:20px}
+.pf-sheet{margin-top:0;background:var(--bg);border-radius:28px 28px 0 0;padding:18px 20px 32px;display:flex;flex-direction:column;gap:20px}
 .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pf-stats div{background:var(--surface);border-radius:14px;padding:14px 4px;text-align:center;font-size:13px;color:var(--mute)}
 .pf-stats b{display:block;font-size:20px;color:var(--text)}

@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTopStories } from '../services/topStories';
+import { saveSubscriber } from '../services/subscriberService';
+import { ProductStrip, AdSlot } from '../components/Promo';
+import CompactList from '../components/CompactList';
 import { NewsArticle } from '../types';
 import NewsCard, { metaStyle } from '../components/NewsCard';
 import { formatViews } from '../services/articleService';
@@ -73,7 +77,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
   const { categoryName } = useParams<{ categoryName?: string }>();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
+  const [subscribed, setSubscribed] = useState<'' | 'ok' | 'gagal'>('');
   const [clock, setClock] = useState('');
   const [olderLimit, setOlderLimit] = useState(HOME_FEED_PAGE);
 
@@ -91,8 +95,10 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
   }, []);
 
   const handleSubscribe = () => {
-    if (!email.trim() || !email.includes('@')) return;
-    setSubscribed(true); setEmail('');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return;
+    saveSubscriber(email)
+      .then(() => { setSubscribed('ok'); setEmail(''); })
+      .catch(() => setSubscribed('gagal'));
   };
 
   const isSearching = searchQuery.trim().length > 0;
@@ -107,7 +113,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
     return counts;
   }, [regularArticles]);
 
-  const trendingArticles = useMemo(() => regularArticles.slice(0, 5), [regularArticles]);
+  const trendingArticles = useTopStories(regularArticles, [], 5);
 
   const filteredArticles = useMemo(() => (isSearching ? articles : regularArticles).filter(article => {
     const matchCategory = categoryName
@@ -205,7 +211,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
         {!categoryName && !isSearching && (
           <>
             {/* HERO */}
-            <div className="tn-hero-bg" style={{ background: '#f5f5f7', backgroundImage: `linear-gradient(rgba(0,0,0,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.07) 1px,transparent 1px)`, backgroundSize: '40px 40px', position: 'relative', paddingTop: '100px', paddingBottom: '16px', paddingLeft: '20px', paddingRight: '0', overflow: 'hidden' }}>
+            <div className="tn-hero-bg" style={{ backgroundColor: 'var(--hero)', backgroundImage: `linear-gradient(rgba(0,0,0,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,0.07) 1px,transparent 1px)`, backgroundSize: '40px 40px', position: 'relative', paddingTop: '100px', paddingBottom: '16px', paddingLeft: '20px', paddingRight: '0', overflow: 'hidden' }}>
               <span className="tn-gridwave" aria-hidden="true" />
               <div className="tn-container tn-hero-row" style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
                 <div className="tn-hero-text" style={{ paddingBottom: '16px', flex: '0 0 auto', width: 'max-content' }}>
@@ -240,7 +246,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             </div>
 
             {/* DIVIDER */}
-            <div style={{ background: '#f5f5f7', lineHeight: 0 }}>
+            <div style={{ background: 'var(--hero)', lineHeight: 0 }}>
               <svg viewBox="0 0 1440 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style={{ display: 'block', width: '100%', height: '65px' }}>
                 <path d="M0,140 L0,35 L700,35 Q780,35 820,8 Q850,0 1440,0 L1440,140 Z" fill="var(--bg)" />
               </svg>
@@ -249,7 +255,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {/* STATS + EMAIL */}
             <div style={{ background: 'var(--bg)' }}>
               <div className="tn-container">
-                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-42px', position: 'relative', zIndex: 2 }}>
+                <div className="tn-stats-row" style={{ padding: '0 20px', marginTop: '-52px', position: 'relative', zIndex: 2 }}>
                   <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end', gap: '16px' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       {!subscribed ? (
@@ -260,7 +266,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                           <button className="tn-subscribe-btn" onClick={() => (email.trim() ? handleSubscribe() : navigate('/subscribe'))} style={{ height: '32px', padding: '0 16px', background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '999px', fontSize: '11px', cursor: 'pointer', fontFamily: UI.font }}>Langganan</button>
                         </div>
                       ) : (
-                        <p style={{ ...metaStyle, margin: 0 }}>Terima kasih, email kamu tercatat.</p>
+                        <p style={{ ...metaStyle, margin: 0 }}>{subscribed === 'ok' ? 'Terima kasih, email kamu tercatat.' : 'Email belum bisa disimpan, coba lagi nanti.'}</p>
                       )}
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexShrink: 0, textAlign: 'right' }}>
@@ -322,6 +328,12 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               </div>
             </div>
 
+            {/* produk & iklan: kecil, tidak makan tempat */}
+            <div className="tn-container" style={{ padding: '0 20px' }}>
+              <ProductStrip />
+              <AdSlot place="home" />
+            </div>
+
             {/* SEDANG BERKEMBANG (lini masa) — hilang sendiri kalau tidak ada cerita aktif */}
             <TimelineCards articles={articles} />
 
@@ -330,9 +342,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               <div style={{ background: 'var(--bg)', padding: '24px 20px' }}>
                 <div className="tn-container">
                   <SecHeader label="Latest" />
-                  <div className="tn-feed-columns">
-                    {listLatest.map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}
-                  </div>
+                  <CompactList articles={listLatest} />
                 </div>
               </div>
             )}

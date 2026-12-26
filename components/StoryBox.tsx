@@ -13,7 +13,6 @@ export const StoryChip: React.FC<{ story: Story; count: number }> = ({ story, co
     to={`/timeline/${story.id}`}
     style={{ ...mono, display: 'inline-flex', alignItems: 'center', gap: '8px', maxWidth: '100%', fontSize: '10px', letterSpacing: '0.1em', color: 'var(--text)', textDecoration: 'none', border: '1px solid #111', borderRadius: '999px', padding: '6px 12px', margin: '0 0 14px' }}
   >
-    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00c853', flexShrink: 0 }} />
     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>BAGIAN DARI: {story.title.toUpperCase()}, {count} UPDATE</span>
   </Link>
 );

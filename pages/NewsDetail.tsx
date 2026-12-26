@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { NewsArticle, ArticlePage, CarouselItem } from '../types';
 import { ListenPill, ShareIconButton } from '../components/ArticleActions';
+import { ProductStrip, AdSlot } from '../components/Promo';
 import NewsCard, { BmBtn } from '../components/NewsCard';
 import { articleText } from '../services/tts';
 import BackPill from '../components/BackPill';
@@ -562,6 +563,8 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
 
         {hasTimeline && <TimelineNav timeline={timeline!} currentArticleId={article.id} />}
 
+        <ProductStrip category={article.category} style={{ marginTop: '24px' }} />
+        <AdSlot place="artikel" />
         <ArticleComments articleId={article.id} />
         <AdBanner />
 

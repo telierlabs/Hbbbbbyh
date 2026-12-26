@@ -56,7 +56,6 @@ const StoryPage: React.FC<StoryPageProps> = ({ stories, articles }) => {
           <div className="sp-container">
             <button type="button" onClick={() => navigate('/')} style={{ ...mono, background: 'none', border: 'none', padding: '4px 0', marginBottom: '14px', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#666', cursor: 'pointer' }}>← Beranda</button>
             <p style={{ ...mono, fontSize: '10px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#888', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00c853', animation: 'tn-pulse 2s ease-in-out infinite' }} />
               Lini masa{lastAt ? ` · diperbarui ${dayLabel(lastAt) === 'Hari ini' ? formatClock(lastAt) : dayLabel(lastAt)}` : ''}
             </p>
             <h1 className="sp-hero-title" style={{ ...m, fontSize: 'clamp(28px,8vw,52px)', fontWeight: 500, lineHeight: 1.08, letterSpacing: '-0.01em', color: '#000', margin: '0 0 12px', textTransform: 'uppercase' }}>{story.title}</h1>

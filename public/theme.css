@@ -1,6 +1,6 @@
 /* Satu sumber warna. Ubah di sini, semua halaman ikut. */
-:root{--bg:#ffffff;--surface:#f4f4f5;--surface2:#e9e9ec;--line:#e4e4e7;--text:#111111;--dim:#45454a;--mute:#66666c;color-scheme:light}
-:root[data-theme="dark"]{--bg:#121212;--surface:#1e1e1e;--surface2:#2a2a2a;--line:#2e2e2e;--text:#f2f2f2;--dim:#c4c4c8;--mute:#98989e;color-scheme:dark}
+:root{--bg:#eef0f2;--surface:#ffffff;--surface2:#e3e5e9;--line:#dcdee2;--hero:#ffffff;--text:#111111;--dim:#45454a;--mute:#66666c;color-scheme:light}
+:root[data-theme="dark"]{--hero:#f5f5f7;--bg:#121212;--surface:#1e1e1e;--surface2:#2a2a2a;--line:#2e2e2e;--text:#f2f2f2;--dim:#c4c4c8;--mute:#98989e;color-scheme:dark}
 /* teks tidak tebal, tanpa blur */
 #root,#root *{font-weight:500!important}
 #root *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -31,11 +31,11 @@
 :root[data-theme="dark"] .tn-logo-foot{filter:brightness(0) invert(1)}
 /* gelombang cahaya yang jalan di garis hero: dipotong pakai pola garis yang sama, gerak pakai transform */
 .tn-gridwave{position:absolute;inset:0;pointer-events:none;overflow:hidden;
-  -webkit-mask-image:linear-gradient(#000 1.5px,transparent 1.5px),linear-gradient(90deg,#000 1.5px,transparent 1.5px);
-  mask-image:linear-gradient(#000 1.5px,transparent 1.5px),linear-gradient(90deg,#000 1.5px,transparent 1.5px);
+  -webkit-mask-image:linear-gradient(#000 2px,transparent 2px),linear-gradient(90deg,#000 2px,transparent 2px);
+  mask-image:linear-gradient(#000 2px,transparent 2px),linear-gradient(90deg,#000 2px,transparent 2px);
   -webkit-mask-size:40px 40px;mask-size:40px 40px}
 .tn-gridwave::before{content:'';position:absolute;top:0;bottom:0;left:0;width:55%;
-  background:linear-gradient(90deg,transparent,rgba(0,214,106,.35) 30%,#00d66a 55%,rgba(0,214,106,.35) 75%,transparent);
+  background:linear-gradient(90deg,transparent,rgba(18,18,18,.45) 30%,#121212 55%,rgba(18,18,18,.45) 75%,transparent);
   animation:tn-gridwave 3.8s linear infinite;will-change:transform}
 @keyframes tn-gridwave{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(190%,0,0)}}
 @media (prefers-reduced-motion:reduce){.tn-gridwave{display:none}}
@@ -53,3 +53,8 @@ img{max-width:100%}
 html.tn-vt .tn-page{animation:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:ease}
 button,[role=button],a{-webkit-tap-highlight-color:transparent}
+/* tablet & laptop: satu kolom di tengah, tidak ditarik melebar */
+@media (min-width:760px){
+  #root main,#root footer{max-width:720px;margin-left:auto;margin-right:auto;width:100%}
+  #root .pf{width:auto;margin-left:0}
+}

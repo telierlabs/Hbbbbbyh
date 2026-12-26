@@ -16,7 +16,6 @@ export const TimelineChip: React.FC<{ timeline: Timeline }> = ({ timeline }) => 
     to={`/timeline/${timeline.id}`}
     style={{ fontFamily: F, display: 'inline-flex', alignItems: 'center', gap: '8px', maxWidth: '100%', fontSize: '13px', fontWeight: 500, color: INK, textDecoration: 'none', background: 'var(--surface)', borderRadius: '999px', padding: '10px 16px', margin: '14px 0 0' }}
   >
-    <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#00c853', flexShrink: 0 }} />
     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Bagian dari: {timeline.title}, {timeline.items.length} update</span>
   </Link>
 );

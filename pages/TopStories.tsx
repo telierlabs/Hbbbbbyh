@@ -45,7 +45,7 @@ const TopStoriesPage: React.FC<TopStoriesPageProps> = ({ articles }) => {
                     src={article.imageUrl}
                     alt={article.title}
                     loading="lazy"
-                    decoding="async"
+                   
                     referrerPolicy="no-referrer"
                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                   />

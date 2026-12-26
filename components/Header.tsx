@@ -101,7 +101,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
         onClick={e => e.stopPropagation()}
         style={{
           position: 'absolute', top: 0, right: 0, bottom: 0,
-          width: '100%', maxWidth: '480px',
+          width: '100%', maxWidth: '720px',
           background: 'var(--bg)',
           overflowY: 'auto', overscrollBehavior: 'contain',
           touchAction: 'pan-y',
@@ -186,7 +186,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
                     {visible.filter(b => b.category === cat).map(bm => (
                       <article key={bm.id} style={{ background: 'var(--surface)', borderRadius: '6px', padding: '16px' }}>
                         <div onClick={() => onNavigate(`/news/${bm.id}`)} style={{ display: 'flex', gap: '14px', cursor: 'pointer' }}>
-                          <img src={bm.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ width: '76px', height: '76px', borderRadius: '16px', objectFit: 'cover', flexShrink: 0 }} />
+                          <img src={bm.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ width: '76px', height: '76px', borderRadius: '16px', objectFit: 'cover', flexShrink: 0 }} />
                           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                             <div style={{ fontSize: '16px', lineHeight: 1.45, color: UI.text, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{bm.title}</div>
                             <Person name={bm.author} />
@@ -264,7 +264,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
   const headerBg = overHero || searchGlass ? 'transparent' : glass ? 'color-mix(in srgb, var(--bg) 72%, transparent)' : 'var(--bg)';
 
   // Warna status bar HP disamakan dengan latar halaman.
-  const statusColor = theme === 'dark' ? '#121212' : '#ffffff';
+  const statusColor = theme === 'dark' ? '#121212' : '#eef0f2';
 
   // Pencarian hanya bekerja di Beranda & Kategori. Di halaman lain, buka pencarian = pindah ke Beranda dulu.
   const isSearchable = location.pathname === '/' || location.pathname.startsWith('/category/');

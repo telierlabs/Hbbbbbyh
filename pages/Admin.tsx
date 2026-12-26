@@ -9,6 +9,7 @@ import { getTimelines } from '../timeline';
 import DataBlockEditor from '../components/DataBlockEditor';
 import AutoStructure from '../components/AutoStructure';
 import AdminAnalytics from '../components/AdminAnalytics';
+import AdminAds from '../components/AdminAds';
 import AdminShop from '../components/AdminShop';
 import { BLOCK_LABEL, ALL_BLOCK_TYPES, newDataBlock, isDataBlock, blockToText } from '../components/DataBlocks';
 
@@ -275,7 +276,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
   const [uploadingCarousel, setUploadingCarousel] = useState(false);
   const [pages, setPages] = useState<ArticlePage[]>([emptyPage()]);
   const [activePageIdx, setActivePageIdx] = useState(0);
-  const [view, setView] = useState<'artikel' | 'statistik' | 'shop'>('artikel'); // tab di halaman daftar
+  const [view, setView] = useState<'artikel' | 'statistik' | 'shop' | 'iklan'>('artikel'); // tab di halaman daftar
   const [menuAt, setMenuAt] = useState<number | null>(null); // posisi menu "sisipkan blok"
   const [aiInsight, setAiInsight] = useState<string[]>([]);
   const [generatingInsight, setGeneratingInsight] = useState(false);
@@ -535,7 +536,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
 
       {mode === 'list' && (
         <div style={{ display: 'flex', background: 'var(--surface2)', borderRadius: '12px', padding: '3px', gap: '2px', marginBottom: '14px' }}>
-          {([['artikel', 'Artikel'], ['shop', 'Shop'], ['statistik', 'Statistik']] as const).map(([k, label]) => (
+          {([['artikel', 'Artikel'], ['shop', 'Shop'], ['iklan', 'Iklan'], ['statistik', 'Statistik']] as const).map(([k, label]) => (
             <button key={k} type="button" onClick={() => setView(k)} style={{ flex: 1, padding: '9px 0', border: 'none', borderRadius: '10px', background: view === k ? 'var(--text)' : 'transparent', color: view === k ? 'var(--bg)' : 'var(--mute)', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>{label}</button>
           ))}
         </div>
@@ -543,6 +544,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
 
       {mode === 'list' && view === 'statistik' && <AdminAnalytics articles={articles} />}
       {mode === 'list' && view === 'shop' && <AdminShop onUpload={uploadToCloudinary} />}
+      {mode === 'list' && view === 'iklan' && <AdminAds onUpload={uploadToCloudinary} />}
 
       {mode === 'list' && view === 'artikel' && (
         <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>

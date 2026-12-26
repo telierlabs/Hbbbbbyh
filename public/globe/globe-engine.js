@@ -146,10 +146,14 @@ window.TNGlobe = function (canvas, opt) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   raf = requestAnimationFrame(frame);
+  // kembali dari aplikasi lain: gambar ulang
+  function wake() { key = ''; }
+  document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake); window.addEventListener('focus', wake);
   return {
     zoom: function (f) { touched = true; goal = { lon: lon, lat: lat, zoom: clamp(zoom * f, 0.8, 4) }; },
     destroy: function () {
       dead = true; cancelAnimationFrame(raf); if (io) io.disconnect();
+      document.removeEventListener('visibilitychange', wake); window.removeEventListener('pageshow', wake); window.removeEventListener('focus', wake);
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('wheel', wheel);
     }
   };

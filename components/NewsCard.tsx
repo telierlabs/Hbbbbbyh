@@ -174,7 +174,7 @@ const SmallCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
 const FeedCard: React.FC<{ article: NewsArticle }> = ({ article }) => (
   <Link to={`/news/${article.id}`} style={{ textDecoration: 'none', display: 'block', height: '100%', background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden' }}>
     <div style={{ position: 'relative' }}>
-      <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer" loading="lazy" decoding="async" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />
+      <img src={article.imageUrl} alt={article.title} referrerPolicy="no-referrer" loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />
       <div style={{ position: 'absolute', top: '12px', left: '12px' }}><Badge cat={article.articleType === 'deepdive' ? 'Deep Dive' : article.category} /></div>
     </div>
     <div style={{ padding: '14px 16px 12px' }}>

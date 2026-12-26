@@ -25,7 +25,7 @@ const NewsletterStrip: React.FC<{ flush?: boolean }> = ({ flush = true }) => {
     <div className="nl-row">
       {NEWSLETTERS.map(nl => (
         <div key={nl.id} className="nl-pill" onClick={() => navigate(`/newsletter/${nl.id}`)} role="button" tabIndex={0} aria-label={`Newsletter ${nl.name}`} title={nl.name}>
-          <img src={nl.icon} alt="" loading="lazy" decoding="async" className="nl-img" />
+          <img src={nl.icon} alt="" loading="lazy" className="nl-img" />
           <span className="nl-shade" />
           <span className="nl-name">{nl.short}</span>
         </div>

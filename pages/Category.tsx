@@ -7,6 +7,8 @@ import NewsCard from '../components/NewsCard';
 import HeroCard from '../components/HeroCard';
 import { TopStoriesRow, CategoryChips } from '../components/ExploreRows';
 import TimelineCards from '../components/TimelineCards';
+import { useTopStories } from '../services/topStories';
+import { ProductStrip, AdSlot } from '../components/Promo';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { UI, TX } from '../theme';
 
@@ -49,7 +51,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
   const displayName = inCat[0]?.category || decodeURIComponent(categoryName || '').replace(/-/g, ' ');
 
   const hero = regular[0] || deepDives[0];
-  const topStories = regular.slice(1, 6);
+  const topStories = useTopStories(regular, hero ? [hero.id] : [], 5);
   const feed = regular.slice(hero && regular[0] ? 1 : 0);
 
   return (
@@ -84,6 +86,8 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             {/* JELAJAHI: Top Stories, kategori lain, timeline yang sedang berkembang */}
             <TopStoriesRow items={topStories} showAll={false} />
             <CategoryChips articles={articles} skipKey={key} title="Jelajahi Kategori" />
+            <ProductStrip category={displayName} />
+            <AdSlot place={displayName} />
             <TimelineCards articles={articles} inline />
 
             {/* BERITA TERBARU kategori */}
