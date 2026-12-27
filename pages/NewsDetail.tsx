@@ -1,3 +1,4 @@
+import ToTop from '../components/ToTop';
 import { useDesktop } from '../services/useDesktop';
 import CompactList from '../components/CompactList';
 import AutoMore from '../components/AutoMore';
@@ -608,6 +609,8 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
           {ordered.length > 5 + relLimit && <AutoMore onMore={() => setRelLimit(n => n + 6)} />}
         </div>
       )}
+
+      {!chatMode && !viewer && <ToTop />}
 
       {!chatMode && !viewer && (
         <button className="tn-askbar" type="button" onClick={() => setChatMode(true)} style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(14px + env(safe-area-inset-bottom, 0px))', width: 'calc(100% - 32px)', maxWidth: '640px', height: '54px', display: 'flex', alignItems: 'center', gap: '10px', padding: '0 8px', background: 'var(--surface2)', border: 'none', borderRadius: '999px', cursor: 'text', zIndex: 40, boxShadow: '0 8px 28px rgba(0,0,0,0.28)' }}>
