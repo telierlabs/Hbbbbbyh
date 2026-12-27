@@ -6,6 +6,7 @@ import { UI } from '../theme';
 interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
+  unread?: number;
 }
 
 const categories = [
@@ -24,6 +25,10 @@ const menuItems = [
   { label: 'Deep Dive', path: '/deep-dive' },
   { label: 'Timeline', path: '/timeline' },
   { label: 'Newsletter', path: '/newsletter' },
+  { label: 'Notifikasi', path: '/notifikasi' },
+  { label: 'Peta Dunia', path: '/world' },
+  { label: 'Jam Dunia', path: '/jam' },
+  { label: 'Kuis dan Game', path: '/quiz' },
   { label: 'About', path: '/about' },
   { label: 'Editorial', path: '/editorial' },
   { label: 'Contact', path: '/contact' },
@@ -36,7 +41,7 @@ const safeDecode = (s: string): string => {
 const SLIDE = '0.3s';
 const CURVE = 'cubic-bezier(.32,.72,0,1)';
 
-const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
+const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, unread = 0 }) => {
   const location = useLocation();
   const currentPath = safeDecode(location.pathname);
 
@@ -140,6 +145,9 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 }}>
                   {item.label}
                 </span>
+                {item.path === '/notifikasi' && unread > 0 && (
+                  <span style={{ marginLeft: 'auto', padding: '2px 10px', borderRadius: '999px', background: 'var(--text)', color: 'var(--bg)', fontSize: '12px' }}>{unread} baru</span>
+                )}
               </Link>
             );
           })}

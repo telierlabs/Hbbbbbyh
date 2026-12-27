@@ -6,7 +6,7 @@ import AutoMore from '../components/AutoMore';
 import { NEWSLETTERS } from '../components/NewsletterStrip';
 import { UI } from '../theme';
 import HeroCard from '../components/HeroCard';
-import BackPill from '../components/BackPill';
+import Page, { card, pillStyle } from '../components/Page';
 
 const DESC: Record<string, string> = {
   daily: 'Ringkasan berita penting setiap pagi.',
@@ -26,6 +26,7 @@ const PICK: Record<string, (a: NewsArticle) => boolean> = {
   space: a => has(a, 'Science'),
   cyber: a => /siber|cyber|hacker|peretas|kebocoran data|malware|ransomware/i.test(`${a.title} ${a.summary}`),
 };
+const CAT: Record<string, string> = { daily: 'Berita', tech: 'Teknologi', geo: 'Dunia', market: 'Bisnis', space: 'Sains', cyber: 'Teknologi' };
 const KEY = 'tn_newsletters';
 const read = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
 
@@ -34,6 +35,8 @@ const Newsletter: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
   const { topic } = useParams<{ topic: string }>();
   const [limit, setLimit] = useState(8);
   const [on, setOn] = useState<string[]>(read);
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState('Semua');
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(on)); } catch { /* abaikan */ } }, [on]);
   const toggle = (id: string) => setOn(v => (v.includes(id) ? v.filter(x => x !== id) : [...v, id]));
 
@@ -54,26 +57,35 @@ const Newsletter: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
     );
   }
 
+  const word = q.trim().toLowerCase();
+  const list = NEWSLETTERS.filter(n => (cat === 'Semua' || CAT[n.id] === cat) && `${n.name} ${n.short} ${DESC[n.id]}`.toLowerCase().includes(word));
+
   return (
-    <div className="tn-wide" style={{ maxWidth: '560px', margin: '0 auto', padding: '20px 20px 40px', fontFamily: UI.font, color: UI.text }}>
-      <div style={{ marginBottom: '14px' }}><BackPill /></div>
-      <h1 style={{ fontSize: '24px', margin: '0 0 8px' }}>Newsletter</h1>
-      <p style={{ fontSize: '14px', color: UI.textDim, lineHeight: 1.6, margin: '0 0 20px' }}>Pilih topik yang mau kamu ikuti.</p>
-      <div className="tn-nlgrid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '18px 12px' }}>
-      {NEWSLETTERS.map(n => {
-        const active = on.includes(n.id);
-        return (
-          <div key={n.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', minWidth: 0 }}>
-            <img onClick={() => navigate(`/newsletter/${n.id}`)} src={n.icon} alt={n.name} loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', borderRadius: '16px', objectFit: 'cover', cursor: 'pointer' }} />
-            <div onClick={() => navigate(`/newsletter/${n.id}`)} style={{ fontSize: '14px', cursor: 'pointer' }}>{n.name}</div>
-            <button type="button" aria-pressed={active} onClick={() => toggle(n.id)} style={{ fontFamily: UI.font, height: '34px', padding: '0 18px', border: 'none', borderRadius: '999px', fontSize: '12px', cursor: 'pointer', background: active ? 'var(--surface2)' : 'var(--text)', color: active ? UI.text : 'var(--bg)' }}>
-              {active ? 'Diikuti' : 'Ikuti'}
-            </button>
-          </div>
-        );
-      })}
+    <Page title="Newsletter" desc="Pilih topik yang mau kamu ikuti." width={560} wide>
+      <input value={q} onChange={e => setQ(e.target.value)} placeholder="Cari newsletter..." aria-label="Cari newsletter"
+        style={{ width: '100%', boxSizing: 'border-box', height: '46px', padding: '0 20px', borderRadius: '999px', border: 'none', outline: 'none', background: 'var(--surface)', color: UI.text, fontFamily: UI.font, fontSize: '16px', marginBottom: '10px' }} />
+      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', marginBottom: '16px' }}>
+        {['Semua', ...Array.from(new Set(Object.values(CAT)))].map(c => <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)} style={pillStyle(cat === c)}>{c}</button>)}
       </div>
-    </div>
+      {list.length === 0 && <p style={{ fontSize: '14px', color: UI.textMute, textAlign: 'center' }}>Tidak ada newsletter yang cocok.</p>}
+      <div className="tn-nlgrid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: '14px' }}>
+        {list.map(n => {
+          const active = on.includes(n.id);
+          return (
+            <div key={n.id} style={{ ...card, padding: '10px', minWidth: 0 }}>
+              <img onClick={() => navigate(`/newsletter/${n.id}`)} src={n.icon} alt={n.name} loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', borderRadius: '18px', objectFit: 'cover', cursor: 'pointer' }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 6px 2px' }}>
+                <div onClick={() => navigate(`/newsletter/${n.id}`)} style={{ flex: 1, minWidth: 0, cursor: 'pointer' }}>
+                  <div style={{ fontSize: '15px' }}>{n.name}</div>
+                  <div style={{ fontSize: '12px', color: UI.textMute, marginTop: '4px' }}>{CAT[n.id]}</div>
+                </div>
+                <button type="button" aria-pressed={active} onClick={() => toggle(n.id)} style={{ ...pillStyle(!active), background: active ? 'var(--surface2)' : 'var(--text)' }}>{active ? 'Diikuti' : 'Ikuti'}</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Page>
   );
 };
 

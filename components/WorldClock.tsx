@@ -29,7 +29,10 @@ const WorldClock: React.FC = () => {
   return (
     <div style={{ background: 'var(--bg)', paddingTop: '24px', paddingBottom: '24px' }}>
       <div className="tn-container" style={{ padding: '0 20px 12px' }}>
-        <span className="tn-sec-header" style={TX.sec}>World Clock</span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <span className="tn-sec-header" style={TX.sec}>Jam Dunia</span>
+          <button type="button" onClick={() => navigate('/jam')} style={{ ...TX.action, background: 'none', border: 'none', padding: '8px 0', cursor: 'pointer' }}>Lihat semua</button>
+        </div>
       </div>
       <div className="tn-container">
         <div className="wc-row" style={{ display: 'flex', gap: '10px', padding: '0 20px', scrollPadding: '0 20px', overflowX: 'auto', scrollSnapType: 'x mandatory', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>

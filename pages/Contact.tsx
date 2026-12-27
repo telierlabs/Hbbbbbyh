@@ -1,36 +1,26 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import Page, { card } from '../components/Page';
+import { UI } from '../theme';
 
-const Contact: React.FC = () => {
-  return (
-    <div className="max-w-3xl mx-auto px-4 py-16">
-      <Link to="/" className="text-sm text-gray-400 hover:text-black mb-8 inline-block">&larr; Kembali</Link>
-      <h1 className="text-4xl font-extrabold tracking-tight mb-4">Contact</h1>
-      <p className="text-gray-400 mb-12">Hubungi tim TelierNews untuk kolaborasi, pertanyaan editorial, atau hal lainnya.</p>
-      <div className="space-y-4">
-        <div className="border border-gray-100 rounded-2xl p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Kontak Umum</p>
-          <a href="mailto:contact@teliernews.com" className="text-lg font-bold hover:underline">contact@teliernews.com</a>
-        </div>
-        <div className="border border-gray-100 rounded-2xl p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Kirim Berita / Tips</p>
-          <a href="mailto:news@teliernews.com" className="text-lg font-bold hover:underline">news@teliernews.com</a>
-        </div>
-        <div className="border border-gray-100 rounded-2xl p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Redaksi & Editorial</p>
-          <a href="mailto:editor@teliernews.com" className="text-lg font-bold hover:underline">editor@teliernews.com</a>
-        </div>
-        <div className="border border-gray-100 rounded-2xl p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">Administrasi</p>
-          <a href="mailto:admin@teliernews.com" className="text-lg font-bold hover:underline">admin@teliernews.com</a>
-        </div>
-        <div className="border border-gray-100 rounded-2xl p-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-1">WhatsApp</p>
-          <a href="https://wa.me/62895386124485" className="text-lg font-bold hover:underline">+62 895 3861 24485</a>
-        </div>
-      </div>
+const LIST: [string, string, string][] = [
+  ['Kontak umum', 'contact@teliernews.com', 'mailto:contact@teliernews.com'],
+  ['Kirim berita atau tips', 'news@teliernews.com', 'mailto:news@teliernews.com'],
+  ['Redaksi dan editorial', 'editor@teliernews.com', 'mailto:editor@teliernews.com'],
+  ['Administrasi', 'admin@teliernews.com', 'mailto:admin@teliernews.com'],
+  ['WhatsApp', '+62 895 3861 24485', 'https://wa.me/62895386124485'],
+];
+
+const Contact: React.FC = () => (
+  <Page title="Kontak" desc="Untuk kolaborasi, pertanyaan editorial, atau hal lainnya.">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {LIST.map(([label, text, href]) => (
+        <a key={href} href={href} style={{ ...card, display: 'block', textDecoration: 'none', color: UI.text }}>
+          <span style={{ display: 'block', fontSize: 12, color: UI.textMute, marginBottom: 6 }}>{label}</span>
+          <span style={{ display: 'block', fontSize: 15, wordBreak: 'break-word' }}>{text}</span>
+        </a>
+      ))}
     </div>
-  );
-};
+  </Page>
+);
 
 export default Contact;

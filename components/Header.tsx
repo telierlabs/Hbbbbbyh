@@ -16,6 +16,7 @@ import {
 
 interface HeaderProps {
   onMenuToggle: () => void;
+  unread?: number;
   onSearch: (query: string) => void;
 }
 
@@ -226,7 +227,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
 /* ─────────────────────────────────────────────────────────────────────────────
    HEADER
 ───────────────────────────────────────────────────────────────────────────── */
-const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
+const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch, unread = 0 }) => {
   const location  = useLocation();
   const navigate  = useNavigate();
   const [userId,         setUserId]         = useState<string | null>(null);
@@ -559,10 +560,11 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       </button>
 
                       {/* Menu */}
-                      <button onClick={onMenuToggle} aria-label="Menu" className="tn-hdr-btn w-10 h-11 flex items-center justify-center">
+                      <button onClick={onMenuToggle} aria-label={unread > 0 ? `Menu, ${unread} notifikasi baru` : 'Menu'} className="tn-hdr-btn relative w-10 h-11 flex items-center justify-center">
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 17h16" />
                         </svg>
+                        {unread > 0 && <span aria-hidden="true" style={{ position: 'absolute', top: 3, right: 0, minWidth: 17, height: 17, padding: '0 4px', boxSizing: 'border-box', borderRadius: 999, background: '#e5484d', color: '#fff', fontSize: 10, lineHeight: '17px', textAlign: 'center' }}>{unread > 9 ? '9+' : unread}</span>}
                       </button>
                     </>
                   )}

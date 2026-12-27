@@ -14,6 +14,9 @@ import NewsDetail from './pages/NewsDetail';
 import TopStoriesPage from './pages/TopStories';
 import DeepDive from './pages/DeepDive';
 import World from './pages/World';
+import Clock from './pages/Clock';
+import Notifications from './pages/Notifications';
+import { useNotifications, markArticleRead } from './services/notifications';
 import CountryNews from './pages/CountryNews';
 import Quiz from './pages/Quiz';
 import Category from './pages/Category';
@@ -47,11 +50,12 @@ import { useTheme } from './services/themeMode';
 // State "menu terbuka" ada DI SINI, bukan di AppContent. Dulu setiap buka/tutup menu
 // me-render ulang seluruh halaman (Home berisi ratusan kartu) -> itu penyebab lag.
 interface ChromeLayerProps {
+  notif: ReturnType<typeof useNotifications>;
   showChrome: boolean;
   onSearch: (query: string) => void;
 }
 
-const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch }) => {
+const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch, notif }) => {
   const location = useLocation();
   remember(location.pathname);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,8 +70,8 @@ const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch }) => {
     <>
       {showChrome && (
         <>
-          <Header onMenuToggle={toggleMenu} onSearch={onSearch} />
-          <MobileMenu isOpen={menuOpen} onClose={closeMenu} />
+          <Header onMenuToggle={toggleMenu} onSearch={onSearch} unread={notif.unread} />
+          <MobileMenu isOpen={menuOpen} onClose={closeMenu} unread={notif.unread} />
         </>
       )}
       {/* Banner disembunyikan saat menu hamburger terbuka supaya tidak menimpa menu */}
@@ -82,6 +86,11 @@ const AppContent = () => {
   const [loading,      setLoading]      = useState(true);
   const [searchQuery,  setSearchQuery]  = useState('');
   const location = useSmoothLocation();
+  const notif = useNotifications(articles, location.pathname);
+  useEffect(() => {
+    const id = location.pathname.match(/^\/news\/([^/]+)/)?.[1];
+    if (id) markArticleRead(id);
+  }, [location.pathname]);
 
   const isHomePage   = location.pathname === '/';
   const isNewsDetail = location.pathname.startsWith('/news/');
@@ -152,7 +161,7 @@ const AppContent = () => {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
       <PageTracker articles={articles} />
-      <ChromeLayer showChrome={!isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} />
+      <ChromeLayer showChrome={!isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} notif={notif} />
 
       <main className={`flex-grow ${isDarkPage ? 'tn-dark' : 'tn-light'} ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
         <div key={location.pathname} className="tn-page">
@@ -167,6 +176,8 @@ const AppContent = () => {
           <Route path="/world/:countryCode" element={<CountryNews articles={articles} />} />
           <Route path="/timeline/:id"    element={<TimelinePage articles={articles} />} />
           <Route path="/quiz"            element={<Quiz />} />
+          <Route path="/jam"             element={<Clock />} />
+          <Route path="/notifikasi"      element={<Notifications items={notif.items} markRead={notif.markRead} />} />
           <Route path="/quiz/:kind"      element={<Quiz />} />
           <Route path="/instagram"       element={<Instagram articles={articles} />} />
           <Route path="/tiktok"          element={<TikTok articles={articles} />} />

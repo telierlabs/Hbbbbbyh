@@ -77,7 +77,7 @@ const listAll = async (): Promise<any[]> => {
   return list.sort(newest);
 };
 
-export const listProducts = async (): Promise<Product[]> => (await listAll()).filter(x => x.type !== 'ad');
+export const listProducts = async (): Promise<Product[]> => (await listAll()).filter(x => !x.type);
 export const listAds = async (): Promise<Ad[]> => (await listAll()).filter(x => x.type === 'ad');
 
 // Untuk halaman pengunjung: dibaca sekali tiap 1 menit
@@ -87,12 +87,19 @@ const cached = () => {
   return cache.data;
 };
 export const fetchProducts = async (): Promise<Product[]> => {
-  try { return (await cached()).filter(x => x.type !== 'ad'); }
+  try { return (await cached()).filter(x => !x.type); }
   catch (e) { console.warn('Produk tidak bisa dimuat', e); return [{ ...OLD_PRODUCT, id: 'lama' }]; }
 };
 export const fetchAds = async (): Promise<Ad[]> => {
   try { return (await cached()).filter(x => x.type === 'ad'); } catch { return []; }
 };
+
+// Konten lain (kartu medsos, pengumuman, soal kuis) numpang di koleksi yang sama, dibedakan lewat `type`.
+export const fetchByType = async (type: string): Promise<any[]> => {
+  try { return (await cached()).filter(x => x.type === type); } catch { return []; }
+};
+export const listByType = async (type: string): Promise<any[]> => (await listAll()).filter(x => x.type === type);
+export const saveContent = async (data: object, id?: string) => saveProduct(data as any, id);
 
 export const saveProduct = async (data: Omit<Product, 'id'> | Omit<Ad, 'id'>, id?: string) => {
   cache = null;

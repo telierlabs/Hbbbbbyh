@@ -16,6 +16,7 @@ import WorldQuiz from '../components/WorldQuiz';
 import TimelineCards from '../components/TimelineCards';
 import NewsletterStrip from '../components/NewsletterStrip';
 import TopStoryCard from '../components/TopStoryCard';
+import SocialRow from '../components/SocialRow';
 import AutoMore from '../components/AutoMore';
 import { UI, TX } from '../theme';
 
@@ -309,6 +310,19 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
               </div>
             )}
 
+            {/* main hari ini */}
+            <div style={{ padding: '0 20px' }}>
+              <div className="tn-container">
+                <button type="button" onClick={() => navigate('/quiz/harian')} style={{ ...m, width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '14px 14px 14px 22px', borderRadius: 999, border: 'none', background: 'var(--surface)', color: UI.text, textAlign: 'left', cursor: 'pointer' }}>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 15 }}>Main hari ini</span>
+                    <span style={{ display: 'block', fontSize: 12, color: UI.textMute, marginTop: 3 }}>Kuis harian, 3 soal</span>
+                  </span>
+                  <span style={{ flexShrink: 0, height: 38, padding: '0 20px', borderRadius: 999, background: 'var(--text)', color: 'var(--bg)', fontSize: 13, display: 'inline-flex', alignItems: 'center' }}>Main</span>
+                </button>
+              </div>
+            </div>
+
             {/* BERITA TERBARU */}
             <div style={{ background: 'var(--bg)', padding: '24px 20px 28px' }}>
               <div className="tn-container">
@@ -336,6 +350,8 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
                 )}
               </div>
             </div>
+
+            <SocialRow />
 
             {/* produk & iklan: kecil, tidak makan tempat */}
             <div className="tn-container" style={{ padding: '0 20px' }}>
@@ -369,7 +385,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
             {/* THE WORLD RIGHT NOW */}
             <div style={{ padding: '24px 16px' }}>
               <div className="tn-container">
-                <Globe counts={worldCounts} />
+                <Globe counts={worldCounts} linkAll />
               </div>
             </div>
 

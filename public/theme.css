@@ -136,3 +136,5 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}
 .tn-branch-day{position:relative;padding-bottom:14px}
 .tn-branch-next::before{content:'';position:absolute;left:17px;top:0;bottom:0;border-left:2px solid var(--mute);opacity:.55}
 .tn-branch-day::after{content:'';position:absolute;left:17px;top:32px;bottom:0;border-left:2px solid var(--mute);opacity:.55}
+/* kartu medsos sedikit lebih besar di desktop */
+@media (min-width:900px){ #root .tn-social{--social-scale:1.2} }

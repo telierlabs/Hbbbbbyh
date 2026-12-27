@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { getCountry } from '../countries';
+import Page, { card, pillStyle } from '../components/Page';
+import { GAMES, DAILY } from '../components/Games';
 import WorldMap from '../components/WorldMap';
 import { CHALLENGES, ROUNDS, Question, build } from '../quizData';
 import { UI, TX } from '../theme';
@@ -28,6 +30,8 @@ const Quiz: React.FC = () => {
   };
   useEffect(() => { window.scrollTo(0, 0); restart(); /* eslint-disable-next-line */ }, [kind]);
 
+  const game = [DAILY, ...GAMES].find(g => g.kind === kind);
+  if (game) return <Page offset key={game.kind} title={game.title} desc={game.desc} width={560}><game.Comp /></Page>;
   if (kind && !challenge) return <Navigate to="/quiz" replace />;
 
   const q = qs[idx];
@@ -40,15 +44,37 @@ const Quiz: React.FC = () => {
   };
 
   const optStyle = (opt: string): React.CSSProperties => {
-    const base: React.CSSProperties = { fontFamily: UI.font, width: '100%', textAlign: 'left', padding: '14px 16px', borderRadius: '10px', fontSize: '16px', fontWeight: 500, background: 'var(--surface)', border: 'none', color: UI.text, cursor: picked ? 'default' : 'pointer', transition: 'border-color 0.2s, background 0.2s' };
+    const base: React.CSSProperties = { fontFamily: UI.font, width: '100%', textAlign: 'left', padding: '14px 20px', borderRadius: 999, fontSize: '15px', background: 'var(--surface)', border: 'none', color: UI.text, cursor: picked ? 'default' : 'pointer' };
     if (!picked || !q) return base;
-    if (opt === q.answer) return { ...base, borderColor: '#3dff8b', background: 'rgba(61,255,139,0.08)', color: '#3dff8b' };
-    if (opt === picked) return { ...base, borderColor: '#ff5252', background: 'rgba(255,82,82,0.08)', color: '#ff7a7a' };
+    if (opt === q.answer) return { ...base, background: 'var(--text)', color: 'var(--bg)' };
+    if (opt === picked) return { ...base, background: '#b3404a', color: '#fff' };
     return { ...base, color: UI.textMute };
   };
 
-  const btnLight: React.CSSProperties = { fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' };
-  const btnDark: React.CSSProperties = { fontFamily: UI.font, background: 'var(--surface)', color: UI.text, border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' };
+  const btnLight: React.CSSProperties = { ...pillStyle(true), height: 44 };
+  const btnDark: React.CSSProperties = { ...pillStyle(false), height: 44 };
+
+  if (!challenge) return (
+    <Page offset title="Kuis dan Game" desc="Main sebentar, sekalian nambah tahu." width={720} wide>
+      <button type="button" onClick={() => navigate('/quiz/harian')} style={{ ...card, width: '100%', border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)' }}>
+        <span style={{ display: 'block', fontSize: 18 }}>{DAILY.title}</span>
+        <span style={{ display: 'block', fontSize: 13, marginTop: 6, opacity: 0.75 }}>{DAILY.desc}</span>
+      </button>
+      {([['Game ringan', GAMES], ['Tantangan dunia', CHALLENGES]] as const).map(([label, list]) => (
+        <div key={label} style={{ marginTop: 28 }}>
+          <span style={{ ...TX.sec, display: 'block', marginBottom: 14 }}>{label}</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 10 }}>
+            {list.map(c => (
+              <button key={c.kind} type="button" onClick={() => navigate(`/quiz/${c.kind}`)} style={{ ...card, border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: UI.font, color: UI.text }}>
+                <span style={{ display: 'block', fontSize: 15, marginBottom: 6 }}>{c.title}</span>
+                <span style={{ ...TX.desc, fontSize: 13, display: 'block' }}>{c.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </Page>
+  );
 
   return (
     <>
@@ -56,7 +82,7 @@ const Quiz: React.FC = () => {
       <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         <div className="qz-container" style={{ padding: 'calc(72px + env(safe-area-inset-top, 0px)) 20px 20px' }}>
-          <button type="button" onClick={() => navigate(challenge ? '/quiz' : '/')} style={{ ...btnDark, borderRadius: '999px', padding: '9px 16px', fontSize: '13px', marginBottom: '16px' }}>← {challenge ? 'World Quiz' : 'Beranda'}</button>
+          <button type="button" onClick={() => navigate('/quiz')} style={{ ...btnDark, borderRadius: '999px', padding: '9px 16px', fontSize: '13px', marginBottom: '16px' }}>Kembali</button>
           <h1 style={{ fontFamily: UI.font, fontSize: '24px', color: UI.text, margin: '0 0 6px' }}>{challenge ? challenge.title : 'World Quiz'}</h1>
           <p style={{ fontFamily: UI.font, fontSize: '13px', color: UI.textDim, lineHeight: 1.6, margin: 0 }}>{challenge ? challenge.desc : 'Tantangan edukasi interaktif'}</p>
         </div>
@@ -64,31 +90,7 @@ const Quiz: React.FC = () => {
         <div style={{ background: 'var(--bg)', padding: '0 20px 80px', position: 'relative', zIndex: 2 }}>
           <div className="qz-container">
 
-            {/* DAFTAR TANTANGAN */}
-            {!challenge && (
-              <>
-                <span className="qz-sec" style={{ ...TX.sec, display: 'block', marginBottom: '14px' }}>Pilih Tantangan</span>
-                <div className="qz-list" style={{ display: 'grid', gap: '10px' }}>
-                  {CHALLENGES.map(c => (
-                    <button
-                      key={c.kind}
-                      type="button"
-                      onClick={() => navigate(`/quiz/${c.kind}`)}
-                      style={{ textAlign: 'left', background: 'var(--surface)', border: 'none', borderRadius: '24px', padding: '18px 16px', cursor: 'pointer', transition: 'border-color 0.2s', display: 'flex', alignItems: 'center', gap: '16px' }}
-                    >
-                      {/* simbol ikon saja yang memakai font mono, bukan teks */}
-                      <span style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '28px', color: '#3dff8b', width: '36px', textAlign: 'center', flexShrink: 0 }}>{c.icon}</span>
-                      <span style={{ flex: 1, minWidth: 0 }}>
-                        <span style={{ ...TX.title, fontSize: '16px', display: 'block', marginBottom: '4px' }}>{c.title}</span>
-                        <span style={{ ...TX.desc, display: 'block' }}>{c.desc}</span>
-                      </span>
-                      <span style={{ ...TX.action, flexShrink: 0 }}>Main →</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-
+            
             {/* SOAL */}
             {challenge && !done && q && (
               <div style={{ maxWidth: '640px', margin: '0 auto' }}>
@@ -112,12 +114,12 @@ const Quiz: React.FC = () => {
                 </div>
                 {picked && (
                   <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                    <span style={{ fontFamily: UI.font, fontSize: '15px', fontWeight: 500, color: picked === q.answer ? '#3dff8b' : '#ff7a7a', lineHeight: 1.5 }}>
+                    <span style={{ fontFamily: UI.font, fontSize: '15px', fontWeight: 500, color: picked === q.answer ? UI.text : '#d9606a', lineHeight: 1.5 }}>
                       {picked === q.answer ? 'Benar!' : `Kurang tepat. Jawabannya ${q.answer}.`}
                       {q.kind === 'map' && ` (${getCountry(q.code)?.name})`}
                     </span>
                     <button type="button" onClick={() => { setPicked(null); setIdx(i => i + 1); }} style={{ ...btnLight, flexShrink: 0 }}>
-                      {idx + 1 === qs.length ? 'Hasil →' : 'Lanjut →'}
+                      {idx + 1 === qs.length ? 'Hasil' : 'Lanjut'}
                     </button>
                   </div>
                 )}
@@ -127,7 +129,7 @@ const Quiz: React.FC = () => {
             {/* HASIL */}
             {challenge && done && (
               <div style={{ textAlign: 'center', padding: '20px 0 4px' }}>
-                <span style={{ ...TX.num, display: 'block', fontSize: '64px', color: '#3dff8b', lineHeight: 1 }}>{score}/{qs.length}</span>
+                <span style={{ ...TX.num, display: 'block', fontSize: '64px', color: UI.text, lineHeight: 1 }}>{score}/{qs.length}</span>
                 <p style={{ fontFamily: UI.font, fontSize: '16px', color: UI.textDim, margin: '12px 0 22px' }}>
                   {score === qs.length ? 'Sempurna! Kamu jago banget.' : score >= 3 ? 'Mantap, tinggal sedikit lagi.' : 'Coba lagi, pasti naik skornya.'}
                 </p>

@@ -34,9 +34,9 @@ const stars = Array.from({ length: 46 }, (_, i) => ({
   opacity: 0.3 + (i % 5) * 0.14, delay: `${(i % 9) * 0.45}s`,
 }));
 
-interface GlobeProps { counts: Record<string, number>; focus?: string; title?: string; onSame?: () => void; }
+interface GlobeProps { counts: Record<string, number>; focus?: string; title?: string; onSame?: () => void; linkAll?: boolean; }
 
-const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right Now', onSame }) => {
+const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'Peta Dunia', onSame, linkAll }) => {
   const start = (focus && FOCUS[focus]) || 'Indonesia';
   const navigate = useNavigate();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -92,7 +92,10 @@ const Globe: React.FC<GlobeProps> = ({ counts, focus, title = 'The World Right N
         <span key={l} aria-hidden="true" className="tn-space" style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, width: 70, height: 1, background: 'linear-gradient(90deg,#fff,rgba(255,255,255,0))', opacity: 0, animation: `tnFall 6s linear ${d}s infinite` }} />
       ))}
       <div className="tn-globe-head" style={{ position: 'relative', padding: '24px 20px 0' }}>
-        <h2 style={{ margin: '0 0 8px', fontSize: 21 }}>{title}</h2>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, margin: '0 0 8px' }}>
+          <h2 style={{ margin: 0, fontSize: 21 }}>{title}</h2>
+          {linkAll && <button type="button" onClick={() => navigate('/world')} style={{ pointerEvents: 'auto', flexShrink: 0, background: 'rgba(255,255,255,0.12)', color: '#fff', border: 'none', borderRadius: 999, height: 34, padding: '0 14px', fontSize: 12, cursor: 'pointer' }}>Lihat semua</button>}
+        </div>
         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: '#b4b9c6' }}>{focus ? 'Geser bumi untuk memilih negara lain.' : 'Pilih negara, baca kabar terbarunya dari seluruh dunia.'}</p>
       </div>
       <canvas className="tn-globe-canvas" key={gen} ref={canvas} role="img" aria-label={`Globe dunia, ${name} dipilih`} style={{ position: 'relative', display: 'block', width: '100%', maxWidth: 520, margin: '0 auto', aspectRatio: '1 / 1.04', touchAction: 'pan-y', cursor: 'grab' }} />
