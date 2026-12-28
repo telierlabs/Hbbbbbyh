@@ -17,7 +17,6 @@ import TimelineCards from '../components/TimelineCards';
 import NewsletterStrip from '../components/NewsletterStrip';
 import TopStoryCard from '../components/TopStoryCard';
 import SocialRow from '../components/SocialRow';
-import AutoMore from '../components/AutoMore';
 import { UI, TX } from '../theme';
 
 interface HomeProps { articles: NewsArticle[]; searchQuery?: string; }
@@ -48,12 +47,11 @@ const SectionLabel: React.FC<{ label: string }> = ({ label }) => (
 // Susunan Home: berita dan fitur selang-seling.
 // HOME_LATEST_COUNT = jumlah berita di "Berita Terbaru" (selalu di atas, tidak tergeser).
 // HOME_LIST_COUNT   = jumlah berita di daftar ringkas "Latest" sesudah lini masa.
-// HOME_FEED_PAGE    = jumlah berita per klik "Muat lebih banyak" di "Berita Sebelumnya".
+// HOME_FEED_PAGE    = jumlah berita tiap kali tombol "Lihat berita lainnya" ditekan.
 // Berita sisanya dibagi ke strip kategori yang diselipkan di antara fitur.
 const HOME_LATEST_COUNT = 5;
 const HOME_LIST_COUNT = 5;
-const HOME_FEED_PAGE = 10;
-const STRIP_COUNT = 4;
+const OLDER_PAGE = 6;
 
 const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
   // ✅ Filter topik dari Profile — [] = semua, ['Tech','AI'] = filter aktif
@@ -82,7 +80,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState<'' | 'ok' | 'gagal'>('');
   const [clock, setClock] = useState('');
-  const [olderLimit, setOlderLimit] = useState(HOME_FEED_PAGE);
+  const [olderLimit, setOlderLimit] = useState(0);
 
   useEffect(() => { window.scrollTo(0, 0); }, [categoryName]);
 
@@ -149,7 +147,7 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
     .filter(([, list]) => list.length >= 2)
     .sort((a, b) => b[1].length - a[1].length)
     .slice(0, 3)
-    .map(([cat, list]) => ({ cat, items: list.slice(0, desktop ? 4 : STRIP_COUNT) }));
+    .map(([cat, list]) => ({ cat, items: list.slice(0, desktop ? 3 : 2) }));
   const stripIds = new Set(strips.flatMap(s => s.items.map(a => a.id)));
   const olderArticles = rest.filter(a => !stripIds.has(a.id));
 
@@ -417,19 +415,24 @@ const Home: React.FC<HomeProps> = ({ articles, searchQuery = '' }) => {
 
             <WorldQuiz />
 
-            {/* BERITA SEBELUMNYA — berita lama, di bawah Newsletter */}
+            {/* BERITA SEBELUMNYA — tertutup dulu supaya home ringan; dibuka lewat tombol */}
             {olderArticles.length > 0 && (
-              <div style={{ background: 'var(--bg)', padding: '28px 20px 80px' }}>
+              <div style={{ background: 'var(--bg)', padding: '24px 20px 56px' }}>
                 <div className="tn-container">
-                  <SecHeader label="Berita Sebelumnya" />
-                  {desktop ? (
+                  {olderLimit > 0 && (<>
+                    <SecHeader label="Berita Lainnya" />
                     <div className="tn-grid3">{olderArticles.slice(0, olderLimit).map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}</div>
-                  ) : (
-                    <div className="tn-feed-columns">
-                      {renderMixedFeed(olderArticles.slice(0, olderLimit))}
-                    </div>
-                  )}
-                  {olderArticles.length > olderLimit && <AutoMore onMore={() => setOlderLimit(n => n + HOME_FEED_PAGE)} />}
+                  </>)}
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: olderLimit > 0 ? 16 : 0 }}>
+                    {olderArticles.length > olderLimit && (
+                      <button type="button" onClick={() => setOlderLimit(n => n + OLDER_PAGE)} style={{ ...m, height: 46, flex: 1, maxWidth: 360, borderRadius: 999, border: 'none', background: 'var(--text)', color: 'var(--bg)', fontSize: 14, cursor: 'pointer' }}>
+                        {olderLimit > 0 ? 'Muat lagi' : 'Lihat berita lainnya'}
+                      </button>
+                    )}
+                    {olderLimit > 0 && (
+                      <button type="button" onClick={() => setOlderLimit(0)} style={{ ...m, height: 46, padding: '0 24px', borderRadius: 999, border: 'none', background: 'var(--surface)', color: UI.text, fontSize: 14, cursor: 'pointer' }}>Tutup</button>
+                    )}
+                  </div>
                 </div>
               </div>
             )}

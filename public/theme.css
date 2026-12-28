@@ -75,7 +75,7 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}
   #root .tn-feed-columns>*{margin:0!important;min-width:0}
   #root .tn-feed-columns>.tn-pair-grid{display:contents!important}
   #root .tn-feed-columns>:not(.tn-pair-grid):not(:has(img)){grid-column:1/-1}
-  #root .tn-strip-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+  #root .tn-strip-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
   #root .tn-tl-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px!important;align-items:start}
   #root .tn-compact{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
 }

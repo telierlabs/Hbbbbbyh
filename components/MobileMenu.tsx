@@ -22,16 +22,22 @@ const categories = [
 
 const menuItems = [
   { label: 'Home', path: '/' },
-  { label: 'Deep Dive', path: '/deep-dive' },
   { label: 'Timeline', path: '/timeline' },
   { label: 'Newsletter', path: '/newsletter' },
   { label: 'Notifikasi', path: '/notifikasi' },
   { label: 'Peta Dunia', path: '/world' },
   { label: 'Jam Dunia', path: '/jam' },
-  { label: 'Kuis dan Game', path: '/quiz' },
   { label: 'About', path: '/about' },
   { label: 'Editorial', path: '/editorial' },
   { label: 'Contact', path: '/contact' },
+];
+
+const games = [
+  { label: 'Kuis Harian', path: '/quiz/harian' },
+  { label: 'Susun Kata', path: '/quiz/kata' },
+  { label: 'Urutkan Waktu', path: '/quiz/urut' },
+  { label: 'Cocokkan', path: '/quiz/cocok' },
+  { label: 'Tantangan Dunia', path: '/quiz' },
 ];
 
 const safeDecode = (s: string): string => {
@@ -135,7 +141,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, unread = 0 }) 
                 aria-current={active ? 'page' : undefined}
                 style={{
                   display: 'flex', alignItems: 'center',
-                  minHeight: '48px', textDecoration: 'none',
+                  minHeight: '42px', textDecoration: 'none',
                 }}
               >
                 <span style={{
@@ -173,7 +179,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, unread = 0 }) 
                 aria-current={active ? 'page' : undefined}
                 style={{
                   display: 'flex', alignItems: 'center',
-                  minHeight: '48px', textDecoration: 'none',
+                  minHeight: '42px', textDecoration: 'none',
                 }}
               >
                 <span style={{
@@ -189,11 +195,21 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, unread = 0 }) 
 
         {/* DEEP DIVE per kategori */}
         <div style={{ padding: '24px 20px 0' }}>
-          <p style={{ fontSize: '14px', fontWeight: 500, color: UI.textMute, margin: '0 0 4px' }}>Deep Dive</p>
+          <Link to="/deep-dive" onClick={onClose} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '32px', textDecoration: 'none', fontSize: '14px', fontWeight: 500, color: UI.textMute }}><span>Deep Dive</span><span style={{ fontSize: '12px' }}>Lihat semua</span></Link>
           {categories.map(label => (
             <Link key={label} to={`/deep-dive?cat=${encodeURIComponent(label)}`} onClick={onClose}
-              style={{ display: 'flex', alignItems: 'center', minHeight: '48px', textDecoration: 'none' }}>
+              style={{ display: 'flex', alignItems: 'center', minHeight: '42px', textDecoration: 'none' }}>
               <span style={{ fontSize: '15px', color: location.pathname === '/deep-dive' && new URLSearchParams(location.search).get('cat') === label ? UI.text : UI.textDim }}>{label}</span>
+            </Link>
+          ))}
+        </div>
+
+        {/* GAME */}
+        <div style={{ padding: '24px 20px 0' }}>
+          <p style={{ fontSize: '14px', fontWeight: 500, color: UI.textMute, margin: '0 0 4px' }}>Game</p>
+          {games.map(g => (
+            <Link key={g.path} to={g.path} onClick={onClose} aria-current={currentPath === g.path ? 'page' : undefined} style={{ display: 'flex', alignItems: 'center', minHeight: '42px', textDecoration: 'none' }}>
+              <span style={{ fontSize: '15px', color: currentPath === g.path ? UI.text : UI.textDim }}>{g.label}</span>
             </Link>
           ))}
         </div>
