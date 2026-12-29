@@ -1,3 +1,4 @@
+import BackPill from '../components/BackPill';
 import React, { useEffect } from 'react';
 
 const Editorial: React.FC = () => {
@@ -7,6 +8,7 @@ const Editorial: React.FC = () => {
     <div style={{ minHeight: '100vh', background: 'var(--bg)', fontFamily: "'Montserrat', sans-serif", padding: '60px 20px 80px' }}>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
       <div style={{ maxWidth: 640, margin: '0 auto' }}>
+        <div style={{ marginBottom: 20 }}><BackPill /></div>
 
         <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: 10, letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--mute)', marginBottom: 16 }}>
           Editorial

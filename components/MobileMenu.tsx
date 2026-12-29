@@ -195,7 +195,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, unread = 0 }) 
 
         {/* DEEP DIVE per kategori */}
         <div style={{ padding: '24px 20px 0' }}>
-          <Link to="/deep-dive" onClick={onClose} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '32px', textDecoration: 'none', fontSize: '14px', fontWeight: 500, color: UI.textMute }}><span>Deep Dive</span><span style={{ fontSize: '12px' }}>Lihat semua</span></Link>
+          <p style={{ fontSize: '14px', fontWeight: 500, color: UI.textMute, margin: '0 0 4px' }}>Deep Dive</p>
           {categories.map(label => (
             <Link key={label} to={`/deep-dive?cat=${encodeURIComponent(label)}`} onClick={onClose}
               style={{ display: 'flex', alignItems: 'center', minHeight: '42px', textDecoration: 'none' }}>

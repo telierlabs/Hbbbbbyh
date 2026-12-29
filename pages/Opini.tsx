@@ -1,3 +1,4 @@
+import BackPill from '../components/BackPill';
 import React, { useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -202,6 +203,7 @@ const Opini: React.FC = () => {
       ) : (
         <div className="wrap">
           <header className="hero">
+            <div style={{ marginBottom: 16 }}><BackPill /></div>
             <h1>Kirim tulisan ke TelierNews</h1>
             <p className="hero-sub">
               Punya informasi, berita, opini, atau cerita menarik? Kirim tulisanmu secara gratis, tanpa biaya publikasi.

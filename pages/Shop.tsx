@@ -97,10 +97,6 @@ const Shop: React.FC = () => {
     document.querySelectorAll('.shop-pills button')[i]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   };
 
-  const goBack = () => {
-    goBack(navigate, '/');
-  };
-
   const filtered = (products || []).filter(p => {
     const matchCat    = activeCat === 'Semua' || p.category === activeCat;
     const matchSearch = (p.name || '').toLowerCase().includes(search.toLowerCase());
@@ -133,7 +129,7 @@ const Shop: React.FC = () => {
             {/* Header: ←  Shop */}
             <div style={{ display: 'grid', gridTemplateColumns: '48px 1fr 48px', alignItems: 'center', height: '60px' }}>
               <button
-                onClick={goBack}
+                onClick={() => goBack(navigate, '/')}
                 aria-label="Kembali"
                 className="shop-back"
                 style={{
