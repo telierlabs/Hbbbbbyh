@@ -101,13 +101,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const category = article.category || 'News';
     const url = `${SITE_URL}/news/${id}`;
 
-    // Beberapa gambar (header carousel) membantu Google News/Discover memilih thumbnail terbaik
-    const carousel: string[] = Array.isArray(article.carouselItems)
-      ? article.carouselItems
-          .filter((c: any) => c && c.type === 'image' && c.url)
-          .map((c: any) => String(c.url))
-      : [];
-    const images = Array.from(new Set([image, ...carousel])).slice(0, 5);
+    // Hanya foto utama yang dikirim ke Google & medsos, dipotong 16:9 (maks 1600x900) lewat Cloudinary.
+    // Tampilan di web tidak berubah. Disamakan dengan pages/NewsDetail.tsx
+    const googleImage = /res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(image)
+      ? image.replace('/image/upload/', '/image/upload/c_lfill,g_auto,w_1600,h_900,f_jpg,q_auto/')
+      : image;
 
     // Teks penuh untuk bot: ambil yang TERPANJANG dari content, semua halaman (pages), dan contentBlocks,
     // supaya artikel yang dipecah per halaman tetap terbaca utuh oleh Googlebot.
@@ -153,7 +151,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       '@type': 'NewsArticle',
       headline: String(title).slice(0, 110),
       description,
-      image: images,
+      image: [googleImage],
       datePublished: publishedAt,
       dateModified: modifiedAt,
       author: { '@type': 'Person', name: author, url: `${SITE_URL}/team` },
@@ -180,7 +178,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   <meta property="og:type" content="article" />
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
-  <meta property="og:image" content="${esc(image)}" />
+  <meta property="og:image" content="${esc(googleImage)}" />
   <meta property="og:url" content="${url}" />
   <meta property="og:site_name" content="TelierNews" />
   <meta property="article:published_time" content="${esc(publishedAt)}" />
@@ -190,7 +188,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(description)}" />
-  <meta name="twitter:image" content="${esc(image)}" />
+  <meta name="twitter:image" content="${esc(googleImage)}" />
   <script type="application/ld+json" id="tn-news-schema">${schema}</script>
 `;
 

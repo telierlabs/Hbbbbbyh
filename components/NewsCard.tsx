@@ -73,7 +73,7 @@ export const BmBtn: React.FC<{ article: NewsArticle; style?: React.CSSProperties
 
   useEffect(() => {
     const sync = () => {
-      if (!userId) isBookmarked(null, article.id).then(setSaved);
+      isBookmarked(userId, article.id).then(setSaved);
     };
     window.addEventListener('bookmarks-updated', sync);
     return () => window.removeEventListener('bookmarks-updated', sync);

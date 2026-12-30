@@ -92,28 +92,29 @@ const setMetaTag = (key: string, content: string, isName = false) => {
   el.setAttribute('content', content);
 };
 
+// Foto utama versi Google & medsos: 16:9 lewat Cloudinary (disamakan dengan api/news/[id].ts)
+const googleImage = (url: string) => /res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url || '')
+  ? url.replace('/image/upload/', '/image/upload/c_lfill,g_auto,w_1600,h_900,f_jpg,q_auto/')
+  : url;
+
 const updateOGTags = (article: NewsArticle) => {
   // URL kanonis tanpa query/hash — sama dengan yang dikirim server ke Googlebot
   const url = `${SITE_URL}/news/${article.id}`;
   document.title = `${article.title} - TelierNews`;
   setMetaTag('og:title', article.title); setMetaTag('og:description', article.summary);
-  setMetaTag('og:image', article.imageUrl); setMetaTag('og:url', url); setMetaTag('og:type', 'article');
+  setMetaTag('og:image', googleImage(article.imageUrl)); setMetaTag('og:url', url); setMetaTag('og:type', 'article');
   setMetaTag('twitter:title', article.title, true); setMetaTag('twitter:description', article.summary, true);
-  setMetaTag('twitter:image', article.imageUrl, true);
+  setMetaTag('twitter:image', googleImage(article.imageUrl), true);
 
   // ── JSON-LD NewsArticle Schema (disamakan dengan api/news/[id].ts) ──
   const existingSchema = document.getElementById('tn-news-schema');
   if (existingSchema) existingSchema.remove();
-  const images = Array.from(new Set([
-    article.imageUrl,
-    ...(article.carouselItems || []).filter(c => c.type === 'image').map(c => c.url),
-  ].filter(Boolean))).slice(0, 5);
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
     headline: article.title.slice(0, 110),
     description: article.summary,
-    image: images,
+    image: [googleImage(article.imageUrl)],
     datePublished: article.publishedAt,
     dateModified: article.updatedAt || article.publishedAt,
     author: { '@type': 'Person', name: article.author, url: `${SITE_URL}/team` },

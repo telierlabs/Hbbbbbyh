@@ -273,6 +273,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
   const [newTimeline, setNewTimeline] = useState(false);
   const [thumbnailUrl, setThumbnailUrl] = useState('');
   const [uploadingThumb, setUploadingThumb] = useState(false);
+  const [mainWidth, setMainWidth] = useState(0);
   const [carouselItems, setCarouselItems] = useState<CarouselItem[]>([]);
   const [uploadingCarousel, setUploadingCarousel] = useState(false);
   const [pages, setPages] = useState<ArticlePage[]>([emptyPage()]);
@@ -330,7 +331,24 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
     finally { setUploadingCarousel(false); e.target.value = ''; }
   };
 
-  const removeCarouselItem = (i: number) => setCarouselItems(prev => prev.filter((_, idx) => idx !== i));
+  const removeCarouselItem = (i: number) => {
+    // Kalau yang dihapus foto utama, wajah berita ikut pindah ke foto berikutnya
+    if (carouselItems[i]?.url === thumbnailUrl) setThumbnailUrl('');
+    setCarouselItems(prev => prev.filter((_, idx) => idx !== i));
+  };
+
+  // Cek lebar foto utama (syarat Google Discover: minimal 1200 px)
+  const mainPhoto = thumbnailUrl || carouselItems.find(c => c.type === 'image')?.url || '';
+  useEffect(() => {
+    setMainWidth(0);
+    if (!mainPhoto) return;
+    let on = true;
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => { if (on) setMainWidth(img.naturalWidth); };
+    img.src = mainPhoto;
+    return () => { on = false; };
+  }, [mainPhoto]);
 
   const handleThumbUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; if (!file) return;
@@ -441,7 +459,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const thumb = thumbnailUrl || carouselItems[0]?.url || '';
+    const thumb = mainPhoto;
     if (!thumb) { alert('Upload minimal 1 foto di header!'); return; }
     setSaving(true);
     try {
@@ -645,6 +663,9 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
                 </label>
               </div>
               <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', textAlign: 'center' }}>Geser untuk lihat semua, tap × untuk hapus</p>
+              {mainWidth > 0 && mainWidth < 1200 && (
+                <p role="alert" style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '13px', color: 'var(--text)', background: 'var(--surface2)', borderRadius: '16px', padding: '12px 14px', margin: '8px 0 0' }}>Foto utama cuma {mainWidth} px. Ganti dengan yang lebarnya minimal 1200 px biar bisa tampil besar di Google.</p>
+              )}
             </div>
           </div>
 
@@ -741,7 +762,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
                         <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', marginBottom: '6px' }}>ATAU UPLOAD VIDEO</p>
                         <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px', border: '2px dashed var(--line)', borderRadius: '8px', cursor: 'pointer', fontSize: '11px', color: 'var(--mute)' }}>
                           Upload Video dari Galeri
-                          <input type="file" accept="video/*" style={{ display: 'none' }} onChange={async e => { const f = e.target.files?.[0]; if (!f) return; const url = await uploadToCloudinary(f); updateBlock(activePageIdx, bi, { content: url }); e.target.value = ''; }} />
+                          <input type="file" accept="video/*" style={{ display: 'none' }} onChange={async e => { const input = e.target; const f = input.files?.[0]; if (!f) return; try { const url = await uploadToCloudinary(f); updateBlock(activePageIdx, bi, { content: url }); } catch { alert('Upload gagal!'); } finally { input.value = ''; } }} />
                         </label>
                         <input type="text" value={block.caption || ''} onChange={e => updateBlock(activePageIdx, bi, { caption: e.target.value })} placeholder="Caption (opsional)" style={{ ...inp, marginTop: '8px' } as React.CSSProperties} />
                       </>

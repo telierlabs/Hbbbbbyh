@@ -165,6 +165,13 @@ const AppContent = () => {
 
       <main className={`flex-grow ${isDarkPage ? 'tn-dark' : 'tn-light'} ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
         <div key={location.pathname} className="tn-page">
+        {/* Database gagal dimuat: jangan tampilkan "berita tidak ditemukan" / "belum ada berita" */}
+        {articles.length === 0 && (isHomePage || isCategory || isNewsDetail) ? (
+          <div data-nosnippet="" style={{ padding: '120px 20px', textAlign: 'center' }}>
+            <p style={{ fontSize: '16px', margin: '0 0 16px', color: 'var(--text)' }}>Berita gagal dimuat. Cek koneksi lalu coba lagi.</p>
+            <button type="button" onClick={() => window.location.reload()} style={{ background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '999px', padding: '12px 24px', fontSize: '15px', cursor: 'pointer' }}>Coba lagi</button>
+          </div>
+        ) : (
         <Routes location={location}>
           <Route path="/"                element={<Home articles={articles} searchQuery={searchQuery} />} />
           {/* Kategori punya halaman sendiri; kalau sedang search, tetap pakai hasil pencarian di Home */}
@@ -203,6 +210,7 @@ const AppContent = () => {
           <Route path="/admin/login"     element={<div className="tn-admin"><AdminLogin /></div>} />
           <Route path="*"                element={<Navigate to="/" replace />} />
         </Routes>
+        )}
         </div>
       </main>
 

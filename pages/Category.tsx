@@ -51,6 +51,23 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
   const displayName = inCat[0]?.category || decodeURIComponent(categoryName || '').replace(/-/g, ' ');
 
   const hero = regular[0] || deepDives[0];
+
+  // Judul halaman per kategori (dipakai Google). Kategori yang memang kosong tidak diindeks.
+  const reallyEmpty = articles.length > 0 && inCat.length === 0;
+  useEffect(() => {
+    const robots = document.querySelector('meta[name="robots"]');
+    const before = robots?.getAttribute('content') ?? null;
+    const desc = document.querySelector('meta[name="description"]');
+    const descBefore = desc?.getAttribute('content') ?? null;
+    document.title = `Berita ${displayName} - TelierNews`;
+    desc?.setAttribute('content', `Berita ${displayName} terbaru di TelierNews.`);
+    if (reallyEmpty) robots?.setAttribute('content', 'noindex, follow');
+    return () => {
+      document.title = 'TelierNews - Informasi Terpercaya';
+      if (before !== null) robots?.setAttribute('content', before);
+      if (descBefore !== null) desc?.setAttribute('content', descBefore);
+    };
+  }, [displayName, reallyEmpty]);
   const topStories = useTopStories(regular, hero ? [hero.id] : [], 5);
   const feed = regular.slice(hero && regular[0] ? 1 : 0);
 
@@ -74,7 +91,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             onClick={() => navigate(`/news/${hero.id}`)}
           />
         ) : (
-          <div style={{ padding: '120px 20px 32px', textAlign: 'center' }}>
+          <div data-nosnippet="" style={{ padding: '120px 20px 32px', textAlign: 'center' }}>
             <p style={{ ...TX.desc, fontSize: '16px', margin: '0 0 14px' }}>Belum ada berita untuk kategori {displayName}.</p>
             <button type="button" onClick={() => navigate('/')} style={{ fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' }}>← Kembali ke Beranda</button>
           </div>
