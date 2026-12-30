@@ -4,7 +4,7 @@ import { NewsArticle, Story } from '../types';
 import { getActiveStories, formatClock, dayLabel } from '../services/storyService';
 
 const m: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
-const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
+const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 
 interface StoryCardsProps { stories: Story[]; articles: NewsArticle[]; }
 
@@ -16,11 +16,10 @@ const StoryCards: React.FC<StoryCardsProps> = ({ stories, articles }) => {
   if (active.length === 0) return null;
 
   return (
-    <div style={{ background: '#000', paddingTop: '24px', paddingBottom: '24px', borderBottom: '1px solid #111' }}>
+    <div style={{ background: '#000', paddingTop: '24px', paddingBottom: '24px' }}>
       <div className="tn-container" style={{ padding: '0 20px 12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '10px' }}>
           <span className="tn-sec-header" style={{ ...m, fontSize: '16px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#fff', whiteSpace: 'nowrap' }}>Sedang Berkembang</span>
-          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#3dff8b', animation: 'tn-pulse 2s ease-in-out infinite' }} />
         </div>
       </div>
       <div className="tn-container">
@@ -41,8 +40,7 @@ const StoryCards: React.FC<StoryCardsProps> = ({ stories, articles }) => {
                 <div style={{ position: 'relative', aspectRatio: '16/10', background: '#111' }}>
                   {cover && <img src={cover} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', filter: 'brightness(0.75)' }} />}
                   <span style={{ ...mono, position: 'absolute', top: '10px', left: '10px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '9px', letterSpacing: '0.18em', color: '#fff', background: 'rgba(0,0,0,0.65)', border: '1px solid rgba(255,255,255,0.25)', padding: '3px 7px', borderRadius: '4px' }}>
-                    {live && <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#3dff8b', animation: 'tn-pulse 2s ease-in-out infinite' }} />}
-                    {live ? 'LIVE · ' : ''}{items.length} UPDATE
+                    {live ? 'LIVE, ' : ''}{items.length} UPDATE
                   </span>
                 </div>
                 <div style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
@@ -58,10 +56,7 @@ const StoryCards: React.FC<StoryCardsProps> = ({ stories, articles }) => {
         </div>
       </div>
       <style>{`
-        @media (min-width: 900px) {
-          .tn-story-row { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 14px !important; overflow: visible !important; }
-          .tn-story-card { width: 100% !important; }
-        }
+
       `}</style>
     </div>
   );

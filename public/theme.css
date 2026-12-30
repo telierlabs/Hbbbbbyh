@@ -1,0 +1,140 @@
+/* Satu sumber warna. Ubah di sini, semua halaman ikut. */
+:root{--bg:#eef0f2;--surface:#ffffff;--surface2:#e3e5e9;--line:#dcdee2;--hero:#ffffff;--text:#111111;--dim:#45454a;--mute:#66666c;color-scheme:light}
+:root[data-theme="dark"]{--hero:#f5f5f7;--bg:#121212;--surface:#1e1e1e;--surface2:#2a2a2a;--line:#2e2e2e;--text:#f2f2f2;--dim:#c4c4c8;--mute:#98989e;color-scheme:dark}
+/* teks tidak tebal, tanpa blur */
+#root,#root *{font-weight:500!important}
+#root *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* pengecualian: kaca buram ringan di header dan pencarian */
+#root header.tn-glass{backdrop-filter:blur(22px) saturate(1.5)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5)!important}
+#root header .tn-glass{backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+/* kelas Tailwind mengikuti tema */
+#root .bg-white{background-color:var(--bg)}
+#root .bg-gray-50,#root .bg-slate-50,#root .bg-gray-100,#root .bg-gray-50\/50{background-color:var(--surface)}
+#root .bg-gray-200{background-color:var(--surface2)}
+#root .text-black,#root .text-gray-800{color:var(--text)}
+#root .text-gray-700,#root .text-gray-600{color:var(--dim)}
+#root .text-gray-500{color:var(--mute)}
+#root .border-gray-100,#root .border-gray-200,#root .border-gray-300{border-color:var(--line)}
+#root .border-black{border-color:var(--text)}
+#root .tn-light .bg-black{background-color:var(--text)}
+#root .tn-light .bg-black.text-white,#root .tn-light .bg-black .text-white{color:var(--bg)}
+#root .tn-dark .bg-black{background-color:var(--bg)}
+#root .tn-dark .text-white{color:var(--text)}
+#root .tn-dark .text-gray-300,#root .tn-dark .text-gray-400{color:var(--dim)}
+
+/* panel admin: bentuk dan warna sama dengan halaman pembaca */
+#root .tn-admin button,#root .tn-admin select,#root .tn-admin input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]){border-radius:999px!important}
+#root .tn-admin textarea,#root .tn-admin [contenteditable]{border-radius:18px!important}
+#root .tn-admin input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),#root .tn-admin textarea,#root .tn-admin select{background-color:var(--surface2);color:var(--text);border:none;font-size:14px}
+#root .tn-admin [contenteditable]{color:var(--text)}
+
+.tn-logo-foot{filter:none}
+:root[data-theme="dark"] .tn-logo-foot{filter:brightness(0) invert(1)}
+/* gelombang cahaya yang jalan di garis hero: dipotong pakai pola garis yang sama, gerak pakai transform */
+.tn-gridwave{position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 1px,transparent 1px);
+  mask-image:linear-gradient(#000 1px,transparent 1px);
+  -webkit-mask-size:40px 40px;mask-size:40px 40px}
+.tn-gridwave::before{content:'';position:absolute;top:0;bottom:0;left:0;width:45%;
+  background:linear-gradient(90deg,transparent,rgba(18,18,18,.65) 50%,transparent);
+  animation:tn-gridwave 3.8s linear infinite;will-change:transform}
+@keyframes tn-gridwave{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(190%,0,0)}}
+@media (prefers-reduced-motion:reduce){.tn-gridwave{display:none}}
+
+/* tanpa garis scrollbar di mana pun, scroll tetap jalan */
+*{scrollbar-width:none!important}
+*::-webkit-scrollbar{display:none!important;width:0;height:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;overflow-x:clip}
+img{max-width:100%}
+/* pindah halaman: pudar halus, tanpa gerakan "jatuh" */
+@keyframes tn-page-in{from{opacity:0}to{opacity:1}}
+.tn-page{animation:tn-page-in .24s ease-out}
+/* browser modern: halaman lama memudar ke halaman baru, tidak kedip kosong */
+html.tn-vt .tn-page{animation:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:ease}
+button,[role=button],a{-webkit-tap-highlight-color:transparent}
+/* tablet: satu kolom di tengah */
+@media (min-width:760px){
+  #root main,#root footer{max-width:720px;margin-left:auto;margin-right:auto;width:100%}
+  #root .pf{width:auto;margin-left:0}
+}
+/* laptop: tata letak desktop (kolom kartu), ukuran huruf dan kartu tetap sama, tidak ditarik */
+@media (min-width:900px){
+  #root main,#root footer,#root .tn-container{max-width:1200px}
+  #root header>div.mx-auto{max-width:1200px;padding-left:20px;padding-right:20px}
+  #root .cat-container,#root .sp-container,#root .wd-container,#root .tn-narrow{max-width:1100px!important}
+  #root .af-feed,#root .tn-cards,#root .cat-dd,#root .ddp-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;align-items:start}
+  #root .af-feed>*,#root .tn-cards>*,#root .cat-dd>*,#root .ddp-grid>*{margin:0!important;min-width:0}
+  #root .af-feed>.af-pair{display:contents!important}
+  #root .tn-hero{max-width:1100px!important;padding-left:20px;padding-right:20px}
+  #root .tn-hero-media{min-height:min(62vh,520px)!important;border-radius:28px}
+  #root .tn-feed-columns{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px!important}
+  #root .tn-feed-columns>*,#root .tn-feed-columns>.tn-pair-grid>*{grid-column:span 2}
+  #root .tn-feed-columns>:first-child,#root .tn-feed-columns>.tn-pair-grid:nth-child(2)>:first-child{grid-column:span 3}
+  #root .tn-feed-columns>*{margin:0!important;min-width:0}
+  #root .tn-feed-columns>.tn-pair-grid{display:contents!important}
+  #root .tn-feed-columns>:not(.tn-pair-grid):not(:has(img)){grid-column:1/-1}
+  #root .tn-strip-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+  #root .tn-tl-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px!important;align-items:start}
+  #root .tn-compact{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+}
+/* desktop: bumi jadi bingkai lebar 16:9, judul kiri atas, tombol kanan bawah */
+@media (min-width:900px){
+  #root .tn-globe{max-width:none;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 96px)}
+  #root .tn-globe-canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important}
+  #root .tn-globe-head{z-index:1;max-width:300px;pointer-events:none}
+  #root .tn-globe-pill{position:absolute!important;z-index:1;right:16px;bottom:16px;width:340px!important;margin:0!important}
+  /* artikel: isi di kiri, ringkasan dan bacaan lain di kanan */
+  #root .tn-art{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:24px;align-items:start;max-width:1140px;margin:0 auto;padding:0 20px}
+  #root .tn-art-main,#root .tn-art-side{min-width:0}
+  #root .tn-art-main>div:first-child{max-width:none!important;padding-left:0!important}
+  #root .tn-art-main>div:nth-child(2){max-width:none!important}
+  #root .tn-art-main>div:nth-child(2)>div:first-child{border-radius:28px}
+  #root .tn-art-main>div:nth-child(2) h1{font-size:30px!important;margin-left:0!important;margin-right:0!important}
+  #root .tn-art-body{max-width:none!important;padding:0 0 40px!important}
+  #root .tn-art-side{padding-top:56px;padding-bottom:40px}
+  #root .tn-askbar{left:calc(50% - 182px)!important;max-width:560px!important}
+  #root footer>div{max-width:1140px!important;padding-left:20px;padding-right:20px}
+  #root .tn-subs>h2{max-width:560px;margin-left:auto!important;margin-right:auto!important}
+  #root .tn-art-side>div{margin-bottom:12px}
+  #root .tn-art-side .tn-compact{grid-template-columns:1fr}
+  #root .tn-art-more{max-width:1140px;margin:0 auto;padding:8px 20px 110px}
+  /* daftar kartu dan halaman lain */
+  #root .tn-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #root .tn-duo>*,#root .tn-grid3>*{margin:0!important;min-width:0}
+  #root .tn-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+  #root .tn-side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:1200px;margin:0 auto}
+  #root .tn-side-by-side>*{min-width:0}
+  #root .tn-side-by-side .tn-tl-list{grid-template-columns:minmax(0,1fr)}
+  #root .tn-side-by-side .tn-compact{grid-template-columns:1fr}
+  #root .tn-wide,#root .ddp-container{max-width:1100px!important}
+  #root .shop-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+  #root .tn-nlgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:24px 16px!important}
+  #root .tn-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  #root .tn-plans>button{margin:0!important;height:100%;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start}
+  #root .tn-subs>button{max-width:560px;margin-left:auto;margin-right:auto;display:block}
+  #root .tn-prod{max-width:1040px!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-content:start;align-items:start}
+  #root .tn-prod>button{grid-column:1/-1;justify-self:start}
+  #root .tn-prod-info{margin-top:0!important}
+  #root .tn-buybar{position:static!important;grid-column:2;padding:20px 0 0!important}
+  #root .pf-wrap{max-width:1000px;display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:24px;align-items:start;padding:8px 20px 40px}
+  #root .pf-head{position:sticky;top:8px;padding:12px 0}
+  #root .pf-sheet{padding:12px 0 0}
+}
+/* HP miring mode desktop: layarnya pendek, hero dikecilkan dan bumi tidak menempel */
+@media (min-width:900px) and (max-height:600px){
+  #root .tn-hero-bg{padding-top:56px!important;padding-bottom:8px!important}
+  #root .tn-hero-img{height:220px!important}
+  #root .tn-hero-title{font-size:38px!important}
+}
+/* kronologi: batang di kiri, cabang membelok ke tiap kartu */
+.tn-branch{position:relative;padding:0 0 16px 40px}
+.tn-branch::before{content:'';position:absolute;left:17px;top:0;width:21px;height:38px;border-left:2px solid var(--mute);border-bottom:2px solid var(--mute);border-bottom-left-radius:16px;opacity:.55}
+.tn-branch::after{content:'';position:absolute;left:17px;top:22px;bottom:0;border-left:2px solid var(--mute);opacity:.55}
+.tn-branch-end::after{display:none}
+.tn-branch-day{position:relative;padding-bottom:14px}
+.tn-branch-next::before{content:'';position:absolute;left:17px;top:0;bottom:0;border-left:2px solid var(--mute);opacity:.55}
+.tn-branch-day::after{content:'';position:absolute;left:17px;top:32px;bottom:0;border-left:2px solid var(--mute);opacity:.55}
+/* kartu medsos sedikit lebih besar di desktop */
+@media (min-width:900px){ #root .tn-social{--social-scale:1.2} }

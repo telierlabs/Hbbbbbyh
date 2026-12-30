@@ -97,7 +97,12 @@ export const incrementViews = async (articleId: string): Promise<void> => {
     if (sessionStorage.getItem(sessionKey)) return;
     sessionStorage.setItem(sessionKey, '1');
     const viewRef = doc(db, VIEWS_COLLECTION, articleId);
-    await setDoc(viewRef, { count: increment(1) }, { merge: true });
+    const day = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); // tanggal WIB
+    try {
+      await setDoc(viewRef, { count: increment(1), days: { [day]: increment(1) } }, { merge: true });
+    } catch {
+      await setDoc(viewRef, { count: increment(1) }, { merge: true }); // aturan lama: hanya total
+    }
   } catch (err) {
     console.warn('Views increment error:', err);
   }

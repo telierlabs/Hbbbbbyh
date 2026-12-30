@@ -1,10 +1,14 @@
+import { goBack } from '../services/nav';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth } from '../services/firebase';
+import { fetchBookmarks } from '../services/articleService';
+import { setMode, useTheme, ThemeMode } from '../services/themeMode';
 
 type Props = {
   user?: { name: string; email: string; photo?: string };
   stats?: { read: number; saved: number; comments: number };
-  categories?: string[];
   onBack?: () => void;
   onUpgrade?: () => void;
   onHelp?: () => void;
@@ -51,72 +55,99 @@ const Icon = ({ name }: { name: keyof typeof paths }) => (
 
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap');
-.pf{min-height:100vh;background:#000;color:#fff;font-family:Montserrat,system-ui,sans-serif}
+.pf{min-height:100vh;background:var(--bg);color:var(--text);font-family:Montserrat,system-ui,sans-serif}
 .pf *{box-sizing:border-box}
 .pf-wrap{max-width:480px;margin:0 auto}
 .pf button,.pf input{font:inherit;color:inherit}
 .pf button{cursor:pointer;background:none;border:0;padding:0}
-.pf :focus-visible{outline:2px solid #fff;outline-offset:2px}
-.pf-head{background:#181818;padding:12px 20px 52px}
+.pf :focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.pf-head{background:var(--bg);padding:12px 20px 8px}
 .pf-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
 .pf-top h1{font-size:15px;margin:0}
 .pf .pf-icon{width:44px;height:44px;display:grid;place-items:center;flex:none}
 .pf-user{display:flex;gap:18px;align-items:center;margin-top:18px}
 .pf-avatar{position:relative;flex:none;width:80px;height:80px}
-.pf-avatar>div{width:80px;height:80px;border-radius:50%;background:#000;border:1px solid #333;display:grid;place-items:center;font-size:28px;font-weight:700;overflow:hidden}
+.pf-avatar>div{width:80px;height:80px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:500;overflow:hidden}
 .pf-avatar img{width:100%;height:100%;object-fit:cover}
-.pf .pf-cam{position:absolute;right:-10px;bottom:-8px;width:44px;height:44px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;border:3px solid #181818}
+.pf .pf-cam{position:absolute;right:-10px;bottom:-8px;width:44px;height:44px;border-radius:50%;background:var(--text);color:var(--bg);display:grid;place-items:center;border:3px solid var(--bg)}
 .pf-id{min-width:0;flex:1}
 .pf-name{display:flex;align-items:center;gap:4px}
 .pf-name h2{margin:0;font-size:20px;overflow-wrap:anywhere}
-.pf-name input{width:100%;min-width:0;background:#000;border:1px solid #444;border-radius:10px;padding:10px;font-size:15px}
-.pf-email{font-size:13px;color:#b3b3b3;overflow-wrap:anywhere}
-.pf-sheet{margin-top:-28px;background:#000;border-radius:28px 28px 0 0;padding:18px 20px 32px;display:flex;flex-direction:column;gap:20px}
+.pf-name input{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px}
+.pf-reset{display:flex;gap:8px;margin-top:18px}
+.pf .pf-reset button{height:40px;padding:0 16px;border-radius:999px;background:var(--surface);font-size:13px}
+.pf-email{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.pf-sheet{margin-top:0;background:var(--bg);border-radius:28px 28px 0 0;padding:18px 20px 32px;display:flex;flex-direction:column;gap:20px}
 .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pf-stats div{background:#0f0f0f;border-radius:14px;padding:14px 4px;text-align:center;font-size:13px;color:#b3b3b3}
-.pf-stats b{display:block;font-size:20px;color:#fff}
-.pf-plan{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:#0f0f0f;border:1px solid #262626}
+.pf-stats div{background:var(--surface);border-radius:14px;padding:14px 4px;text-align:center;font-size:13px;color:var(--mute)}
+.pf-stats b{display:block;font-size:20px;color:var(--text)}
+.pf-plan{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 .pf-plan div{flex:1}
 .pf-plan strong{display:block;font-size:15px}
-.pf-plan span,.pf-row small,.pf-hint{font-size:13px;color:#b3b3b3}
-.pf .pf-up{background:#fff;color:#000;font-weight:700;border-radius:12px;height:44px;padding:0 18px}
-.pf .pf-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;border-bottom:1px solid #262626;text-align:left}
+.pf-plan span,.pf-row small,.pf-hint{font-size:13px;color:var(--mute)}
+.pf .pf-up{background:var(--text);color:var(--bg);font-weight:500;border-radius:12px;height:44px;padding:0 18px}
+.pf .pf-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;text-align:left}
 .pf-row>span:nth-child(2){flex:1}
 .pf-row b{display:block;font-size:15px}
-.pf-badge{width:42px;height:42px;border-radius:12px;background:#0f0f0f;border:1px solid #262626;display:grid;place-items:center}
-.pf-switch{width:48px;height:28px;border-radius:14px;background:#3f3f3f;padding:3px;display:flex;flex:none}
-.pf-switch i{width:22px;height:22px;border-radius:50%;background:#d4d4d8}
-.pf-switch.on{background:#fff;justify-content:flex-end}
-.pf-switch.on i{background:#000}
+.pf-badge{width:42px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center}
+.pf-switch{width:48px;height:28px;border-radius:14px;background:var(--surface2);padding:3px;display:flex;flex:none}
+.pf-switch i{width:22px;height:22px;border-radius:50%;background:#fff}
+.pf-switch.on{background:var(--text);justify-content:flex-end}
+.pf-switch.on i{background:var(--bg)}
 .pf h3{font-size:15px;margin:0 0 4px}
 .pf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.pf .pf-chips button{height:44px;padding:0 16px;border-radius:12px;border:1px solid #333;font-size:13px;font-weight:600}
-.pf .pf-chips button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
-.pf .pf-out{height:50px;border-radius:14px;background:#1c0d0d;color:#ff8a80;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center}
+.pf .pf-chips button{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);font-size:13px;font-weight:600}
+.pf .pf-chips button[aria-pressed=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.pf .pf-out{height:50px;border-radius:14px;background:transparent;border:1px solid #d9534f;color:#d9534f;font-weight:500;display:flex;gap:8px;align-items:center;justify-content:center}
 .pf{width:100vw;margin-left:calc(50% - 50vw);overflow-x:hidden;line-height:1.5;-webkit-font-smoothing:antialiased}
 .pf,.pf *{font-family:'Montserrat',system-ui,sans-serif!important;letter-spacing:0}
 .pf{font-weight:500;font-size:15px}
-.pf h1,.pf h2,.pf h3,.pf b,.pf strong{font-weight:700;line-height:1.4}
+.pf h1,.pf h2,.pf h3,.pf b,.pf strong{font-weight:500;line-height:1.4}
 .pf-row small{display:block;margin-top:2px}
 .pf .pf-up,.pf .pf-out,.pf .pf-chips button{border-radius:999px}
-.pf-stats div,.pf-plan{border-radius:20px}
+.pf-stats div{border-radius:24px}
+.pf-plan{border-radius:999px;padding-left:24px;border:0}
+.pf-badge{border:0}
+.pf-theme{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:999px;background:var(--surface)}
+.pf .pf-theme button{height:44px;border-radius:999px;font-size:14px}
+.pf .pf-theme button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 `;
 
-export default function Profile({
-  user = { name: 'KARMA yuga', email: 'karmayuga33@gmail.com' },
-  stats = { read: 0, saved: 3, comments: 0 },
-  categories = ['Politik', 'Ekonomi', 'Teknologi', 'Olahraga', 'Hiburan'],
+// value = nama kategori di data berita, label = yang ditampilkan
+const TOPICS: [string, string][] = [
+  ['Technology', 'Teknologi'], ['Geopolitics', 'Geopolitik'], ['Politics', 'Politik'], ['Science', 'Sains'],
+  ['Business', 'Bisnis'], ['Markets', 'Market'], ['Artificial Intelligence', 'Artificial Intelligence'], ['Wealth', 'Wealth'],
+];
+
+export default function Profile(props: Props) {
+  const [account, setAccount] = useState<{ uid: string; name: string; email: string; photo?: string } | null | undefined>(undefined);
+  const [saved, setSaved] = useState(0);
+  useEffect(() => onAuthStateChanged(auth, (u) => {
+    setAccount(u ? { uid: u.uid, name: u.displayName || u.email?.split('@')[0] || 'Pengguna', email: u.email || '', photo: u.photoURL || undefined } : null);
+    fetchBookmarks(u?.uid || null).then((b) => setSaved(b.length)).catch(() => setSaved(0));
+  }), []);
+  if (account === undefined) return <div style={{ minHeight: '100vh', background: 'var(--bg)' }} />;
+  return <ProfileView key={account?.uid || 'tamu'} {...props} user={account || { name: 'Tamu', email: '' }} guest={!account} stats={{ read: 0, saved, comments: 0 }} />;
+}
+
+function ProfileView({
+  user = { name: 'Tamu', email: '' },
+  stats = { read: 0, saved: 0, comments: 0 },
+  guest,
   onBack,
   onUpgrade,
   onHelp,
   onLogout,
-}: Props) {
+}: Props & { guest?: boolean }) {
   const navigate = useNavigate();
+  const { mode } = useTheme();
   const [name, setName] = useStored(`pf-name:${user.email}`, user.name);
   const [photo, setPhoto] = useStored(`pf-photo:${user.email}`, user.photo ?? '');
   const [breaking, setBreaking] = useStored(`pf-breaking:${user.email}`, false);
   const [newsletter, setNewsletter] = useStored(`pf-news:${user.email}`, false);
-  const [picked, setPicked] = useStored<string[]>(`pf-cats:${user.email}`, []);
+  const [picked, setPicked] = useStored<string[]>('tn_topics', []);
+  const [filterOpen, setFilterOpen] = useState(false);
+  useEffect(() => { window.dispatchEvent(new Event('topics-updated')); }, [picked]);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -131,8 +162,18 @@ export default function Profile({
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => setPhoto(String(reader.result));
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => { // dikecilkan supaya muat disimpan di HP
+        const side = Math.min(img.width, img.height);
+        const c = document.createElement('canvas'); c.width = c.height = 256;
+        c.getContext('2d')?.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+        setPhoto(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = String(reader.result);
+    };
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const toggleCategory = (c: string) =>
@@ -149,7 +190,7 @@ export default function Profile({
       <div className="pf-wrap">
         <div className="pf-head">
           <div className="pf-top">
-            <button className="pf-icon" onClick={onBack ?? (() => navigate(-1))} aria-label="Kembali"><Icon name="back" /></button>
+            <button className="pf-icon" onClick={onBack ?? (() => goBack(navigate, '/'))} aria-label="Kembali"><Icon name="back" /></button>
             <h1>Profil</h1>
           </div>
           <div className="pf-user">
@@ -179,6 +220,12 @@ export default function Profile({
               <div className="pf-email">{user.email}</div>
             </div>
           </div>
+          {(photo || name !== user.name) && (
+            <div className="pf-reset">
+              {photo && <button type="button" onClick={() => setPhoto('')}>Hapus foto</button>}
+              {name !== user.name && <button type="button" onClick={() => { setName(user.name); setEditing(false); }}>Hapus nama</button>}
+            </div>
+          )}
         </div>
 
         <div className="pf-sheet">
@@ -197,6 +244,16 @@ export default function Profile({
           </div>
 
           <div>
+            <h3>Tampilan</h3>
+            <div className="pf-theme">
+              {([['system', 'Sistem'], ['light', 'Terang'], ['dark', 'Gelap']] as [ThemeMode, string][]).map(([key, label]) => (
+                <button key={key} aria-pressed={mode === key} onClick={() => setMode(key)}>{label}</button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3>Notifikasi</h3>
             {settings.map((s) => (
               <button key={s.title} className="pf-row" role="switch" aria-checked={s.on}
                 onClick={() => s.set(!s.on)}>
@@ -214,16 +271,30 @@ export default function Profile({
 
           <div>
             <h3>Filter Berita</h3>
-            <div className="pf-hint">Kosongkan pilihan untuk menampilkan semua berita.</div>
-            <div className="pf-chips">
-              <button aria-pressed={picked.length === 0} onClick={() => setPicked([])}>Semua Kategori</button>
-              {categories.map((c) => (
-                <button key={c} aria-pressed={picked.includes(c)} onClick={() => toggleCategory(c)}>{c}</button>
-              ))}
-            </div>
+            <button className="pf-row" onClick={() => setFilterOpen(true)}>
+              <span><b>Kategori</b><small>{picked.length ? TOPICS.filter(([v]) => picked.includes(v)).map(([, l]) => l).join(', ') : 'Semua berita'}</small></span>
+              <Icon name="next" />
+            </button>
           </div>
 
-          <button className="pf-out" onClick={onLogout}><Icon name="out" />Keluar</button>
+          {guest
+            ? <button className="pf-up" onClick={() => navigate('/login')}>Masuk</button>
+            : <button className="pf-out" onClick={onLogout ?? (async () => { await signOut(auth); localStorage.removeItem('admin_secret_code'); navigate('/'); })}><Icon name="out" />Keluar</button>}
+
+          {filterOpen && (
+            <div onClick={() => setFilterOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 210, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'flex-end' }}>
+              <div role="dialog" aria-label="Kategori" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 480, margin: '0 auto', background: 'var(--surface)', borderRadius: '28px 28px 0 0', padding: '20px 20px calc(20px + env(safe-area-inset-bottom, 0px))' }}>
+                <h3>Kategori</h3>
+                <div className="pf-chips">
+                  <button aria-pressed={picked.length === 0} onClick={() => setPicked([])}>Semua</button>
+                  {TOPICS.map(([v, l]) => (
+                    <button key={v} aria-pressed={picked.includes(v)} onClick={() => toggleCategory(v)}>{l}</button>
+                  ))}
+                </div>
+                <button className="pf-up" style={{ width: '100%', marginTop: 20 }} onClick={() => setFilterOpen(false)}>Selesai</button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

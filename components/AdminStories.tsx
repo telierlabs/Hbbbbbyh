@@ -10,16 +10,16 @@ interface AdminStoriesProps {
   onUpload: (file: File) => Promise<string>;
 }
 
-const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
-const inp: React.CSSProperties = { width: '100%', padding: '11px 13px', border: '1px solid #e5e7eb', borderRadius: '10px', fontSize: '13px', outline: 'none', fontFamily: "'Montserrat', sans-serif", color: '#111', background: '#fff', boxSizing: 'border-box' };
-const lbl: React.CSSProperties = { display: 'block', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#888', marginBottom: '5px' };
-const card: React.CSSProperties = { background: '#fff', borderRadius: '16px', border: '1px solid #ececec', marginBottom: '10px', overflow: 'hidden' };
-const cardHead: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' };
+const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
+const inp: React.CSSProperties = { width: '100%', padding: '11px 13px', border: 'none', borderRadius: '10px', fontSize: '13px', outline: 'none', fontFamily: "'Montserrat', sans-serif", color: 'var(--text)', background: 'var(--surface)', boxSizing: 'border-box' };
+const lbl: React.CSSProperties = { display: 'block', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--mute)', marginBottom: '5px' };
+const card: React.CSSProperties = { background: 'var(--surface)', borderRadius: '16px', border: 'none', marginBottom: '10px', overflow: 'hidden' };
+const cardHead: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'var(--surface2)', borderBottom: 'none' };
 const cardBody: React.CSSProperties = { padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' };
-const secLabel: React.CSSProperties = { ...mono, fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#aaa' };
-const btnDark: React.CSSProperties = { padding: '10px 16px', background: '#000', color: '#fff', border: 'none', borderRadius: '10px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' };
-const btnLight: React.CSSProperties = { padding: '8px 12px', background: '#fafafa', color: '#444', border: '1px solid #e0e0e0', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' };
-const btnDanger: React.CSSProperties = { padding: '8px 12px', background: '#fff5f5', color: '#ff4444', border: '1px solid #ffecec', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' };
+const secLabel: React.CSSProperties = { ...mono, fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--mute)' };
+const btnDark: React.CSSProperties = { padding: '10px 16px', background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '10px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' };
+const btnLight: React.CSSProperties = { padding: '8px 12px', background: 'var(--surface2)', color: 'var(--dim)', border: 'none', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' };
+const btnDanger: React.CSSProperties = { padding: '8px 12px', background: 'rgba(255,68,68,.14)', color: '#ff4444', border: 'none', borderRadius: '8px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' };
 
 // Nilai untuk <input type="datetime-local"> dari Date
 const toLocalInput = (d: Date) => {
@@ -83,7 +83,7 @@ const StoryEditor: React.FC<{
         </div>
         {dirty && <button type="button" style={btnDark} disabled={busy || !title.trim()} onClick={save}>{busy ? 'Menyimpan...' : 'Simpan perubahan'}</button>}
 
-        <div style={{ borderTop: '1px solid #f0f0f0', paddingTop: '12px' }}>
+        <div style={{ borderTop: 'none', paddingTop: '12px' }}>
           <span style={lbl}>Catatan singkat (tanpa halaman artikel)</span>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <input style={inp} placeholder="Misal: Polisi menutup akses jalan menuju lokasi" value={noteText} onChange={e => setNoteText(e.target.value)} />
@@ -95,9 +95,9 @@ const StoryEditor: React.FC<{
           {notes.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '12px' }}>
               {notes.map(n => (
-                <div key={n.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '8px 10px', border: '1px solid #f0f0f0', borderRadius: '8px' }}>
-                  <span style={{ ...mono, fontSize: '9px', color: '#aaa', flexShrink: 0, paddingTop: '2px' }}>{new Date(n.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-                  <span style={{ flex: 1, fontSize: '12px', color: '#333', lineHeight: 1.5 }}>{n.text}</span>
+                <div key={n.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '8px 10px', border: 'none', borderRadius: '8px' }}>
+                  <span style={{ ...mono, fontSize: '11px', color: 'var(--mute)', flexShrink: 0, paddingTop: '2px' }}>{new Date(n.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                  <span style={{ flex: 1, fontSize: '12px', color: 'var(--text)', lineHeight: 1.5 }}>{n.text}</span>
                   <button type="button" onClick={() => removeNote(n.id)} style={{ width: '22px', height: '22px', borderRadius: '6px', border: 'none', background: '#fee', color: '#f55', fontSize: '12px', cursor: 'pointer', flexShrink: 0 }}>×</button>
                 </div>
               ))}
@@ -133,13 +133,13 @@ const AdminStories: React.FC<AdminStoriesProps> = ({ stories, articles, onAdd, o
           <div><span style={lbl}>Judul Cerita</span><input required style={inp} value={title} onChange={e => setTitle(e.target.value)} placeholder="Misal: Krisis Kabut Asap Regional" /></div>
           <div><span style={lbl}>Ringkasan</span><textarea style={{ ...inp, resize: 'none' }} rows={2} value={summary} onChange={e => setSummary(e.target.value)} placeholder="Satu paragraf: apa yang terjadi" /></div>
           <button type="submit" style={btnDark} disabled={saving || !title.trim()}>{saving ? 'Menyimpan...' : '+ Buat Cerita'}</button>
-          <p style={{ ...mono, fontSize: '9px', color: '#bbb', letterSpacing: '0.08em', margin: 0, lineHeight: 1.6 }}>
+          <p style={{ ...mono, fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.08em', margin: 0, lineHeight: 1.6 }}>
             Untuk memasukkan artikel ke cerita: buka Edit/Berita Baru, lalu pilih cerita di kolom "Lini Masa".
           </p>
         </div>
       </form>
 
-      {stories.length === 0 && <div style={{ textAlign: 'center', padding: '40px 0', ...mono, fontSize: '10px', color: '#ccc', letterSpacing: '0.2em' }}>BELUM ADA CERITA</div>}
+      {stories.length === 0 && <div style={{ textAlign: 'center', padding: '40px 0', ...mono, fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.2em' }}>BELUM ADA CERITA</div>}
       {stories.map(s => (
         <StoryEditor
           key={s.id}

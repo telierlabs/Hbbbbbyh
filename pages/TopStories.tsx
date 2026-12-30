@@ -1,3 +1,5 @@
+import { ViewsBadge } from '../components/NewsCard';
+import BackPill from '../components/BackPill';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { NewsArticle } from '../types';
@@ -5,7 +7,7 @@ import { NewsArticle } from '../types';
 interface TopStoriesPageProps { articles: NewsArticle[]; }
 
 // Halaman ini berlatar PUTIH, jadi teksnya memakai abu GELAP (bukan abu muda yang sulit dibaca)
-const THEME = { text: '#111111', muted: '#555555', faint: '#666666', border: '#e9e9e9' };
+const THEME = { text: 'var(--text)', muted: 'var(--dim)', faint: 'var(--mute)', border: 'var(--line)' };
 const m: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 
 const getRelativeTime = (dateStr: string): string => {
@@ -24,34 +26,38 @@ const TopStoriesPage: React.FC<TopStoriesPageProps> = ({ articles }) => {
   const items = articles.slice(1);
 
   return (
-    <div style={{ maxWidth: '1080px', margin: '0 auto', padding: '24px 20px 80px', background: '#fff', minHeight: '100vh' }}>
+    <div className="tn-wide" style={{ maxWidth: '720px', margin: '0 auto', padding: '24px 20px 80px', background: 'var(--bg)', minHeight: '100vh' }}>
+      <div style={{ marginBottom: '14px' }}><BackPill /></div>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <h1 style={{ ...m, fontSize: '28px', fontWeight: 600, color: THEME.text, marginBottom: '20px' }}>Top Stories</h1>
+      <h1 style={{ ...m, fontSize: '24px', fontWeight: 600, color: THEME.text, marginBottom: '20px' }}>Top Stories</h1>
 
       {items.length === 0 ? (
         <div style={{ padding: '80px 0', textAlign: 'center' }}>
           <p style={{ ...m, color: THEME.muted, fontSize: '16px' }}>Belum ada berita.</p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '24px 16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '20px 12px' }}>
           {items.map(article => (
             <Link key={article.id} to={`/news/${article.id}`} style={{ textDecoration: 'none' }}>
               <div>
-                <div style={{ position: 'relative', width: '100%', paddingTop: '72%', borderRadius: '10px', overflow: 'hidden', marginBottom: '10px', background: '#f0f0f0' }}>
+                <div style={{ position: 'relative', width: '100%', paddingTop: '72%', borderRadius: '20px', overflow: 'hidden', marginBottom: '10px', background: 'var(--surface)' }}>
                   <img
                     src={article.imageUrl}
                     alt={article.title}
                     loading="lazy"
-                    decoding="async"
+                   
                     referrerPolicy="no-referrer"
                     style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 </div>
                 <span style={{ ...m, fontSize: '13px', fontWeight: 500, color: THEME.faint }}>{article.category}</span>
-                <p style={{ ...m, fontSize: '16px', fontWeight: 600, color: THEME.text, lineHeight: 1.4, margin: '4px 0 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                <p style={{ ...m, fontSize: '14px', fontWeight: 600, color: THEME.text, lineHeight: 1.4, margin: '4px 0 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                   {article.title}
                 </p>
-                <span style={{ ...m, fontSize: '13px', fontWeight: 500, color: THEME.faint, marginTop: '6px', display: 'block' }}>{getRelativeTime(article.publishedAt)}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px' }}>
+                  <span style={{ ...m, fontSize: '13px', color: THEME.faint }}>{getRelativeTime(article.publishedAt)}</span>
+                  <ViewsBadge articleId={article.id} />
+                </div>
               </div>
             </Link>
           ))}

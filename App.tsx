@@ -1,5 +1,10 @@
+import { remember } from './services/nav';
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSmoothLocation } from './services/transition';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import Newsletter from './pages/Newsletter';
+import { stopSpeech } from './services/tts';
+import Timelines from './pages/Timelines';
 import Header from './components/Header';
 import MobileMenu from './components/MobileMenu';
 import Footer from './components/Footer';
@@ -9,6 +14,9 @@ import NewsDetail from './pages/NewsDetail';
 import TopStoriesPage from './pages/TopStories';
 import DeepDive from './pages/DeepDive';
 import World from './pages/World';
+import Clock from './pages/Clock';
+import Notifications from './pages/Notifications';
+import { useNotifications, markArticleRead } from './services/notifications';
 import CountryNews from './pages/CountryNews';
 import Quiz from './pages/Quiz';
 import Category from './pages/Category';
@@ -30,22 +38,26 @@ import Team from './pages/Team';
 import Instagram from './pages/Instagram';
 import TikTok from './pages/TikTok';
 import Shop from './pages/Shop';
+import ProductPage from './pages/Product';
 import Opini from './pages/Opini';
 import { NewsArticle } from './types';
 import { fetchArticles, addArticle, deleteArticle, updateArticle } from './services/articleService';
 import PageTracker from './components/PageTracker';
 import { isDarkPath } from './theme';
+import { useTheme } from './services/themeMode';
 
 // Header + menu hamburger + banner notifikasi dipisah ke komponen sendiri.
 // State "menu terbuka" ada DI SINI, bukan di AppContent. Dulu setiap buka/tutup menu
 // me-render ulang seluruh halaman (Home berisi ratusan kartu) -> itu penyebab lag.
 interface ChromeLayerProps {
+  notif: ReturnType<typeof useNotifications>;
   showChrome: boolean;
   onSearch: (query: string) => void;
 }
 
-const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch }) => {
+const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch, notif }) => {
   const location = useLocation();
+  remember(location.pathname);
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Menu selalu tertutup saat pindah halaman (termasuk tombol back browser)
@@ -58,8 +70,8 @@ const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch }) => {
     <>
       {showChrome && (
         <>
-          <Header onMenuToggle={toggleMenu} onSearch={onSearch} />
-          <MobileMenu isOpen={menuOpen} onClose={closeMenu} />
+          <Header onMenuToggle={toggleMenu} onSearch={onSearch} unread={notif.unread} />
+          <MobileMenu isOpen={menuOpen} onClose={closeMenu} unread={notif.unread} />
         </>
       )}
       {/* Banner disembunyikan saat menu hamburger terbuka supaya tidak menimpa menu */}
@@ -69,10 +81,16 @@ const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch }) => {
 });
 
 const AppContent = () => {
-  const location = useLocation();
+  // `location` di sini = halaman yang sedang tampil (ganti lewat crossfade)
   const [articles,     setArticles]     = useState<NewsArticle[]>([]);
   const [loading,      setLoading]      = useState(true);
   const [searchQuery,  setSearchQuery]  = useState('');
+  const location = useSmoothLocation();
+  const notif = useNotifications(articles, location.pathname);
+  useEffect(() => {
+    const id = location.pathname.match(/^\/news\/([^/]+)/)?.[1];
+    if (id) markArticleRead(id);
+  }, [location.pathname]);
 
   const isHomePage   = location.pathname === '/';
   const isNewsDetail = location.pathname.startsWith('/news/');
@@ -91,6 +109,7 @@ const AppContent = () => {
 
   useEffect(() => { loadArticles(); }, []);
   useEffect(() => { setSearchQuery(''); }, [location.pathname]);
+  useEffect(() => () => stopSpeech(), [location.pathname]);
 
   const loadArticles = async () => {
     try {
@@ -112,17 +131,21 @@ const AppContent = () => {
   const handleUpdateArticle = async (articleId: string, updates: Partial<NewsArticle>) => {
     const success = await updateArticle(articleId, updates);
     if (success) await loadArticles();
+    return success;
   };
 
   const handleDeleteArticle = async (id: string) => {
     const success = await deleteArticle(id);
     if (success) await loadArticles();
+    return success;
   };
+
+  useTheme(); // pasang tema di semua halaman, termasuk yang tanpa header
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
+      <div className="min-h-screen flex items-center justify-center " style={{ background: 'var(--bg)' }}>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: 'var(--text)' }}></div>
       </div>
     );
   }
@@ -133,15 +156,23 @@ const AppContent = () => {
   // Padding atas = tinggi header (h-14 / md:h-16 / lg:h-20) + safe-area PWA.
   // Harus sama persis dengan tinggi di Header.tsx.
   const headerOffset =
-    'pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))]';
+    'pt-[calc(4rem+env(safe-area-inset-top,0px))]';
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: isDarkPage ? '#000' : '#fff' }}>
+    <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
       <PageTracker articles={articles} />
-      <ChromeLayer showChrome={!isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} />
+      <ChromeLayer showChrome={!isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} notif={notif} />
 
-      <main className={`flex-grow ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
-        <Routes>
+      <main className={`flex-grow ${isDarkPage ? 'tn-dark' : 'tn-light'} ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
+        <div key={location.pathname} className="tn-page">
+        {/* Database gagal dimuat: jangan tampilkan "berita tidak ditemukan" / "belum ada berita" */}
+        {articles.length === 0 && (isHomePage || isCategory || isNewsDetail) ? (
+          <div data-nosnippet="" style={{ padding: '120px 20px', textAlign: 'center' }}>
+            <p style={{ fontSize: '16px', margin: '0 0 16px', color: 'var(--text)' }}>Berita gagal dimuat. Cek koneksi lalu coba lagi.</p>
+            <button type="button" onClick={() => window.location.reload()} style={{ background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '999px', padding: '12px 24px', fontSize: '15px', cursor: 'pointer' }}>Coba lagi</button>
+          </div>
+        ) : (
+        <Routes location={location}>
           <Route path="/"                element={<Home articles={articles} searchQuery={searchQuery} />} />
           {/* Kategori punya halaman sendiri; kalau sedang search, tetap pakai hasil pencarian di Home */}
           <Route path="/category/:categoryName" element={searchQuery.trim() ? <Home articles={articles} searchQuery={searchQuery} /> : <Category articles={articles} />} />
@@ -152,13 +183,19 @@ const AppContent = () => {
           <Route path="/world/:countryCode" element={<CountryNews articles={articles} />} />
           <Route path="/timeline/:id"    element={<TimelinePage articles={articles} />} />
           <Route path="/quiz"            element={<Quiz />} />
+          <Route path="/jam"             element={<Clock />} />
+          <Route path="/notifikasi"      element={<Notifications items={notif.items} markRead={notif.markRead} />} />
           <Route path="/quiz/:kind"      element={<Quiz />} />
           <Route path="/instagram"       element={<Instagram articles={articles} />} />
           <Route path="/tiktok"          element={<TikTok articles={articles} />} />
           <Route path="/shop"            element={<Shop />} />
+          <Route path="/shop/:id"        element={<ProductPage />} />
           <Route path="/opini"           element={<Opini />} />
           <Route path="/login"           element={<Login />} />
           <Route path="/profile"         element={<Profile />} />
+          <Route path="/newsletter"      element={<Newsletter articles={articles} />} />
+          <Route path="/newsletter/:topic" element={<Newsletter articles={articles} />} />
+          <Route path="/timeline"        element={<Timelines articles={articles} />} />
           <Route path="/subscribe"       element={<Subscribe />} />
           <Route path="/about"           element={<About />} />
           <Route path="/editorial"       element={<Editorial />} />
@@ -169,13 +206,15 @@ const AppContent = () => {
           <Route path="/contact"         element={<Contact />} />
           <Route path="/careers"         element={<Careers />} />
           <Route path="/team"            element={<Team />} />
-          <Route path="/admin"           element={<Admin articles={articles} onAddArticle={handleAddArticle} onUpdateArticle={handleUpdateArticle} onDeleteArticle={handleDeleteArticle} />} />
-          <Route path="/admin/login"     element={<AdminLogin />} />
+          <Route path="/admin"           element={<div className="tn-admin"><Admin articles={articles} onAddArticle={handleAddArticle} onUpdateArticle={handleUpdateArticle} onDeleteArticle={handleDeleteArticle} /></div>} />
+          <Route path="/admin/login"     element={<div className="tn-admin"><AdminLogin /></div>} />
           <Route path="*"                element={<Navigate to="/" replace />} />
         </Routes>
+        )}
+        </div>
       </main>
 
-      {!isNewsDetail && !isInstagram && !isTikTok && <Footer />}
+      {!isNewsDetail && !isInstagram && !isTikTok && !location.pathname.startsWith('/shop/') && <Footer />}
     </div>
   );
 };

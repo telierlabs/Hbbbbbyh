@@ -23,10 +23,7 @@ const ArticleFeed: React.FC<{ items: NewsArticle[] }> = ({ items }) => {
         {tail.map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}
       </div>
       <style>{`
-        @media (min-width: 900px) {
-          .af-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); column-gap: 20px; align-items: start; }
-          .af-pair { display: contents !important; }
-        }
+
       `}</style>
     </>
   );

@@ -1,21 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
-import { BmBtn } from '../components/NewsCard';
+import NewsCard from '../components/NewsCard';
 import HeroCard from '../components/HeroCard';
-import { TopStoriesRow, pickTopStories } from '../components/ExploreRows';
+import { TopStoriesRow } from '../components/ExploreRows';
 import TimelineCards from '../components/TimelineCards';
+import { useTopStories } from '../services/topStories';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { UI, TX } from '../theme';
 
 interface DeepDiveProps { articles: NewsArticle[]; }
 
 const ALL = 'Semua';
-
-const scanline: React.CSSProperties = {
-  position: 'absolute', inset: 0, pointerEvents: 'none',
-  background: 'repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px)',
-};
 
 // Estimasi waktu baca (200 kata/menit)
 const readMinutes = (a: NewsArticle): number =>
@@ -27,59 +23,19 @@ const formatDate = (dateStr: string) => {
   return `${d.getDate().toString().padStart(2, '0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
 };
 
-const Tag: React.FC<{ label: string }> = ({ label }) => (
-  <span style={{ ...TX.tag, display: 'inline-block', padding: '4px 10px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(0,0,0,0.7)' }}>
-    {label}
-  </span>
-);
-
-// ── Kartu artikel Deep Dive (untuk daftar) ──
-const DDCard: React.FC<{ article: NewsArticle }> = ({ article }) => {
-  const navigate = useNavigate();
-  return (
-    <div
-      onClick={() => navigate(`/news/${article.id}`)}
-      style={{ background: '#080808', border: '1px solid #1e1e1e', borderRadius: '14px', overflow: 'hidden', cursor: 'pointer', transition: 'border-color 0.25s', display: 'flex', flexDirection: 'column', height: '100%' }}
-      onMouseEnter={e => (e.currentTarget.style.borderColor = '#333')}
-      onMouseLeave={e => (e.currentTarget.style.borderColor = '#1e1e1e')}
-    >
-      <div style={{ position: 'relative', width: '100%', paddingTop: '58%', overflow: 'hidden', background: '#111' }}>
-        <img
-          src={article.imageUrl}
-          alt={article.title}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-        />
-        <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.28)', pointerEvents: 'none' }} />
-        <div style={scanline} />
-        <div style={{ position: 'absolute', top: '10px', left: '10px' }}><Tag label="Deep Dive" /></div>
-        <span style={{ ...TX.tag, position: 'absolute', bottom: '10px', right: '10px', background: 'rgba(0,0,0,0.7)', padding: '4px 10px', borderRadius: '6px' }}>
-          {readMinutes(article)} mnt baca
-        </span>
-      </div>
-      <div style={{ padding: '14px 16px 14px', display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-        <span style={TX.meta}>{article.category}</span>
-        <div style={{ ...TX.title, fontSize: '17px', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.title}</div>
-        <div style={{ ...TX.desc, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{article.summary}</div>
-        <div style={{ height: '1px', background: '#1a1a1a', marginTop: 'auto' }} />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-          <span style={{ ...TX.meta, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {article.author} · {formatDate(article.publishedAt)}
-          </span>
-          <BmBtn article={article} />
-        </div>
-      </div>
-    </div>
-  );
-};
-
 const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
   const navigate = useNavigate();
   const [activeCat, setActiveCat] = useState<string>(ALL);
 
-  useEffect(() => { window.scrollTo(0, 0); }, []);
+  // /deep-dive?cat=Markets (dari menu) langsung membuka daftar kategori itu
+  const [params] = useSearchParams();
+  const wanted = params.get('cat');
+  useEffect(() => {
+    setActiveCat(wanted || ALL);
+    if (!wanted) { window.scrollTo(0, 0); return; }
+    const t = window.setTimeout(() => document.getElementById('dd-list')?.scrollIntoView({ block: 'start' }), 350);
+    return () => clearTimeout(t);
+  }, [wanted]);
 
   // Semua artikel Deep Dive, terbaru dulu
   const deepDives = useMemo(
@@ -91,7 +47,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
   );
 
   const hero = deepDives[0];
-  const topStories = useMemo(() => pickTopStories(articles), [articles]);
+  const topStories = useTopStories(articles);
 
   // Kategori yang ada di Deep Dive + jumlahnya (terbanyak dulu)
   const categories = useMemo(() => {
@@ -109,9 +65,9 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
     minHeight: '40px',
     padding: '0 16px',
     borderRadius: '999px',
-    border: `1px solid ${active ? '#fff' : '#2a2a2a'}`,
-    background: active ? '#fff' : 'transparent',
-    color: active ? '#000' : UI.textDim,
+    border: 'none',
+    background: active ? 'var(--text)' : 'var(--surface)',
+    color: active ? 'var(--bg)' : UI.textDim,
     fontSize: '14px',
     fontWeight: active ? 600 : 500,
     cursor: 'pointer',
@@ -122,30 +78,31 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         {/* HERO PENUH */}
         {hero ? (
           <HeroCard
+            articleId={hero.id}
             image={hero.imageUrl}
             tags={['Deep Dive Terbaru', `${readMinutes(hero)} mnt baca`]}
             eyebrow={hero.category}
             title={hero.title}
             summary={hero.summary}
-            cta="Baca Deep Dive →"
-            meta={`${hero.author} · ${formatDate(hero.publishedAt)}`}
+            cta="Baca Deep Dive"
+            meta={`${hero.author}, ${formatDate(hero.publishedAt)}`}
             backLabel="Beranda"
             onClick={() => navigate(`/news/${hero.id}`)}
           />
         ) : (
           <div style={{ padding: '120px 20px 32px', textAlign: 'center' }}>
             <p style={{ ...TX.desc, fontSize: '16px', margin: '0 0 14px' }}>Belum ada artikel Deep Dive.</p>
-            <button type="button" onClick={() => navigate('/')} style={{ fontFamily: UI.font, background: '#fff', color: '#000', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' }}>← Kembali ke Home</button>
+            <button type="button" onClick={() => navigate('/')} style={{ fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' }}>← Kembali ke Home</button>
           </div>
         )}
 
         {deepDives.length > 0 && (
-          <div style={{ background: '#000', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
+          <div style={{ background: 'var(--bg)', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
             <div className="ddp-container">
 
               {/* JELAJAHI: Top Stories + timeline yang sedang berkembang */}
@@ -157,14 +114,14 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
                 <span className="ddp-sec" style={TX.sec}>Kategori</span>
               </div>
               <div className="ddp-chips" style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
-                <button type="button" onClick={() => setActiveCat(ALL)} style={chip(activeCat === ALL)}>Semua · {deepDives.length}</button>
+                <button type="button" onClick={() => setActiveCat(ALL)} style={chip(activeCat === ALL)}>Semua {deepDives.length}</button>
                 {categories.map(([cat, count]) => (
-                  <button key={cat} type="button" onClick={() => setActiveCat(cat)} style={chip(activeCat === cat)}>{cat} · {count}</button>
+                  <button key={cat} type="button" onClick={() => setActiveCat(cat)} style={chip(activeCat === cat)}>{cat} {count}</button>
                 ))}
               </div>
 
               {/* DAFTAR */}
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '26px 0 14px' }}>
+              <div id="dd-list" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '26px 0 14px', scrollMarginTop: '80px' }}>
                 <span className="ddp-sec" style={TX.sec}>
                   {activeCat === ALL ? 'Semua Deep Dive' : activeCat}
                 </span>
@@ -179,7 +136,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
                 </div>
               ) : (
                 <div className="ddp-grid">
-                  {list.map(article => <DDCard key={article.id} article={article} />)}
+                  {list.map(article => <NewsCard key={article.id} article={article} variant="feed" />)}
                 </div>
               )}
 
@@ -194,25 +151,17 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
         div::-webkit-scrollbar { display: none; }
 
         .ddp-container { max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 640px) { .ddp-container { max-width: 100%; } }
-        @media (min-width: 2000px) { .ddp-container { max-width: 1900px; } }
+        @media (min-width: 640px) { .ddp-container { max-width: 720px; } }
+
 
         .ddp-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
 
         @media (min-width: 640px) {
           .ddp-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
         }
-        @media (min-width: 1024px) {
-          .ddp-sec { font-size: 22px !important; }
-          .ex-sec { font-size: 22px !important; }
-          .ddp-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        }
-        @media (min-width: 1440px) {
-          .ddp-sec { font-size: 24px !important; }
-        }
-        @media (min-width: 1600px) {
-          .ddp-grid { grid-template-columns: repeat(4, 1fr); }
-        }
+
+
+
       `}</style>
     </>
   );

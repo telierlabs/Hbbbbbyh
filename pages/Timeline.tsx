@@ -2,11 +2,14 @@ import React, { useEffect, useMemo } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
 import HeroCard from '../components/HeroCard';
-import { TopStoriesRow, CategoryChips, ExploreTitle, pickTopStories } from '../components/ExploreRows';
+import { TopStoriesRow, CategoryChips, ExploreTitle } from '../components/ExploreRows';
 import TimelineCards from '../components/TimelineCards';
+import { useTopStories } from '../services/topStories';
+import NewsCard from '../components/NewsCard';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { getTimeline, dayLabel, formatClock, TimelineItem } from '../timeline';
-import { UI, TX } from '../theme';
+import { UI } from '../theme';
+import { ViewsBadge } from '../components/NewsCard';
 
 interface TimelinePageProps { articles: NewsArticle[]; }
 
@@ -18,13 +21,15 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
   const timeline = useMemo(() => getTimeline(articles, id), [articles, id]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
+  const skipIds = timeline ? timeline.items.map(i => i.articleId) : [];
+  const topStories = useTopStories(articles, skipIds);
 
   if (!timeline) return <Navigate to="/" replace />;
 
   // Terbaru di ATAS, awal di bawah — biar timeline panjang nggak perlu scroll jauh buat lihat update terakhir
   const items = [...timeline.items].reverse();
   const latest = items[0];
-  const topStories = pickTopStories(articles, items.map(i => i.articleId));
+  const others = articles.filter(a => a.articleType !== 'deepdive' && !items.some(i => i.articleId === a.id)).slice(0, 5);
   const lastKey = latest.key;
   const firstKey = items[items.length - 1].key;
 
@@ -39,7 +44,7 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         {/* HERO PENUH */}
         <HeroCard
@@ -48,50 +53,57 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
           eyebrow={timeline.title}
           title={latest.title}
           summary={latest.summary}
-          cta="Baca Berita Terbaru →"
-          meta={`${dayLabel(latest.at) === 'Hari ini' ? 'Hari ini' : dayLabel(latest.at)} · ${formatClock(latest.at)}`}
+          cta="Baca Berita Terbaru"
+          articleId={latest.articleId}
+          meta={`${dayLabel(latest.at) === 'Hari ini' ? 'Hari ini' : dayLabel(latest.at)}, ${formatClock(latest.at)}`}
           backLabel="Beranda"
           onClick={() => navigate(`/news/${latest.articleId}`)}
         />
 
-        <div style={{ background: '#000', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
+        <div style={{ background: 'var(--bg)', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
           <div className="sp-container">
             <TopStoriesRow items={topStories} />
             <CategoryChips articles={articles} />
 
-            <ExploreTitle label={`Kronologi · ${items.length} update`} />
-            {groups.map(g => (
-              <div key={g.day} style={{ marginBottom: '28px' }}>
-                <div style={{ ...TX.title, fontSize: '15px', paddingBottom: '8px', marginBottom: '16px', borderBottom: '1px solid #1e1e1e' }}>{g.day}</div>
-                <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                  {g.list.map((it, idx) => {
-                    const isLast = it.key === lastKey;
-                    const lastInGroup = idx === g.list.length - 1;
-                    return (
-                      <li key={it.key} style={{ position: 'relative', padding: `0 0 ${lastInGroup ? 0 : 24}px 30px` }}>
-                        {!lastInGroup && <span style={{ position: 'absolute', left: '5px', top: '16px', bottom: '-2px', width: '1px', background: '#2a2a2a' }} />}
-                        <span style={{ position: 'absolute', left: 0, top: '4px', width: '11px', height: '11px', borderRadius: '50%', border: `1px solid ${isLast ? '#3dff8b' : '#777'}`, background: isLast ? '#3dff8b' : '#777', boxShadow: isLast ? '0 0 0 4px rgba(61,255,139,0.15)' : 'none', animation: isLast ? 'tn-pulse 2s ease-in-out infinite' : 'none' }} />
-                        <time style={{ ...TX.meta, ...TX.num, fontWeight: 500, display: 'block', color: isLast ? '#3dff8b' : UI.textDim, marginBottom: '4px' }}>{formatClock(it.at)}{isLast ? ' · Terbaru' : it.key === firstKey ? ' · Awal' : ''}</time>
-                        <div onClick={() => navigate(`/news/${it.articleId}`)} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', cursor: 'pointer' }}>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <span style={{ ...TX.meta, display: 'block', marginBottom: '4px' }}>{it.category}</span>
-                            <span style={{ ...TX.title, display: 'block' }}>{it.title}</span>
-                            <span style={{ ...TX.action, display: 'block', marginTop: '8px' }}>Baca artikel →</span>
+            <ExploreTitle label={`Kronologi, ${items.length} update`} />
+            <div style={{ fontFamily: UI.font, marginBottom: '32px' }}>
+              {groups.map((g, gi) => (
+                <div key={g.day}>
+                  <div className={gi ? 'tn-branch-day tn-branch-next' : 'tn-branch-day'}>
+                    <span style={{ position: 'relative', display: 'inline-block', fontSize: '13px', color: 'var(--bg)', background: 'var(--text)', borderRadius: '999px', padding: '8px 16px' }}>{g.day}</span>
+                  </div>
+                  {g.list.map((it, n) => (
+                    <div key={it.key} className={gi === groups.length - 1 && n === g.list.length - 1 ? 'tn-branch tn-branch-end' : 'tn-branch'}>
+                      <div onClick={() => navigate(`/news/${it.articleId}`)} role="link" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') navigate(`/news/${it.articleId}`); }} style={{ background: 'var(--surface)', borderRadius: '24px', overflow: 'hidden', cursor: 'pointer' }}>
+                        {it.imageUrl && <img src={it.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />}
+                        <div style={{ padding: '12px 14px 14px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: UI.textMute, marginBottom: '8px' }}>
+                            <span style={{ color: UI.text, background: 'var(--surface2)', borderRadius: '999px', padding: '5px 10px', fontVariantNumeric: 'tabular-nums' }}>{formatClock(it.at)}</span>
+                            <span>{it.key === lastKey ? 'Terbaru' : it.key === firstKey ? 'Awal' : it.category}</span>
+                            <span style={{ marginLeft: 'auto' }}><ViewsBadge articleId={it.articleId} /></span>
                           </div>
-                          {it.imageUrl && <img src={it.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={{ width: '88px', height: '66px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }} />}
+                          <div style={{ fontSize: '15px', lineHeight: 1.45, color: UI.text }}>{it.title}</div>
                         </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            ))}
-
-            <div style={{ marginTop: '36px' }}>
-              <TimelineCards articles={articles} excludeId={timeline.id} title="Timeline Lain" hours={24 * 365} inline />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
 
             <NewsletterStrip />
+
+            <div style={{ marginTop: '36px' }}>
+              <TimelineCards articles={articles} excludeId={timeline.id} title="Timeline Lain" inline />
+            </div>
+            {others.length > 0 && (
+              <>
+                <ExploreTitle label="Berita Lainnya" />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  {others.map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -99,9 +111,7 @@ const TimelinePage: React.FC<TimelinePageProps> = ({ articles }) => {
       <style>{`
         @keyframes tn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         .sp-container { max-width: 680px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 1024px) {
-          .ex-sec { font-size: 22px !important; }
-        }
+
       `}</style>
     </>
   );

@@ -6,7 +6,7 @@ import { buildTimeline, dayLabel, formatClock, TimelineItem } from '../services/
 interface StoryPageProps { stories: Story[]; articles: NewsArticle[]; }
 
 const m: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
-const mono: React.CSSProperties = { fontFamily: "'Share Tech Mono', monospace" };
+const mono: React.CSSProperties = { fontFamily: "'Montserrat', sans-serif" };
 
 type Filter = 'all' | 'article' | 'note';
 
@@ -56,7 +56,6 @@ const StoryPage: React.FC<StoryPageProps> = ({ stories, articles }) => {
           <div className="sp-container">
             <button type="button" onClick={() => navigate('/')} style={{ ...mono, background: 'none', border: 'none', padding: '4px 0', marginBottom: '14px', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#666', cursor: 'pointer' }}>← Beranda</button>
             <p style={{ ...mono, fontSize: '10px', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#888', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#00c853', animation: 'tn-pulse 2s ease-in-out infinite' }} />
               Lini masa{lastAt ? ` · diperbarui ${dayLabel(lastAt) === 'Hari ini' ? formatClock(lastAt) : dayLabel(lastAt)}` : ''}
             </p>
             <h1 className="sp-hero-title" style={{ ...m, fontSize: 'clamp(28px,8vw,52px)', fontWeight: 500, lineHeight: 1.08, letterSpacing: '-0.01em', color: '#000', margin: '0 0 12px', textTransform: 'uppercase' }}>{story.title}</h1>
@@ -136,10 +135,7 @@ const StoryPage: React.FC<StoryPageProps> = ({ stories, articles }) => {
       <style>{`
         @keyframes tn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         .sp-container { max-width: 680px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 1024px) {
-          .sp-hero-bg { padding-top: 130px !important; }
-          .sp-hero-title { font-size: 64px !important; }
-        }
+
       `}</style>
     </>
   );

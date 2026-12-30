@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
+import AutoMore from '../components/AutoMore';
 import ArticleFeed from '../components/ArticleFeed';
 import NewsCard from '../components/NewsCard';
 import HeroCard from '../components/HeroCard';
 import { TopStoriesRow, CategoryChips } from '../components/ExploreRows';
 import TimelineCards from '../components/TimelineCards';
+import { useTopStories } from '../services/topStories';
+import { ProductStrip, AdSlot } from '../components/Promo';
 import NewsletterStrip from '../components/NewsletterStrip';
 import { UI, TX } from '../theme';
 
@@ -48,13 +51,30 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
   const displayName = inCat[0]?.category || decodeURIComponent(categoryName || '').replace(/-/g, ' ');
 
   const hero = regular[0] || deepDives[0];
-  const topStories = regular.slice(1, 6);
+
+  // Judul halaman per kategori (dipakai Google). Kategori yang memang kosong tidak diindeks.
+  const reallyEmpty = articles.length > 0 && inCat.length === 0;
+  useEffect(() => {
+    const robots = document.querySelector('meta[name="robots"]');
+    const before = robots?.getAttribute('content') ?? null;
+    const desc = document.querySelector('meta[name="description"]');
+    const descBefore = desc?.getAttribute('content') ?? null;
+    document.title = `Berita ${displayName} - TelierNews`;
+    desc?.setAttribute('content', `Berita ${displayName} terbaru di TelierNews.`);
+    if (reallyEmpty) robots?.setAttribute('content', 'noindex, follow');
+    return () => {
+      document.title = 'TelierNews - Informasi Terpercaya';
+      if (before !== null) robots?.setAttribute('content', before);
+      if (descBefore !== null) desc?.setAttribute('content', descBefore);
+    };
+  }, [displayName, reallyEmpty]);
+  const topStories = useTopStories(regular, hero ? [hero.id] : [], 5);
   const feed = regular.slice(hero && regular[0] ? 1 : 0);
 
   return (
     <>
       <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-      <div style={{ background: '#000', minHeight: '100vh' }}>
+      <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
 
         {/* HERO PENUH */}
         {hero ? (
@@ -64,56 +84,54 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             eyebrow={hero.category}
             title={hero.title}
             summary={hero.summary}
-            cta="Baca Berita →"
-            meta={`${hero.author} · ${formatDate(hero.publishedAt)}`}
+            cta="Baca Berita"
+            articleId={hero.id}
+            meta={`${hero.author}, ${formatDate(hero.publishedAt)}`}
             backLabel="Beranda"
             onClick={() => navigate(`/news/${hero.id}`)}
           />
         ) : (
-          <div style={{ padding: '120px 20px 32px', textAlign: 'center' }}>
+          <div data-nosnippet="" style={{ padding: '120px 20px 32px', textAlign: 'center' }}>
             <p style={{ ...TX.desc, fontSize: '16px', margin: '0 0 14px' }}>Belum ada berita untuk kategori {displayName}.</p>
-            <button type="button" onClick={() => navigate('/')} style={{ fontFamily: UI.font, background: '#fff', color: '#000', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' }}>← Kembali ke Beranda</button>
+            <button type="button" onClick={() => navigate('/')} style={{ fontFamily: UI.font, background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '10px', padding: '12px 18px', fontSize: '15px', fontWeight: 600, cursor: 'pointer' }}>← Kembali ke Beranda</button>
           </div>
         )}
 
-        <div style={{ background: '#000', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
+        <div style={{ background: 'var(--bg)', padding: '8px 20px 80px', position: 'relative', zIndex: 2 }}>
           <div className="cat-container">
 
             {/* JELAJAHI: Top Stories, kategori lain, timeline yang sedang berkembang */}
             <TopStoriesRow items={topStories} showAll={false} />
             <CategoryChips articles={articles} skipKey={key} title="Jelajahi Kategori" />
+            <ProductStrip category={displayName} />
+            <AdSlot place={displayName} />
             <TimelineCards articles={articles} inline />
 
             {/* BERITA TERBARU kategori */}
-            <SecTitle label={`Berita Terbaru · ${displayName}`} right={regular.length > 0 ? `${regular.length} berita` : undefined} />
+            <SecTitle label={`Berita ${displayName}`} right={regular.length > 0 ? `${regular.length} berita` : undefined} />
             {feed.length === 0 ? (
-              <div style={{ padding: '40px 0 48px', textAlign: 'center', border: '1px dashed #1e1e1e', borderRadius: '12px' }}>
+              <div style={{ padding: '40px 0 48px', textAlign: 'center', background: 'var(--surface)', borderRadius: '24px', marginBottom: '32px' }}>
                 <p style={{ ...TX.desc, fontSize: '15px', margin: 0 }}>Belum ada berita lain di kategori ini.</p>
               </div>
             ) : (
               <>
-                <ArticleFeed items={feed.slice(0, limit)} />
-                {feed.length > limit && (
-                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: '10px' }}>
-                    <button type="button" onClick={() => setLimit(n => n + PAGE)} style={{ fontFamily: UI.font, background: 'transparent', color: UI.text, border: '1px solid #2a2a2a', borderRadius: '10px', padding: '13px 24px', fontSize: '15px', fontWeight: 500, cursor: 'pointer' }}>
-                      Muat lebih banyak ({feed.length - limit})
-                    </button>
-                  </div>
-                )}
+                <ArticleFeed items={feed.slice(0, 3)} />
+                <div style={{ margin: '20px 0 28px' }}><NewsletterStrip /></div>
+                <ArticleFeed items={feed.slice(3, limit)} />
+                {feed.length > limit && <AutoMore onMore={() => setLimit(n => n + PAGE)} />}
               </>
             )}
 
             {/* DEEP DIVE kategori */}
             {deepDives.length > 0 && (
               <div style={{ marginTop: '36px' }}>
-                <SecTitle label={`Deep Dive · ${displayName}`} right={`${deepDives.length} artikel`} />
+                <SecTitle label={`Deep Dive ${displayName}`} right={`${deepDives.length} artikel`} />
                 <div className="cat-dd">
                   {deepDives.map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}
                 </div>
               </div>
             )}
 
-            <NewsletterStrip />
           </div>
         </div>
       </div>
@@ -122,14 +140,9 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
         @keyframes tn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
         div::-webkit-scrollbar { display: none; }
         .cat-container { max-width: 600px; margin: 0 auto; width: 100%; box-sizing: border-box; }
-        @media (min-width: 640px) { .cat-container { max-width: 100%; } }
-        @media (min-width: 900px) {
-          .cat-dd { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); column-gap: 20px; align-items: start; }
-        }
-        @media (min-width: 1024px) {
-          .cat-sec { font-size: 22px !important; }
-          .ex-sec { font-size: 22px !important; }
-        }
+        @media (min-width: 640px) { .cat-container { max-width: 720px; } }
+
+
       `}</style>
     </>
   );

@@ -1,91 +1,50 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { UI, TX } from '../theme';
+import { UI } from '../theme';
+import BackPill from './BackPill';
+import { ViewsBadge } from './NewsCard';
 
-// Hero gambar PENUH: foto dari paling atas layar (di belakang header yang transparan),
-// ujung ke ujung tanpa kartu. Judul + deskripsi singkat berita terbaru menempel di atas gambar,
-// bagian bawahnya melengkung menyatu ke area hitam. Ada tombol kembali.
-// Dipakai di halaman Kategori, Deep Dive, dan News Timeline.
+// Pembuka halaman Kategori, Deep Dive, News Timeline, dan Newsletter:
+// foto penuh selebar layar, judul dan tombol di tengah-bawah foto.
 interface HeroCardProps {
   image?: string;
   alt?: string;
-  tags: string[];
+  tags?: string[];
   eyebrow?: string;
   title: string;
   summary?: string;
   cta: string;
   meta?: string;
+  articleId?: string;    // tampilkan ikon mata + jumlah pembaca
   backLabel?: string;
   onClick: () => void;
+  topGap?: boolean;      // beri jarak setinggi header
+  ctaActive?: boolean;   // tombol berubah gaya (mis. sudah "Diikuti")
 }
 
-const HeroCard: React.FC<HeroCardProps> = ({ image, alt, tags, eyebrow, title, summary, cta, meta, backLabel = 'Kembali', onClick }) => {
-  const navigate = useNavigate();
-  const goBack = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (window.history.length > 1) navigate(-1); else navigate('/');
-  };
-
-  return (
-    <>
-      <div className="hc" onClick={onClick} role="link" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') onClick(); }}>
-        {image && <img src={image} alt={alt || title} referrerPolicy="no-referrer" decoding="async" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
-        {/* peredup gambar: lapisan gelap biasa (lebih ringan daripada filter brightness) */}
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'rgba(0,0,0,0.3)' }} />
-        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.05) 3px,rgba(0,0,0,0.05) 4px)' }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top,rgba(0,0,0,0.92) 0%,rgba(0,0,0,0.4) 55%,rgba(0,0,0,0.1) 100%)' }} />
-
-        <button type="button" className="hc-back" onClick={goBack} aria-label="Kembali">
-          <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
-          <span style={{ ...TX.action, color: UI.text }}>{backLabel}</span>
-        </button>
-
-        <div className="hc-body">
-          <div className="hc-tags">
-            {tags.map(t => (
-              <span key={t} style={{ ...TX.tag, padding: '4px 10px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(0,0,0,0.7)', whiteSpace: 'nowrap' }}>{t}</span>
-            ))}
+const HeroCard: React.FC<HeroCardProps> = ({ image, alt, tags = [], title, summary, cta, meta, articleId, backLabel = 'Kembali', onClick, topGap = true, ctaActive }) => (
+  <div className="tn-hero" style={{ position: 'relative', maxWidth: '720px', margin: '0 auto 24px', paddingTop: topGap ? 'calc(64px + env(safe-area-inset-top, 0px))' : 0 }}>
+    <div className="tn-hero-media" style={{ position: 'relative', minHeight: 'min(72vh, 620px)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', textAlign: 'center', overflow: 'hidden', background: '#151515' }}>
+      {image && <img src={image} alt={alt || title} referrerPolicy="no-referrer" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.1) 75%)' }} />
+      <div style={{ position: 'absolute', top: '12px', left: '16px' }}><BackPill label={backLabel} overlay /></div>
+      <div style={{ position: 'relative', width: '100%', boxSizing: 'border-box', padding: '80px 24px 28px', fontFamily: UI.font, color: '#fff' }}>
+        {tags.length > 0 && (
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '12px' }}>
+            {tags.map(t => <span key={t} style={{ fontSize: '12px', padding: '6px 12px', borderRadius: '999px', background: 'rgba(0,0,0,0.6)' }}>{t}</span>)}
           </div>
-          {eyebrow && <span className="hc-eye" style={{ ...TX.meta }}>{eyebrow}</span>}
-          <h1 className="hc-title" style={{ fontFamily: UI.font, fontWeight: 600, lineHeight: 1.25, letterSpacing: '-0.01em', color: UI.text, margin: 0 }}>{title}</h1>
-          {summary && <p className="hc-sum" style={{ fontFamily: UI.font, color: UI.textSoft, lineHeight: 1.55, margin: 0 }}>{summary}</p>}
-          <div className="hc-foot">
-            <span style={{ fontFamily: UI.font, background: '#fff', color: '#000', fontSize: '14px', fontWeight: 600, padding: '10px 16px', borderRadius: '8px' }}>{cta}</span>
-            {meta && <span style={{ ...TX.meta }}>{meta}</span>}
+        )}
+        <h1 style={{ fontSize: '23px', lineHeight: 1.35, margin: '0 0 8px', display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{title}</h1>
+        {summary && <p style={{ fontSize: '14px', lineHeight: 1.6, color: 'rgba(255,255,255,0.8)', margin: '0 0 16px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{summary}</p>}
+        <button type="button" onClick={onClick} aria-pressed={ctaActive} style={{ fontFamily: UI.font, border: 'none', borderRadius: '999px', cursor: 'pointer', height: '46px', padding: '0 30px', fontSize: '14px', background: ctaActive ? 'rgba(255,255,255,0.22)' : '#fff', color: ctaActive ? '#fff' : '#111' }}>{cta}</button>
+        {(meta || articleId) && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '12px', color: 'rgba(255,255,255,0.7)', marginTop: '12px' }}>
+            {meta && <span>{meta}</span>}
+            {articleId && <ViewsBadge articleId={articleId} color="rgba(255,255,255,0.7)" />}
           </div>
-        </div>
-
-        {/* lengkung hitam di dasar gambar */}
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: '-1px', lineHeight: 0 }}>
-          <svg viewBox="0 0 1440 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style={{ display: 'block', width: '100%', height: '36px' }}>
-            <path d="M0,140 L0,35 L700,35 Q780,35 820,8 Q850,0 1440,0 L1440,140 Z" fill="#000" />
-          </svg>
-        </div>
+        )}
       </div>
-      <style>{`
-        .hc { --hh: 64px; --pad: 20px; position: relative; overflow: hidden; cursor: pointer; background: #111; width: 100%; box-sizing: border-box;
-              height: calc(var(--hh) + 56.25vw); min-height: 440px; max-height: 88vh; }
-        .hc-back { position: absolute; top: calc(var(--hh) + 6px); left: var(--pad); display: inline-flex; align-items: center; gap: 6px; color: #fff; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 8px 14px 8px 10px; cursor: pointer; min-height: 40px; }
-        .hc-body { position: absolute; left: var(--pad); right: var(--pad); bottom: 44px; display: flex; flex-direction: column; gap: 10px; }
-        .hc-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-        .hc-eye { display: none; }
-        .hc-title { font-size: clamp(24px, 6.5vw, 44px); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .hc-sum { font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 720px; }
-        .hc-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
-        @media (min-width: 768px) {
-          .hc { --hh: 80px; --pad: 40px; }
-          .hc-body { bottom: 52px; gap: 12px; }
-          .hc-eye { display: block; }
-          .hc-sum { font-size: 16px; -webkit-line-clamp: 3; }
-        }
-        @media (min-width: 1024px) {
-          .hc { --hh: 96px; --pad: 56px; }
-          .hc-body { bottom: 60px; gap: 14px; }
-          .hc-sum { font-size: 18px; }
-        }
-      `}</style>
-    </>
-  );
-};
+    </div>
+  </div>
+);
 
 export default HeroCard;

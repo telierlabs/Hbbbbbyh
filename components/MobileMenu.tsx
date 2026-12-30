@@ -1,10 +1,12 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useSwipeClose } from '../services/swipe';
 import { Link, useLocation } from 'react-router-dom';
 import { UI } from '../theme';
 
 interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
+  unread?: number;
 }
 
 const categories = [
@@ -20,20 +22,37 @@ const categories = [
 
 const menuItems = [
   { label: 'Home', path: '/' },
+  { label: 'Timeline', path: '/timeline' },
+  { label: 'Newsletter', path: '/newsletter' },
+  { label: 'Notifikasi', path: '/notifikasi' },
+  { label: 'Peta Dunia', path: '/world' },
+  { label: 'Jam Dunia', path: '/jam' },
   { label: 'About', path: '/about' },
   { label: 'Editorial', path: '/editorial' },
   { label: 'Contact', path: '/contact' },
+];
+
+const games = [
+  { label: 'Kuis Harian', path: '/quiz/harian' },
+  { label: 'Susun Kata', path: '/quiz/kata' },
+  { label: 'Urutkan Waktu', path: '/quiz/urut' },
+  { label: 'Cocokkan', path: '/quiz/cocok' },
+  { label: 'Tantangan Dunia', path: '/quiz' },
 ];
 
 const safeDecode = (s: string): string => {
   try { return decodeURIComponent(s); } catch { return s; }
 };
 
-const SLIDE = '0.22s';
+const SLIDE = '0.3s';
+const CURVE = 'cubic-bezier(.32,.72,0,1)';
 
-const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
+const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, unread = 0 }) => {
   const location = useLocation();
   const currentPath = safeDecode(location.pathname);
+
+  const panel = useRef<HTMLDivElement>(null);
+  useSwipeClose(panel, isOpen, onClose);
 
   // Tutup dengan tombol Escape saat menu terbuka
   useEffect(() => {
@@ -53,9 +72,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
           onClick={onClose}
           style={{
             position: 'fixed', inset: 0, zIndex: 190,
-            background: UI.scrim,
-            backdropFilter: UI.blur,
-            WebkitBackdropFilter: UI.blur,
+            background: 'rgba(0,0,0,0.5)',
             touchAction: 'none',
           }}
         />
@@ -63,22 +80,24 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
 
       {/* Panel transparan di atas scrim: latarnya tampak blur, tanpa blur kedua */}
       <div
+        ref={panel}
         aria-hidden={!isOpen}
         role="dialog"
         aria-label="Menu"
         style={{
           position: 'fixed', top: 0, right: 0, bottom: 0,
-          width: '88%', maxWidth: '380px',
+          width: '62%', minWidth: '240px', maxWidth: '320px',
           zIndex: 191,
-          background: UI.glassMenu,
+          background: 'var(--bg)',
           overflowY: 'auto',
           overscrollBehavior: 'contain',
           transform: isOpen ? 'translate3d(0,0,0)' : 'translate3d(100%,0,0)',
           visibility: isOpen ? 'visible' : 'hidden',
           willChange: 'transform',
+          touchAction: 'pan-y',
           transition: isOpen
-            ? `transform ${SLIDE} ease-out, visibility 0s linear 0s`
-            : `transform ${SLIDE} ease-in, visibility 0s linear ${SLIDE}`,
+            ? `transform ${SLIDE} ${CURVE}, visibility 0s linear 0s`
+            : `transform ${SLIDE} ${CURVE}, visibility 0s linear ${SLIDE}`,
           fontFamily: UI.font,
           color: UI.text,
           paddingBottom: 'calc(32px + env(safe-area-inset-bottom, 0px))',
@@ -107,6 +126,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
         </div>
 
         {/* MAIN NAV */}
+        <div style={{ padding: '4px 20px 12px' }}>
+          <Link to="/subscribe" onClick={onClose} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '48px', borderRadius: '999px', background: 'var(--text)', color: 'var(--bg)', fontSize: '15px', textDecoration: 'none' }}>Langganan</Link>
+        </div>
+
         <nav style={{ padding: '8px 20px 0' }}>
           {menuItems.map((item) => {
             const active = currentPath === item.path;
@@ -118,20 +141,24 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 aria-current={active ? 'page' : undefined}
                 style={{
                   display: 'flex', alignItems: 'center',
-                  minHeight: '54px', textDecoration: 'none',
+                  minHeight: '42px', textDecoration: 'none',
                 }}
               >
                 <span style={{
-                  fontSize: '20px', fontWeight: 500,
+                  fontSize: '17px', fontWeight: 500,
                   color: active ? UI.text : UI.textDim,
                   letterSpacing: '-0.01em',
                 }}>
                   {item.label}
                 </span>
+                {item.path === '/notifikasi' && unread > 0 && (
+                  <span style={{ marginLeft: 'auto', padding: '2px 10px', borderRadius: '999px', background: 'var(--text)', color: 'var(--bg)', fontSize: '12px' }}>{unread} baru</span>
+                )}
               </Link>
             );
           })}
         </nav>
+
 
         {/* CATEGORIES */}
         <div style={{ padding: '28px 20px 0' }}>
@@ -152,11 +179,11 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                 aria-current={active ? 'page' : undefined}
                 style={{
                   display: 'flex', alignItems: 'center',
-                  minHeight: '48px', textDecoration: 'none',
+                  minHeight: '42px', textDecoration: 'none',
                 }}
               >
                 <span style={{
-                  fontSize: '17px', fontWeight: 400,
+                  fontSize: '15px',
                   color: active ? UI.text : UI.textDim,
                 }}>
                   {label}
@@ -166,12 +193,33 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
           })}
         </div>
 
+        {/* DEEP DIVE per kategori */}
+        <div style={{ padding: '24px 20px 0' }}>
+          <p style={{ fontSize: '14px', fontWeight: 500, color: UI.textMute, margin: '0 0 4px' }}>Deep Dive</p>
+          {categories.map(label => (
+            <Link key={label} to={`/deep-dive?cat=${encodeURIComponent(label)}`} onClick={onClose}
+              style={{ display: 'flex', alignItems: 'center', minHeight: '42px', textDecoration: 'none' }}>
+              <span style={{ fontSize: '15px', color: location.pathname === '/deep-dive' && new URLSearchParams(location.search).get('cat') === label ? UI.text : UI.textDim }}>{label}</span>
+            </Link>
+          ))}
+        </div>
+
+        {/* GAME */}
+        <div style={{ padding: '24px 20px 0' }}>
+          <p style={{ fontSize: '14px', fontWeight: 500, color: UI.textMute, margin: '0 0 4px' }}>Game</p>
+          {games.map(g => (
+            <Link key={g.path} to={g.path} onClick={onClose} aria-current={currentPath === g.path ? 'page' : undefined} style={{ display: 'flex', alignItems: 'center', minHeight: '42px', textDecoration: 'none' }}>
+              <span style={{ fontSize: '15px', color: currentPath === g.path ? UI.text : UI.textDim }}>{g.label}</span>
+            </Link>
+          ))}
+        </div>
+
         {/* BOTTOM */}
         <p style={{
           margin: '32px 20px 0',
           fontSize: '13px', color: UI.textMute,
         }}>
-          © {new Date().getFullYear()} TelierNews · v2.0
+          © {new Date().getFullYear()} TelierNews
         </p>
       </div>
     </>

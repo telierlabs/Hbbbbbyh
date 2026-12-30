@@ -6,13 +6,17 @@ import {
   GoogleAuthProvider, OAuthProvider
 } from 'firebase/auth';
 import { auth } from '../services/firebase';
-import { isDarkPath, THEME, UI } from '../theme';
+import { UI } from '../theme';
+import { Person } from './NewsCard';
+import { useSwipeClose } from '../services/swipe';
+import { useTheme } from '../services/themeMode';
 import {
   BookmarkItem, fetchBookmarks, removeBookmark, subscribeToBookmarks
 } from '../services/articleService';
 
 interface HeaderProps {
   onMenuToggle: () => void;
+  unread?: number;
   onSearch: (query: string) => void;
 }
 
@@ -56,6 +60,9 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
     return () => { alive = false; window.removeEventListener('bookmarks-updated', load); };
   }, [userId]);
 
+  const panel = useRef<HTMLDivElement>(null);
+  const dismiss = useSwipeClose(panel, true, onClose, true);
+
   // Escape untuk menutup
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -79,7 +86,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
 
   return (
     <div
-      onClick={onClose}
+      onClick={dismiss}
       style={{
         position: 'fixed', inset: 0, zIndex: 200,
         background: UI.scrim,
@@ -89,24 +96,25 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
       }}
     >
       <div
+        ref={panel}
         role="dialog"
         aria-label="Bookmark"
         onClick={e => e.stopPropagation()}
         style={{
           position: 'absolute', top: 0, right: 0, bottom: 0,
-          width: '92%', maxWidth: '420px',
-          background: UI.glassSheet,
+          width: '100%', maxWidth: '480px',
+          background: 'var(--bg)',
           overflowY: 'auto', overscrollBehavior: 'contain',
           touchAction: 'pan-y',
           willChange: 'transform',
-          animation: 'tn-bm-in 0.22s ease-out',
+          animation: 'tn-bm-in 0.3s cubic-bezier(.32,.72,0,1)',
           fontFamily: UI.font, color: UI.text,
           paddingBottom: 'calc(40px + env(safe-area-inset-bottom, 0px))',
         }}
       >
         {/* TOP BAR */}
         <div style={{
-          position: 'sticky', top: 0, background: UI.glassBar, zIndex: 5,
+          position: 'sticky', top: 0, background: 'var(--bg)', zIndex: 5,
           padding: 'calc(env(safe-area-inset-top, 0px) + 8px) 20px 8px',
           minHeight: '64px',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -116,10 +124,10 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
           </span>
           <button
             type="button"
-            onClick={onClose}
+            onClick={dismiss}
             style={{
-              background: 'none', border: 'none', cursor: 'pointer',
-              minHeight: '44px', padding: '0 4px',
+              background: 'var(--surface)', border: 'none', cursor: 'pointer', borderRadius: '999px',
+              minHeight: '44px', padding: '0 20px',
               fontFamily: UI.font, fontSize: '16px', fontWeight: 500, color: UI.text,
             }}
           >
@@ -159,7 +167,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
                 onClick={() => onNavigate('/')}
                 style={{
                   marginTop: '24px', minHeight: '48px', padding: '0 24px',
-                  background: '#fff', color: '#000', border: 'none', borderRadius: '12px',
+                  background: 'var(--text)', color: 'var(--bg)', border: 'none', borderRadius: '999px',
                   fontFamily: UI.font, fontSize: '15px', fontWeight: 600, cursor: 'pointer',
                 }}
               >
@@ -172,58 +180,27 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
                 {items.length} artikel tersimpan
               </p>
 
-              {visible.map((bm) => (
-                <div
-                  key={bm.id}
-                  style={{
-                    display: 'flex', gap: '14px', alignItems: 'flex-start',
-                    padding: '14px 0',
-                  }}
-                >
-                  <img
-                    src={bm.imageUrl}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    width={76}
-                    height={76}
-                    onClick={() => onNavigate(`/news/${bm.id}`)}
-                    style={{
-                      width: '76px', height: '76px', borderRadius: '12px',
-                      objectFit: 'cover', flexShrink: 0, background: '#111', cursor: 'pointer',
-                    }}
-                  />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: '13px', fontWeight: 500, color: UI.textSoft, margin: '0 0 4px' }}>
-                      {bm.category}
-                    </p>
-                    <p
-                      onClick={() => onNavigate(`/news/${bm.id}`)}
-                      style={{
-                        fontSize: '16px', fontWeight: 500, color: UI.text, lineHeight: 1.35,
-                        margin: 0, cursor: 'pointer',
-                        display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-                      }}
-                    >
-                      {bm.title}
-                    </p>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '6px' }}>
-                      <span style={{ fontSize: '13px', color: UI.textMute }}>{formatDate(bm.publishedAt)}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(bm.id)}
-                        style={{
-                          background: 'none', border: 'none', cursor: 'pointer',
-                          minHeight: '40px', padding: '0 0 0 14px',
-                          fontFamily: UI.font, fontSize: '14px', fontWeight: 500, color: UI.danger,
-                        }}
-                      >
-                        Hapus
-                      </button>
-                    </div>
+              {Array.from(new Set(visible.map(b => b.category))).map(cat => (
+                <section key={cat} style={{ marginTop: '26px' }}>
+                  <h2 style={{ fontSize: '18px', margin: '0 0 12px', color: UI.text }}>{cat}</h2>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', borderRadius: '24px', overflow: 'hidden' }}>
+                    {visible.filter(b => b.category === cat).map(bm => (
+                      <article key={bm.id} style={{ background: 'var(--surface)', borderRadius: '6px', padding: '16px' }}>
+                        <div onClick={() => onNavigate(`/news/${bm.id}`)} style={{ display: 'flex', gap: '14px', cursor: 'pointer' }}>
+                          <img src={bm.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ width: '76px', height: '76px', borderRadius: '16px', objectFit: 'cover', flexShrink: 0 }} />
+                          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <div style={{ fontSize: '16px', lineHeight: 1.45, color: UI.text, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{bm.title}</div>
+                            <Person name={bm.author} />
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '12px' }}>
+                          <span style={{ fontSize: '14px', color: UI.textMute }}>{formatDate(bm.publishedAt)}</span>
+                          <button type="button" onClick={() => handleDelete(bm.id)} style={{ height: '40px', padding: '0 20px', borderRadius: '999px', border: 'none', background: 'var(--surface2)', color: UI.danger, fontFamily: UI.font, fontSize: '14px', cursor: 'pointer' }}>Hapus</button>
+                        </div>
+                      </article>
+                    ))}
                   </div>
-                </div>
+                </section>
               ))}
 
               {items.length > limit && (
@@ -250,7 +227,7 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
 /* ─────────────────────────────────────────────────────────────────────────────
    HEADER
 ───────────────────────────────────────────────────────────────────────────── */
-const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
+const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch, unread = 0 }) => {
   const location  = useLocation();
   const navigate  = useNavigate();
   const [userId,         setUserId]         = useState<string | null>(null);
@@ -275,36 +252,22 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
   // ── TEMA HEADER ───────────────────────────────────────────────────────────
   // isDark  : halaman latar hitam (home, shop, quiz, dll)  → icon putih
   // !isDark : halaman latar putih (detail artikel, about, dll) → icon hitam
-  const isDark = isDarkPath(location.pathname);
-  const T      = isDark ? THEME.dark : THEME.light;
-  const isTop  = !scrolled;
+  const { theme } = useTheme();
+  const isTop = !scrolled;
+  // Di puncak Beranda header berada di atas hero yang selalu terang.
+  const searchGlass = showSearch && !searchQuery.trim();
+  const overHero = location.pathname === '/' && isTop && (!showSearch || searchGlass);
+  const iconDark = overHero || theme === 'light';
+  const fg = iconDark ? '#111111' : '#f2f2f2';
+  const fgContrast = iconDark ? '#ffffff' : '#111111';
+  const logoDark = iconDark;
+  const glass = !overHero && !searchGlass && scrolled && !searchQuery.trim();
+  const headerBg = searchGlass ? 'transparent'
+    : overHero ? 'linear-gradient(to bottom, rgba(0,0,0,0.26) 0%, rgba(0,0,0,0.10) 55%, rgba(0,0,0,0) 100%)'
+    : glass ? (theme === 'dark' ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.55)') : 'var(--bg)';
 
-  // Icon: putih di halaman gelap, hitam di halaman terang
-  const iconDark = !isDark;
-  const fg           = iconDark ? '#111111' : '#ffffff';
-  const fgContrast   = iconDark ? '#ffffff' : '#111111';
-
-  // Logo: di halaman gelap (home, world, dll) posisi atas logo HITAM (di atas hero terang),
-  // jadi PUTIH hanya setelah scroll. Halaman terang: selalu hitam.
-  const logoDark = isDark ? isTop : true;
-
-  // Background header
-  let headerBg: string;
-  if (isDark) {
-    headerBg = isTop
-      ? 'linear-gradient(to bottom, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.28) 55%, rgba(0,0,0,0) 100%)'
-      : 'rgba(0,0,0,0.55)';
-  } else {
-    headerBg = isTop ? '#ffffff' : 'rgba(255,255,255,0.45)';
-  }
-  const blurOn = !isTop;
-  const blurFx = 'blur(22px) saturate(1.5)';
-
-  // Warna status bar HP (theme-color) disamakan dengan warna paling atas header
-  // supaya tidak ada garis/celah di PWA Android.
-  const statusColor = isAdminPage
-    ? '#ffffff'
-    : isDark ? '#000000' : '#ffffff';
+  // Warna status bar HP disamakan dengan latar halaman.
+  const statusColor = theme === 'dark' ? '#121212' : '#eef0f2';
 
   // Pencarian hanya bekerja di Beranda & Kategori. Di halaman lain, buka pencarian = pindah ke Beranda dulu.
   const isSearchable = location.pathname === '/' || location.pathname.startsWith('/category/');
@@ -464,6 +427,20 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
           backdrop-filter: brightness(0.7) sepia(0.2);
           -webkit-backdrop-filter: brightness(0.7) sepia(0.2);
         }
+        .tn-search-glass, .tn-search-glass.tn-hdr-input { background: rgba(255,255,255,0.68); color: #111; border-color: transparent; }
+        .tn-search-glass.tn-hdr-input::placeholder { color: rgba(0,0,0,0.55); }
+        .tn-search-glass.tn-hdr-input:focus { border-color: transparent; }
+        .tn-login { background: var(--bg); color: var(--text); }
+        .tn-login h2, .tn-login label { color: var(--text); font-size: 15px; text-transform: none; letter-spacing: 0; }
+        .tn-login h2 { font-size: 20px; }
+        .tn-login p, .tn-login span { color: var(--mute); background: transparent; }
+        #root .tn-login input, #root .tn-login button { border-radius: 999px; border: none; }
+        #root .tn-login input { background: var(--surface); color: var(--text); }
+        #root .tn-login button:not([type="submit"]) { background: var(--surface); color: var(--text); }
+        #root .tn-login button[type="submit"] { background: var(--text); color: var(--bg); }
+        #root .tn-login button svg + span, #root .tn-login button span { color: inherit; }
+        #root .tn-login .border-t { border: none; }
+        #root .tn-login .tn-guest { width: 100%; height: 46px; margin-top: -10px; font-size: 14px; }
         .tn-hdr-btn { color: var(--tn-hdr-fg); opacity: 0.9; transition: opacity 0.2s; }
         .tn-hdr-btn:hover { opacity: 1; }
         .tn-hdr-input {
@@ -478,7 +455,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
 
       {/* paddingTop = safe-area (notch / status bar PWA iOS). Background & blur header ikut menutup area itu. */}
       <header
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300${glass ? ' tn-glass' : ''}`}
         style={{
           '--tn-hdr-fg': fg,
           '--tn-hdr-input-bg': iconDark ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.10)',
@@ -486,50 +463,48 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
           '--tn-hdr-placeholder': iconDark ? 'rgba(0,0,0,0.40)' : 'rgba(255,255,255,0.50)',
           color: fg,
           background: headerBg,
-          backdropFilter: blurOn ? blurFx : 'none',
-          WebkitBackdropFilter: blurOn ? blurFx : 'none',
           border: 'none',
           paddingTop: 'env(safe-area-inset-top, 0px)',
         } as React.CSSProperties}
       >
-        <div className="w-full mx-auto px-6 md:px-10 lg:px-14 2xl:max-w-[2000px]">
-          <div className="flex justify-between items-center h-16 md:h-20 lg:h-24">
+        <div className="w-full max-w-[760px] mx-auto px-4">
+          <div className="flex justify-between items-center h-16">
             {showSearch ? (
               <div className="flex items-center gap-2 flex-1">
                 <input
                   autoFocus type="text" value={searchQuery}
                   onChange={handleSearchChange} placeholder="Cari berita..."
-                  className="tn-hdr-input flex-1 rounded-full px-5 py-2 lg:py-3 text-base"
+                  className={`tn-hdr-input flex-1 rounded-full px-5 py-2 text-base${searchGlass ? ' tn-glass tn-search-glass' : ''}`}
                 />
-                <button onClick={handleSearchToggle} className="tn-hdr-btn w-9 h-9 lg:w-11 lg:h-11 flex items-center justify-center">
-                  <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                <button onClick={handleSearchToggle} aria-label="Tutup pencarian" className={`tn-hdr-btn w-10 h-10 rounded-full flex items-center justify-center${searchGlass ? ' tn-glass tn-search-glass' : ''}`}>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
             ) : (
               <>
-                <Link to="/" className="hover:opacity-75 transition-opacity flex-shrink-0">
+                <Link to="/" className="hover:opacity-75 transition-opacity min-w-0 mr-2">
                   {/* Logo aslinya hitam transparan: dibalik jadi putih kalau latarnya gelap */}
                   <img
                     src="/IMG_20260220_144200.png" alt="TelierNews"
-                    className="h-10 md:h-12 lg:h-14 w-auto object-contain transition-[filter] duration-300"
+                    className="max-h-10 max-w-full h-auto object-contain transition-[filter] duration-300"
                     style={{ filter: logoDark ? 'none' : 'brightness(0) invert(1)' }}
                   />
                 </Link>
 
-                <div className="flex items-center space-x-1 lg:space-x-2">
+                <div className="flex items-center flex-shrink-0">
                   {isAdminPage ? (
                     isLoggedIn && (
-                      <button onClick={handleLogout} className="px-4 py-2 lg:px-5 lg:py-2.5 text-sm lg:text-base font-medium border border-red-500 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all">
+                      <button onClick={handleLogout} className="px-4 py-2 text-sm font-medium border border-red-500 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all">
                         Logout
                       </button>
                     )
                   ) : (
                     <>
                       {/* Search */}
-                      <button onClick={handleSearchToggle} aria-label="Cari" className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
-                        <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                      <button onClick={handleSearchToggle} aria-label="Cari" className="tn-hdr-btn w-10 h-11 flex items-center justify-center">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                       </button>
@@ -538,14 +513,14 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       <button
                         onClick={() => navigate('/shop')}
                         aria-label="Shop"
-                        className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center"
+                        className="tn-hdr-btn w-10 h-11 flex items-center justify-center"
                         title="Shop"
                         style={{ opacity: isShopPage ? 1 : undefined }}
                       >
                         <svg
                           width="22" height="22" fill="none" viewBox="0 0 24 24"
                           stroke="currentColor" strokeWidth={1.8}
-                          className="lg:w-6 lg:h-6"
+                          className="lg:w-6"
                         >
                           <path strokeLinecap="round" strokeLinejoin="round"
                             d="M16 11V7a4 4 0 00-8 0v4" />
@@ -558,9 +533,9 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       <button
                         onClick={() => setShowBookmarks(true)}
                         aria-label="Bookmark"
-                        className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center relative"
+                        className="tn-hdr-btn w-10 h-11 flex items-center justify-center relative"
                       >
-                        <svg className="w-5 h-5 lg:w-6 lg:h-6" fill={bmCount > 0 ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                        <svg className="w-5 h-5" fill={bmCount > 0 ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                         </svg>
                         {bmCount > 0 && (
@@ -578,17 +553,18 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                       </button>
 
                       {/* Profile */}
-                      <button onClick={handleProfileClick} aria-label="Profil" className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
-                        <svg className="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
+                      <button onClick={handleProfileClick} aria-label="Profil" className="tn-hdr-btn w-10 h-11 flex items-center justify-center">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                       </button>
 
                       {/* Menu */}
-                      <button onClick={onMenuToggle} aria-label="Menu" className="tn-hdr-btn w-11 h-11 lg:w-12 lg:h-12 flex items-center justify-center">
-                        <svg className="w-6 h-6 lg:w-7 lg:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                      <button onClick={onMenuToggle} aria-label={unread > 0 ? `Menu, ${unread} notifikasi baru` : 'Menu'} className="tn-hdr-btn relative w-10 h-11 flex items-center justify-center">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 17h16" />
                         </svg>
+                        {unread > 0 && <span aria-hidden="true" style={{ position: 'absolute', top: 3, right: 0, minWidth: 17, height: 17, padding: '0 4px', boxSizing: 'border-box', borderRadius: 999, background: '#e5484d', color: '#fff', fontSize: 10, lineHeight: '17px', textAlign: 'center' }}>{unread > 9 ? '9+' : unread}</span>}
                       </button>
                     </>
                   )}
@@ -612,7 +588,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
 
       {/* Night mode button */}
       {isNewsDetail && (
-        <div style={{ position: 'fixed', bottom: '80px', right: '20px', zIndex: 41, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ position: 'fixed', bottom: '82px', right: '16px', zIndex: 41, display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <button
             onClick={() => setNightMode(!nightMode)}
             title="Mode Malam"
@@ -634,8 +610,8 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
 
       {/* LOGIN POPUP */}
       {showLoginPopup && (
-        <div className="fixed inset-0 z-[210] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={closePopup}>
-          <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[210] bg-black/60 flex items-center justify-center p-4" onClick={closePopup}>
+          <div className="tn-login rounded-3xl p-7 max-w-md w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold">{isSignUp ? 'Daftar' : 'Login'} TelierNews</h2>
               <button onClick={closePopup} className="text-gray-400 hover:text-black text-2xl">×</button>
@@ -660,6 +636,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuToggle, onSearch }) => {
                 {loading ? 'Memproses...' : isSignUp ? 'Daftar Sekarang' : 'Login'}
               </button>
             </form>
+            <button type="button" onClick={() => { closePopup(); navigate('/profile'); }} className="tn-guest">Lihat profil tanpa login</button>
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200"></div></div>
               <div className="relative flex justify-center text-sm"><span className="px-4 bg-white text-gray-500">Atau</span></div>
