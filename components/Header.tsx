@@ -42,6 +42,8 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
   const [items, setItems] = useState<BookmarkItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState('');
 
   // Sumber data: login → listener realtime (hidup hanya selama panel terbuka),
   // belum login → baca penyimpanan lokal + dengar event 'bookmarks-updated'.
@@ -82,7 +84,10 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
     }
   };
 
-  const visible = items.slice(0, limit);
+  const cats = Array.from(new Set(items.map(b => b.category)));
+  const activeCat = cats.includes(cat) ? cat : '';
+  const found = items.filter(b => (!activeCat || b.category === activeCat) && `${b.title} ${b.author}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const visible = found.slice(0, limit);
 
   return (
     <div
@@ -179,6 +184,16 @@ const BookmarkPanel: React.FC<BookmarkPanelProps> = ({ userId, isLoggedIn, onClo
               <p style={{ fontSize: '15px', color: UI.textSoft, margin: '0 0 6px' }}>
                 {items.length} artikel tersimpan
               </p>
+
+              <input type="search" aria-label="Cari di bookmark" placeholder="Cari di bookmark..." value={q} onChange={e => setQ(e.target.value)}
+                style={{ width: '100%', boxSizing: 'border-box', marginTop: '10px', height: '46px', padding: '0 20px', borderRadius: '999px', border: 'none', outline: 'none', background: 'var(--surface)', color: 'var(--text)', fontSize: '16px', fontFamily: UI.font }} />
+              <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', marginTop: '10px', touchAction: 'pan-x' }}>
+                {['', ...cats].map(c => (
+                  <button key={c || 'all'} type="button" aria-pressed={activeCat === c} onClick={() => setCat(c)}
+                    style={{ flexShrink: 0, height: '38px', padding: '0 16px', borderRadius: '999px', border: 'none', cursor: 'pointer', fontSize: '14px', fontFamily: UI.font, background: activeCat === c ? 'var(--text)' : 'var(--surface)', color: activeCat === c ? 'var(--bg)' : 'var(--text)' }}>{c || 'Semua'}</button>
+                ))}
+              </div>
+              {found.length === 0 && <p style={{ fontSize: '15px', color: UI.textMute, textAlign: 'center', padding: '30px 0' }}>Tidak ada yang cocok</p>}
 
               {Array.from(new Set(visible.map(b => b.category))).map(cat => (
                 <section key={cat} style={{ marginTop: '26px' }}>

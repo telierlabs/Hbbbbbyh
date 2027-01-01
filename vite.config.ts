@@ -9,10 +9,6 @@ export default defineConfig({
   },
   plugins: [react()],
   define: {
-    'import.meta.env.GEM_KEY': JSON.stringify(process.env.GEM_KEY),
-    'import.meta.env.GEM_KEY2': JSON.stringify(process.env.GEM_KEY2),
-    'import.meta.env.GEM_KEY3': JSON.stringify(process.env.GEM_KEY3),
-    'import.meta.env.IMG_KEY': JSON.stringify(process.env.IMG_KEY),
     'import.meta.env.FB_API': JSON.stringify(process.env.FB_API),
     'import.meta.env.FB_AUTH': JSON.stringify(process.env.FB_AUTH),
     'import.meta.env.FB_PID': JSON.stringify(process.env.FB_PID),

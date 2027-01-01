@@ -1,3 +1,5 @@
+import SuggestTopic from '../components/SuggestTopic';
+import { useAuthorName } from '../services/author';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
@@ -24,6 +26,7 @@ const formatDate = (dateStr: string) => {
 };
 
 const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
+  const displayName = useAuthorName();
   const navigate = useNavigate();
   const [activeCat, setActiveCat] = useState<string>(ALL);
 
@@ -90,7 +93,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
             title={hero.title}
             summary={hero.summary}
             cta="Baca Deep Dive"
-            meta={`${hero.author}, ${formatDate(hero.publishedAt)}`}
+            meta={`${displayName(hero.author)}, ${formatDate(hero.publishedAt)}`}
             backLabel="Beranda"
             onClick={() => navigate(`/news/${hero.id}`)}
           />
@@ -108,6 +111,7 @@ const DeepDive: React.FC<DeepDiveProps> = ({ articles }) => {
               {/* JELAJAHI: Top Stories + timeline yang sedang berkembang */}
               <TopStoriesRow items={topStories} />
               <TimelineCards articles={articles} inline />
+              <SuggestTopic />
 
               {/* KATEGORI */}
               <div style={{ display: 'flex', alignItems: 'center', marginBottom: '14px' }}>

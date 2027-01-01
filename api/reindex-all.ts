@@ -17,7 +17,7 @@ const db = getFirestore();
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Proteksi sederhana pakai secret key di query, biar gak sembarangan dipanggil orang
-  if (req.query.key !== process.env.REINDEX_SECRET) {
+  if (!process.env.REINDEX_SECRET || req.query.key !== process.env.REINDEX_SECRET) {
     return res.status(403).json({ error: 'Forbidden' });
   }
 

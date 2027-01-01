@@ -14,11 +14,13 @@ import ArticleComments from '../components/ArticleComments';
 import { askAboutArticle, generateInsightPoints } from '../services/geminiService';
 import { incrementViews, subscribeToViews, formatViews } from '../services/articleService';
 import ImageViewer, { MediaItem } from '../components/ImageViewer';
+import Avatar from '../components/Avatar';
+import { useAuthor } from '../services/author';
 import { getArticleTimeline } from '../timeline';
 import DataBlockView, { isDataBlock, blockToText } from '../components/DataBlocks';
 import { TimelineChip, TimelineBox, TimelineNav } from '../components/TimelineBox';
 
-interface NewsDetailProps { articles: NewsArticle[]; }
+interface NewsDetailProps { articles: NewsArticle[]; feed?: NewsArticle[]; }
 
 interface ReadingPrefs { font: string; size: string; lh: string; }
 const defaultPrefs: ReadingPrefs = { font: 'lora', size: 'md', lh: 'normal' };
@@ -97,7 +99,7 @@ const googleImage = (url: string) => /res\.cloudinary\.com\/[^/]+\/image\/upload
   ? url.replace('/image/upload/', '/image/upload/c_lfill,g_auto,w_1600,h_900,f_jpg,q_auto/')
   : url;
 
-const updateOGTags = (article: NewsArticle) => {
+const updateOGTags = (article: NewsArticle, authorName: string) => {
   // URL kanonis tanpa query/hash — sama dengan yang dikirim server ke Googlebot
   const url = `${SITE_URL}/news/${article.id}`;
   document.title = `${article.title} - TelierNews`;
@@ -117,7 +119,7 @@ const updateOGTags = (article: NewsArticle) => {
     image: [googleImage(article.imageUrl)],
     datePublished: article.publishedAt,
     dateModified: article.updatedAt || article.publishedAt,
-    author: { '@type': 'Person', name: article.author, url: `${SITE_URL}/team` },
+    author: { '@type': 'Person', name: authorName, url: `${SITE_URL}/team` },
     publisher: {
       '@type': 'Organization',
       name: 'TelierNews',
@@ -199,7 +201,7 @@ const ArticleCarousel: React.FC<{
 };
 
 const AIInsight: React.FC<{ article: NewsArticle; fullText: string }> = ({ article, fullText }) => {
-  const [points, setPoints] = useState<string[]>(article.aiInsight || []);
+  const [points, setPoints] = useState<string[]>((article.aiInsight || []).slice(0, 3));
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(true);
   const loaded = useRef(false);
@@ -210,7 +212,7 @@ const AIInsight: React.FC<{ article: NewsArticle; fullText: string }> = ({ artic
       if (result && result.length > 0) setPoints(result);
       else throw new Error('insight kosong');
     } catch {
-      const sentences = fullText.split(/[.!?]+(?:\s+|$)/).filter(s => s.trim().length > 20).slice(0, 4);
+      const sentences = fullText.split(/[.!?]+(?:\s+|$)/).filter(s => s.trim().length > 20).slice(0, 3);
       setPoints(sentences.map(s => s.trim()));
     } finally { setLoading(false); }
   }, [article.title, fullText]);
@@ -269,7 +271,12 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
   const contentRef = useRef<HTMLDivElement>(null);
 
   const go = (i: number) => {
-    setIdx(Math.max(0, Math.min(pages.length - 1, i)));
+    const next = Math.max(0, Math.min(pages.length - 1, i));
+    if (next === idx) return;
+    setIdx(next);
+    // halaman baru dibaca dari atas
+    const el = contentRef.current;
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
   };
 
   const page = pages[Math.min(idx, pages.length - 1)] || pages[0];
@@ -281,9 +288,6 @@ const NovelPages: React.FC<{ pages: ArticlePage[]; prefs: ReadingPrefs; onOpenVi
             return (
               <div key={i} style={{ margin: '18px 0', borderRadius: '12px', overflow: 'hidden', cursor: 'pointer', position: 'relative' }} onClick={() => onOpenViewer(pageMediaItems, Math.max(0, mediaIdx))}>
                 <img src={block.content} alt={block.caption || ''} referrerPolicy="no-referrer" style={{ width: '100%', display: 'block', maxHeight: '400px', objectFit: 'cover' }} />
-                <div style={{ position: 'absolute', top: '8px', right: '8px', background: 'rgba(0,0,0,0.5)', borderRadius: '6px', padding: '4px 7px' }}>
-                  <svg width="9" height="9" fill="none" stroke="rgba(255,255,255,0.7)" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-                </div>
                 {block.caption && <p style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.1em', textAlign: 'center', marginTop: '8px' }}>{block.caption}</p>}
               </div>
             );
@@ -480,10 +484,11 @@ const ChatFullscreen: React.FC<{ article: NewsArticle; fullText: string; onClose
   );
 };
 
-const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
+const NewsDetail: React.FC<NewsDetailProps> = ({ articles, feed }) => {
   const desktop = useDesktop();
   const { id } = useParams<{ id: string }>();
   const article = articles.find(a => a.id === id);
+  const writer = useAuthor(article?.author || '');
   const [chatMode, setChatMode] = useState(false);
   const [relLimit, setRelLimit] = useState(8);
   const [views, setViews] = useState<number>(0);
@@ -491,11 +496,11 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
   const [prefs, setPrefs] = useState<ReadingPrefs>(loadPrefs);
   const [prefsOpen, setPrefsOpen] = useState(false);
 
+  useEffect(() => { window.scrollTo(0, 0); }, [id]);
   useEffect(() => {
-    window.scrollTo(0, 0);
-    if (article) updateOGTags(article);
+    if (article) updateOGTags(article, writer.name);
     return () => resetOGTags();
-  }, [id]);
+  }, [id, writer.name]);
 
   useEffect(() => { if (!id) return; incrementViews(id); const unsub = subscribeToViews(id, setViews); return () => unsub(); }, [id]);
 
@@ -511,7 +516,7 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
 
   const carouselItems: CarouselItem[] = article.carouselItems?.length ? article.carouselItems : [{ type: 'image', url: article.imageUrl }];
   const carouselMediaItems: MediaItem[] = carouselItems.map(c => ({ type: c.type, url: c.url, caption: c.caption }));
-  const others = articles.filter(a => a.id !== id);
+  const others = (feed || articles).filter(a => a.id !== id); // saran berita ikut filter Profil
   const ordered = [...others.filter(a => a.category === article.category), ...others.filter(a => a.category !== article.category)];
   const relatedArticles = ordered.slice(0, relLimit);
   const timeline = getArticleTimeline(articles, article);
@@ -535,9 +540,9 @@ const NewsDetail: React.FC<NewsDetailProps> = ({ articles }) => {
         <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Roboto+Slab:wght@300;400;600&display=swap" rel="stylesheet" />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '14px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', color: 'var(--text)', flexShrink: 0, textTransform: 'uppercase' }}>{article.author.charAt(0)}</div>
+          <Avatar name={writer.name} photo={writer.photo} size={44} />
           <div style={{ minWidth: 0, flex: 1 }}>
-            <p style={{ fontSize: '15px', color: 'var(--text)', margin: 0, textTransform: 'capitalize' }}>{article.author}</p>
+            <p style={{ fontSize: '15px', color: 'var(--text)', margin: 0, textTransform: 'capitalize' }}>{writer.name}</p>
             <p style={{ fontSize: '12px', color: 'var(--mute)', margin: '3px 0 0', lineHeight: 1.6 }}>
               <time dateTime={article.publishedAt}>{formatWIB(article.publishedAt)}</time>
               {article.updatedAt && Date.parse(article.updatedAt) - Date.parse(article.publishedAt) > 60000 && (

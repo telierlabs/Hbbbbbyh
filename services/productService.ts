@@ -43,11 +43,11 @@ export const PRODUCT_CATEGORIES = ['Semua', 'Gadget', 'Fashion', 'Lifestyle', 'B
 // Aturan Firestore supaya semua orang bisa melihat produk, tapi hanya admin yang bisa mengubah.
 export const PRODUCT_RULES = `match /products/{id} {
   allow read: if true;
-  allow write: if request.auth != null && request.auth.token.email == 'yatumnn@gmail.com';
+  allow write: if request.auth != null && request.auth.token.email == 'karmayuga33@gmail.com';
 }
 match /subscribers/{id} {
   allow create: if true;
-  allow read, delete: if request.auth != null && request.auth.token.email == 'yatumnn@gmail.com';
+  allow read, delete: if request.auth != null && request.auth.token.email == 'karmayuga33@gmail.com';
 }`;
 
 // Produk lama, dipakai hanya kalau database produk belum bisa dibaca

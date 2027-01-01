@@ -5,6 +5,9 @@ import {
 } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { db, auth } from '../services/firebase';
+import { ADMIN_EMAIL, useMe } from '../services/userService';
+import { useAuthorProfile } from '../services/author';
+import Avatar from './Avatar';
 
 interface Comment {
   id: string;
@@ -14,6 +17,9 @@ interface Comment {
   createdAt: Timestamp | null;
   uid: string | null;
   isAnon: boolean;
+  photo?: string;
+  plan?: string;
+  role?: string;
 }
 
 interface ArticleCommentsProps {
@@ -42,31 +48,14 @@ const getRelativeTime = (ts: Timestamp | null): string => {
 const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [text, setText] = useState('');
-  const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentUid, setCurrentUid] = useState<string | null>(null);
-  const [userDisplayName, setUserDisplayName] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [myCommentIds, setMyCommentIds] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem('tn_my_comments') || '[]'); } catch { return []; }
-  });
-
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setIsLoggedIn(true);
-        setCurrentUid(user.uid);
-        setUserDisplayName(user.displayName || user.email?.split('@')[0] || 'User');
-      } else {
-        setIsLoggedIn(false);
-        setCurrentUid(null);
-        setUserDisplayName(null);
-      }
-    });
-    return () => unsub();
-  }, []);
+  const me = useMe();
+  const writer = useAuthorProfile();
+  const isLoggedIn = !!me;
+  const isAdminUser = auth.currentUser?.email === ADMIN_EMAIL;
+  const [failed, setFailed] = useState('');
 
   useEffect(() => {
     const q = query(
@@ -80,31 +69,29 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
     return () => unsub();
   }, [articleId]);
 
-  const saveMyComment = (commentId: string) => {
-    const updated = [...myCommentIds, commentId];
-    setMyCommentIds(updated);
-    localStorage.setItem('tn_my_comments', JSON.stringify(updated));
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    setLoading(true);
+    setLoading(true); setFailed('');
     try {
-      const docRef = await addDoc(collection(db, 'comments'), {
+      // Tamu selalu "Anonim". Aturan Firestore menolak nama, foto, atau badge palsu.
+      await addDoc(collection(db, 'comments'), {
         articleId,
-        name: isLoggedIn ? userDisplayName : (name.trim() || 'Anonim'),
         text: text.trim(),
         createdAt: serverTimestamp(),
-        uid: isLoggedIn ? auth.currentUser?.uid : null,
-        isAnon: !isLoggedIn,
+        uid: me ? me.uid : null,
+        isAnon: !me,
+        name: me ? me.name.slice(0, 50) : 'Anonim',
+        ...(me?.photo?.startsWith('https://') ? { photo: me.photo } : {}),
+        ...(me?.plan === 'pro' || me?.plan === 'elite' ? { plan: me.plan } : {}),
+        ...(me && isAdminUser ? { role: 'penulis' } : {}),
       });
-      saveMyComment(docRef.id);
-      setText(''); setName('');
+      setText('');
       setSubmitted(true);
       setTimeout(() => setSubmitted(false), 3000);
     } catch (err) {
       console.error('Gagal kirim komentar:', err);
+      setFailed('Komentar gagal dikirim. Coba lagi.');
     } finally {
       setLoading(false);
     }
@@ -115,10 +102,6 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
     setDeletingId(commentId);
     try {
       await deleteDoc(doc(db, 'comments', commentId));
-      // Hapus juga dari localStorage
-      const updated = myCommentIds.filter(id => id !== commentId);
-      setMyCommentIds(updated);
-      localStorage.setItem('tn_my_comments', JSON.stringify(updated));
     } catch (err) {
       console.error('Gagal hapus:', err);
       alert('Gagal menghapus komentar.');
@@ -127,10 +110,11 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
     }
   };
 
-  const canDelete = (c: Comment) => {
-    if (myCommentIds.includes(c.id)) return true;
-    if (currentUid && c.uid === currentUid) return true;
-    return false;
+  const canDelete = (c: Comment) => isAdminUser || (!!me && c.uid === me.uid);
+  const shownAs = (c: Comment) => {
+    if (c.isAnon) return { name: 'Anonim', photo: '', badge: '' };
+    if (c.role === 'penulis') return { name: writer?.name || c.name, photo: writer?.photo || c.photo || '', badge: 'Penulis' };
+    return { name: c.name, photo: c.photo || '', badge: c.plan === 'elite' ? 'Elite' : c.plan === 'pro' ? 'Pro' : '' };
   };
 
   return (
@@ -149,15 +133,14 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
         </div>
       ) : (
         <div style={{ marginBottom: '28px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          {comments.map((c) => (
+          {comments.map((c) => { const who = shownAs(c); return (
             <div key={c.id} style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-              <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: 'var(--surface2)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px', fontWeight: 600, color: SUB }}>
-                {c.name?.charAt(0).toUpperCase() || '?'}
-              </div>
+              <Avatar name={who.name} photo={who.photo} size={38} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
-                    <span style={{ fontSize: '15px', fontWeight: 600, color: INK }}>{c.name || 'Anonim'}</span>
+                    <span style={{ fontSize: '15px', fontWeight: 600, color: INK }}>{who.name}</span>
+                    {who.badge && <span style={{ fontSize: '11px', padding: '2px 9px', borderRadius: '999px', background: who.badge === 'Elite' ? 'linear-gradient(120deg,#f5d77a,#c99a2e)' : who.badge === 'Pro' ? 'var(--surface2)' : 'var(--text)', color: who.badge === 'Elite' ? '#1c1400' : who.badge === 'Pro' ? 'var(--text)' : 'var(--bg)' }}>{who.badge}</span>}
                     <span style={{ fontSize: '13px', fontWeight: 500, color: FAINT }}>{getRelativeTime(c.createdAt)}</span>
                   </div>
                   {canDelete(c) && (
@@ -172,22 +155,17 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
                 </div>
               </div>
             </div>
-          ))}
+          ); })}
         </div>
       )}
 
       <form onSubmit={handleSubmit}>
         <div style={{ background: 'var(--surface)', borderRadius: '16px', padding: '16px', border: 'none' }}>
-          {!isLoggedIn && (
-            <input type="text" value={name} onChange={e => setName(e.target.value)}
-              placeholder="Nama kamu (opsional)" maxLength={40}
-              style={{ width: '100%', background: 'transparent', border: 'none', borderBottom: '1px solid var(--line)', padding: '0 0 10px', marginBottom: '12px', fontSize: '16px', color: 'var(--text)', outline: 'none', fontFamily: F }} />
-          )}
-          {isLoggedIn && (
-            <div style={{ fontSize: '14px', fontWeight: 500, color: SUB, marginBottom: '10px' }}>
-              Sebagai <span style={{ color: INK, fontWeight: 600 }}>{userDisplayName}</span>
-            </div>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', color: SUB, marginBottom: '12px' }}>
+            <Avatar name={me?.name || 'Anonim'} photo={me?.photo} size={28} />
+            <span>{isLoggedIn ? <>Sebagai <span style={{ color: INK }}>{me!.name}</span></> : 'Komentar sebagai Anonim'}</span>
+          </div>
+          {failed && <p role="alert" style={{ margin: '0 0 8px', fontSize: '13px', color: '#d62f2f' }}>{failed}</p>}
           <textarea value={text} onChange={e => setText(e.target.value)}
             placeholder="Tulis komentar atau pertanyaan..." maxLength={500} rows={3}
             style={{ width: '100%', background: 'transparent', border: 'none', resize: 'none', fontSize: '16px', color: 'var(--text)', outline: 'none', fontFamily: F, lineHeight: 1.6 }} />

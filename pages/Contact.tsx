@@ -19,6 +19,7 @@ const Contact: React.FC = () => (
           <span style={{ display: 'block', fontSize: 15, wordBreak: 'break-word' }}>{text}</span>
         </a>
       ))}
+      <div style={{ ...card, fontSize: 14, lineHeight: 1.7, color: UI.textDim }}>Untuk koreksi atau hak jawab, sertakan tautan artikel dan bukti pendukung. Untuk kerja sama atau iklan, sebutkan nama usaha, bentuk kerja sama, dan jadwal yang kamu mau.</div>
     </div>
   </Page>
 );

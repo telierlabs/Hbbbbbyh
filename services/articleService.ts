@@ -1,7 +1,8 @@
+import { callApi } from './api';
 import { 
   collection, addDoc, getDocs, deleteDoc, 
   doc, query, orderBy, updateDoc,
-  setDoc, increment, onSnapshot, getDoc
+  setDoc, onSnapshot, getDoc
 } from 'firebase/firestore';
 import { db } from './firebase';
 import { NewsArticle } from '../types';
@@ -94,15 +95,9 @@ export const deleteArticle = async (articleId: string): Promise<boolean> => {
 export const incrementViews = async (articleId: string): Promise<void> => {
   try {
     const sessionKey = `tn_viewed_${articleId}`;
-    if (sessionStorage.getItem(sessionKey)) return;
+    if (sessionStorage.getItem(sessionKey) || localStorage.getItem('admin_secret_code')) return;
     sessionStorage.setItem(sessionKey, '1');
-    const viewRef = doc(db, VIEWS_COLLECTION, articleId);
-    const day = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10); // tanggal WIB
-    try {
-      await setDoc(viewRef, { count: increment(1), days: { [day]: increment(1) } }, { merge: true });
-    } catch {
-      await setDoc(viewRef, { count: increment(1) }, { merge: true }); // aturan lama: hanya total
-    }
+    await callApi('/api/public', { type: 'view', aid: articleId });
   } catch (err) {
     console.warn('Views increment error:', err);
   }

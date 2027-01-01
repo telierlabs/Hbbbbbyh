@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { initializeApp, cert, getApps } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getAuth } from 'firebase-admin/auth';
 
 // Init Firebase Admin
 if (!getApps().length) {
@@ -12,11 +13,22 @@ if (!getApps().length) {
 const db = getFirestore();
 const messaging = getMessaging();
 
+// Hanya akun admin yang boleh memanggil
+const verifyApp = getApps().find(a => a.name === 'verify') || initializeApp({ projectId: process.env.FB_PID }, 'verify');
+const isAdmin = async (req: VercelRequest) => {
+  try {
+    const user = await getAuth(verifyApp).verifyIdToken(String(req.headers.authorization || '').replace('Bearer ', ''));
+    return !!user.email_verified && user.email?.toLowerCase() === (process.env.ADMIN_EMAIL || 'karmayuga33@gmail.com').toLowerCase();
+  } catch { return false; }
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Hanya POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+
+  if (!(await isAdmin(req))) return res.status(401).json({ error: 'Khusus admin' });
 
   const { title, body, articleId, imageUrl } = req.body;
 

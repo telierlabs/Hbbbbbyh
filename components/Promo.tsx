@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Product, Ad, fetchProducts, fetchAds, productShowsIn, rupiah, safeLink } from '../services/productService';
 import { UI } from '../theme';
+import { useMe } from '../services/userService';
+import { trackClick } from '../services/track';
 
 const label: React.CSSProperties = { display: 'block', fontSize: '11px', color: 'var(--mute)', margin: '0 0 8px' };
 
@@ -48,15 +50,16 @@ const RATIO: Record<string, string> = { tipis: '4 / 1', sedang: '16 / 9', kotak:
 
 // Iklan buatan sendiri, diatur dari Admin. place = 'home', 'artikel', atau nama kategori.
 export const AdSlot: React.FC<{ place: string; style?: React.CSSProperties }> = ({ place, style }) => {
+  const me = useMe();
   const [all, setAll] = useState<Ad[]>([]);
   useEffect(() => { fetchAds().then(setAll); }, []);
   const list = all.filter(a => a.active && safeLink(a.affiliateUrl) && a.placements.some(p => p.toLowerCase() === place.toLowerCase()));
-  if (list.length === 0) return null;
+  if (list.length === 0 || me?.plan === 'pro' || me?.plan === 'elite') return null; // pelanggan: tanpa banner iklan
   return (
     <div style={{ fontFamily: UI.font, margin: '0 0 24px', ...style }}>
       <span style={label}>Iklan</span>
       {list.map(a => (
-        <a key={a.id} href={a.affiliateUrl} target="_blank" rel="noopener noreferrer sponsored" aria-label={a.name}
+        <a key={a.id} href={a.affiliateUrl} target="_blank" rel="noopener noreferrer sponsored" aria-label={a.name} onClick={() => trackClick(a.id!)}
           style={{ display: 'block', marginBottom: '10px', maxWidth: a.size === 'kotak' ? '360px' : undefined, marginLeft: 'auto', marginRight: 'auto', aspectRatio: RATIO[a.size] || RATIO.sedang, borderRadius: '22px', overflow: 'hidden', background: 'var(--surface)' }}>
           <img src={a.image} alt={a.name} loading="lazy" referrerPolicy="no-referrer" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         </a>

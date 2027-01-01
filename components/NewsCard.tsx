@@ -21,18 +21,24 @@ const getRelativeTime = (dateStr: string): string => {
   return `${days} hari lalu`;
 };
 
+import Avatar from './Avatar';
+import { useAuthor } from '../services/author';
+
 const formatDate = (dateStr: string) => {
   const d = new Date(dateStr);
   const months = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGS','SEP','OKT','NOV','DES'];
   return `${d.getDate().toString().padStart(2,'0')} ${months[d.getMonth()]} ${d.getFullYear()}`;
 };
 
-export const Person: React.FC<{ name: string }> = ({ name }) => (
-  <span style={{ ...m, display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--mute)', minWidth: 0 }}>
-    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8} style={{ flexShrink: 0 }}><path strokeLinecap="round" d="M12 11a4 4 0 100-8 4 4 0 000 8zM5 21a7 7 0 0114 0" /></svg>
-    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
-  </span>
-);
+export const Person: React.FC<{ name: string }> = ({ name }) => {
+  const a = useAuthor(name);
+  return (
+    <span style={{ ...m, display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--mute)', minWidth: 0 }}>
+      <Avatar name={a.name} photo={a.photo} />
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.name}</span>
+    </span>
+  );
+};
 
 const Badge: React.FC<{ cat: string }> = ({ cat }) => (
   <span style={{ ...m, fontSize: '10px', color: '#fff', padding: '5px 10px', borderRadius: '999px', background: 'rgba(0,0,0,0.65)', display: 'inline-block', maxWidth: '100%', boxSizing: 'border-box', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
