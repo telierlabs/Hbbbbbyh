@@ -16,7 +16,7 @@ const note: React.CSSProperties = { fontSize: 13, color: UI.textDim, lineHeight:
 
 /* ── Kuis harian ── */
 interface Q { q: string; right: string; options: string[]; }
-const BANK: [string, string, string, string][] = [
+export const BANK: [string, string, string, string][] = [
   ['Apa ibukota Jepang?', 'Tokyo', 'Osaka', 'Kyoto'],
   ['Mata uang India adalah?', 'Rupee', 'Yen', 'Won'],
   ['Planet terdekat dari Matahari?', 'Merkurius', 'Venus', 'Mars'],
@@ -42,8 +42,10 @@ export const DailyQuiz: React.FC = () => {
 
   useEffect(() => {
     fetchByType('quiz').then(list => {
-      const mine = list.slice(0, 3).map(x => toQ([x.question, x.right, x.wrong1, x.wrong2]));
+      // 3 soal atau lebih dari admin: bergiliran tiap hari. Kurang dari itu: ditambah soal bawaan.
+      const own = list.map(x => toQ([x.question, x.right, x.wrong1, x.wrong2]));
       const start = Math.floor(Date.parse(todayKey()) / 86400000) * 3;
+      const mine = own.length >= 3 ? [0, 1, 2].map(n => own[(start + n) % own.length]) : [...own];
       for (let n = 0; mine.length < 3; n++) mine.push(toQ(BANK[(start + n) % BANK.length]));
       setQs(mine);
     });

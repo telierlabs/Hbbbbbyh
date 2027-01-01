@@ -58,7 +58,7 @@ const CountryNews: React.FC<CountryNewsProps> = ({ articles }) => {
       <p id="cn-news" style={{ ...m, fontSize: '13px', color: UI.textMute, margin: '16px 0 0', scrollMarginTop: '80px' }}>Khusus berita {country.name}: {regular.length} berita, {deepDives.length} deep dive</p>
 
       {inCountry.length === 0 && <p style={{ ...TX.desc, background: 'var(--surface)', borderRadius: '24px', padding: '28px 16px', textAlign: 'center' }}>Belum ada berita untuk {country.name}.</p>}
-      {top.length > 1 && (
+      {top.length > 0 && (
         <div style={{ marginTop: '28px' }}>
           <SecTitle label="Top News" />
           <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', scrollSnapType: 'x proximity' }}>

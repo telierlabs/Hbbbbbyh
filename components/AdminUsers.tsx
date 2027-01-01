@@ -12,12 +12,13 @@ const AdminUsers: React.FC = () => {
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Plan | ''>('');
-  const fail = (e: any) => setError(e?.code === 'permission-denied' ? 'Ditolak: pasang dulu aturan Firestore yang baru.' : 'Gagal memuat data user.');
-  useEffect(() => { listUsers().then(setUsers).catch(fail); }, []);
+  const fail = (e: any) => setError(e?.code === 'permission-denied' ? 'Ditolak: pasang dulu aturan Firestore yang baru.' : e?.message || 'Gagal memuat data user.');
+  const load = () => { setError(''); setUsers(null); listUsers().then(setUsers).catch(fail); };
+  useEffect(load, []);
 
   const change = async (u: Reader, plan: Plan) => {
     if ((u.plan || 'gratis') === plan || !window.confirm(`Ubah paket ${u.name} jadi ${plan}?`)) return;
-    try { await setPlan(u.uid, plan); setUsers(list => list!.map(x => (x.uid === u.uid ? { ...x, plan } : x))); } catch (e) { fail(e); }
+    try { await setPlan(u, plan); setUsers(list => list!.map(x => (x.uid === u.uid ? { ...x, plan } : x))); } catch (e) { fail(e); }
   };
 
   const all = users || [];
@@ -28,6 +29,7 @@ const AdminUsers: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+      <button type="button" style={{ ...pill(false), alignSelf: 'flex-end' }} onClick={load}>Muat ulang</button>
       {error && <div style={box}>{error}</div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
         {[['Akun', all.length], ['Aktif 7 hari', active], ['Tidak aktif', all.length - active], ['Gratis', count('gratis')], ['Pro', count('pro')], ['Elite', count('elite')]].map(([l, n]) => (
@@ -40,7 +42,7 @@ const AdminUsers: React.FC = () => {
         {PLANS.map(([v, l]) => <button key={v} type="button" style={pill(filter === v)} onClick={() => setFilter(v)}>{l}</button>)}
       </div>
       {!users && !error && <div style={box}>Memuat...</div>}
-      {users && shown.length === 0 && <div style={{ ...box, fontSize: '13px', color: 'var(--mute)' }}>Belum ada. Akun tercatat saat pembaca login setelah pembaruan ini.</div>}
+      {users && shown.length === 0 && <div style={{ ...box, fontSize: '13px', color: 'var(--mute)' }}>Tidak ada akun yang cocok.</div>}
       {shown.map(u => (
         <div key={u.uid} style={box}>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>

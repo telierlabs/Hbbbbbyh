@@ -79,13 +79,15 @@ const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch, notif 
         </>
       )}
       {/* Banner disembunyikan saat menu hamburger terbuka supaya tidak menimpa menu */}
-      <NotificationBanner hidden={menuOpen} />
+      <NotificationBanner hidden={menuOpen || isAdminPath(location.pathname)} />
     </>
   );
 });
 
 // Alamat satu kata yang bukan halaman situs = halaman admin
 const PAGES = ['about', 'careers', 'category', 'contact', 'cookies', 'deep-dive', 'editorial', 'help', 'instagram', 'jam', 'login', 'news', 'newsletter', 'notifikasi', 'opini', 'privacy', 'profile', 'quiz', 'shop', 'subscribe', 'team', 'terms', 'tiktok', 'timeline', 'top-stories', 'world'];
+
+const isAdminPath = (path: string) => /^\/[^/]+\/?$/.test(path) && !PAGES.includes(path.split('/')[1]);
 
 const AppContent = () => {
   // `location` di sini = halaman yang sedang tampil (ganti lewat crossfade)
@@ -101,7 +103,7 @@ const AppContent = () => {
   }, [location.pathname]);
 
   const isHomePage   = location.pathname === '/';
-  const isAdminArea  = /^\/[^/]+\/?$/.test(location.pathname) && !PAGES.includes(location.pathname.split('/')[1]);
+  const isAdminArea  = isAdminPath(location.pathname);
   const isNewsDetail = location.pathname.startsWith('/news/');
   const isInstagram  = location.pathname === '/instagram';
   const isTikTok     = location.pathname === '/tiktok';

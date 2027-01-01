@@ -1,3 +1,4 @@
+import { useTopStories } from '../services/topStories';
 import { ViewsBadge } from '../components/NewsCard';
 import BackPill from '../components/BackPill';
 import React from 'react';
@@ -22,8 +23,7 @@ const getRelativeTime = (dateStr: string): string => {
 
 // Halaman "Lihat Semua" dari Top Stories — dibuka lewat link di Home.tsx
 const TopStoriesPage: React.FC<TopStoriesPageProps> = ({ articles }) => {
-  // Artikel pertama (index 0) dipakai sebagai hero di Home, jadi di sini mulai dari index 1
-  const items = articles.slice(1);
+  const items = useTopStories(articles, [], 50);
 
   return (
     <div className="tn-wide" style={{ maxWidth: '720px', margin: '0 auto', padding: '24px 20px 80px', background: 'var(--bg)', minHeight: '100vh' }}>

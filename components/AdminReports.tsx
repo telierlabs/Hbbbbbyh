@@ -36,14 +36,15 @@ const AdminReports: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
   const [data, setData] = useState<{ view: View; value: any } | null>(null);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     let dead = false;
     setData(null); setError(''); setCopied(false);
     LOAD[view]().then(value => { if (!dead) setData({ view, value }); })
-      .catch(e => { if (!dead) setError(e?.code === 'permission-denied' ? 'Ditolak: pasang dulu aturan Firestore yang baru.' : 'Gagal memuat.'); });
+      .catch(e => { if (!dead) setError(e?.code === 'permission-denied' ? 'Ditolak: pasang dulu aturan Firestore yang baru.' : e?.message || 'Gagal memuat.'); });
     return () => { dead = true; };
-  }, [view]);
+  }, [view, tick]);
 
   const remove = async (col: string, id: string) => {
     if (!window.confirm('Hapus data ini?')) return;
@@ -161,6 +162,7 @@ const AdminReports: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
       <div style={{ display: 'flex', gap: '6px', overflowX: 'auto' }}>
         {VIEWS.map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} style={pill(view === k)} onClick={() => setView(k)}>{l}</button>)}
       </div>
+      <button type="button" style={{ ...pill(false), alignSelf: 'flex-end' }} onClick={() => setTick(t => t + 1)}>Muat ulang</button>
       {error ? <div style={{ ...box, ...mute }}>{error}</div> : data?.view === view ? render(data.value) : <div style={{ ...box, ...mute }}>Memuat...</div>}
     </div>
   );
