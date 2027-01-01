@@ -14,8 +14,10 @@ interface ImageViewerProps {
 
 const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClose }) => {
   const [idx, setIdx] = useState(startIndex);
-  const [zoomed, setZoomed] = useState(false);
-  const [scale, setScale] = useState(1);
+  // Zoom hanya dengan cubit dua jari (tanpa ikon zoom, tanpa ketuk). Saat diperbesar, satu jari menggeser foto.
+  const [z, setZ] = useState({ s: 1, x: 0, y: 0 });
+  const zoomed = z.s > 1.01;
+  const pinch = useRef({ d: 0, s: 1, px: 0, py: 0, x: 0, y: 0, multi: false });
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
 
@@ -66,9 +68,40 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
     return () => window.removeEventListener('keydown', handleKey);
   }, [idx]);
 
+  const reset = () => setZ({ s: 1, x: 0, y: 0 });
+  const dist = (t: React.TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const onStart = (e: React.TouchEvent) => {
+    const p = pinch.current, t = e.touches[0];
+    if (e.touches.length === 1) { p.multi = false; touchStartX.current = t.clientX; touchStartY.current = t.clientY; }
+    if (current.type !== 'image') return;
+    if (e.touches.length === 2) { p.multi = true; p.d = dist(e.touches); p.s = z.s; }
+    p.px = t.clientX; p.py = t.clientY; p.x = z.x; p.y = z.y;
+  };
+  const onMove = (e: React.TouchEvent) => {
+    if (current.type !== 'image') return;
+    const p = pinch.current, t = e.touches[0];
+    const limit = (v: number, s: number, size: number) => Math.max(-size * (s - 1) / 2, Math.min(size * (s - 1) / 2, v));
+    const w = e.currentTarget.clientWidth, h = e.currentTarget.clientHeight;
+    if (e.touches.length === 2 && p.d) {
+      const s = Math.max(1, Math.min(5, p.s * dist(e.touches) / p.d));
+      setZ(o => ({ s, x: limit(o.x, s, w), y: limit(o.y, s, h) }));
+    } else if (zoomed) {
+      const dx = t.clientX - p.px, dy = t.clientY - p.py;
+      setZ(o => ({ s: o.s, x: limit(p.x + dx, o.s, w), y: limit(p.y + dy, o.s, h) }));
+    }
+  };
+  const onEnd = (e: React.TouchEvent) => {
+    const p = pinch.current;
+    if (e.touches.length === 1) { p.px = e.touches[0].clientX; p.py = e.touches[0].clientY; p.x = z.x; p.y = z.y; return; }
+    if (p.multi || zoomed) { if (z.s <= 1.01) reset(); return; }
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
+    if (Math.abs(dx) > 50 && Math.abs(dy) < 80) go(dx < 0 ? 1 : -1);
+    else if (dy > 100 && Math.abs(dx) < 50) close();
+  };
+
   const go = (dir: number) => {
-    setZoomed(false);
-    setScale(1);
+    reset();
     setIdx(prev => Math.max(0, Math.min(items.length - 1, prev + dir)));
   };
 
@@ -80,7 +113,7 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
         display: 'flex', flexDirection: 'column',
         animation: 'iv-in 0.2s ease',
       }}
-      onClick={() => { if (!zoomed) close(); }}
+      onClick={e => { e.stopPropagation(); if (!zoomed) close(); }}
     >
       <style>{`
         @keyframes iv-in { from{opacity:0} to{opacity:1} }
@@ -105,18 +138,6 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
           )}
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          {/* Zoom toggle — hanya untuk gambar */}
-          {current.type === 'image' && (
-            <button
-              onClick={() => { setZoomed(!zoomed); setScale(zoomed ? 1 : 2); }}
-              style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-            >
-              {zoomed
-                ? <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7"/></svg>
-                : <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
-              }
-            </button>
-          )}
           <button type="button" aria-label="Unduh" onClick={download}
             style={{ height: '36px', padding: '0 16px', borderRadius: '999px', background: '#fff', border: 'none', color: '#111', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontFamily: "'Montserrat', sans-serif" }}>
             <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
@@ -133,15 +154,11 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
 
       {/* MEDIA */}
       <div
-        style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' }}
+        style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative', touchAction: 'none' }}
         onClick={e => e.stopPropagation()}
-        onTouchStart={e => { touchStartX.current = e.touches[0].clientX; touchStartY.current = e.touches[0].clientY; }}
-        onTouchEnd={e => {
-          const dx = e.changedTouches[0].clientX - touchStartX.current;
-          const dy = Math.abs(e.changedTouches[0].clientY - touchStartY.current);
-          if (Math.abs(dx) > 50 && dy < 80 && !zoomed) go(dx < 0 ? 1 : -1);
-          if (dy > 100 && Math.abs(dx) < 50) close();
-        }}
+        onTouchStart={onStart}
+        onTouchMove={onMove}
+        onTouchEnd={onEnd}
       >
         {current.type === 'image' ? (
           <img
@@ -149,14 +166,11 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
             src={current.url}
             alt={current.caption || ''}
             referrerPolicy="no-referrer"
-            onClick={() => { setZoomed(!zoomed); setScale(zoomed ? 1 : 2); }}
+            draggable={false}
             style={{
               maxWidth: '100%', maxHeight: '100%',
               objectFit: 'contain',
-              transform: `scale(${scale})`,
-              transition: 'transform 0.3s cubic-bezier(0.4,0,0.2,1)',
-              cursor: zoomed ? 'zoom-out' : 'zoom-in',
-              animation: 'iv-img 0.2s ease',
+              transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})`,
               userSelect: 'none',
             }}
           />
@@ -198,7 +212,7 @@ const ImageViewer: React.FC<ImageViewerProps> = ({ items, startIndex = 0, onClos
       {items.length > 1 && (
         <div style={{ display: 'flex', justifyContent: 'center', gap: '5px', padding: '14px 0', flexShrink: 0 }} onClick={e => e.stopPropagation()}>
           {items.map((_, i) => (
-            <div key={i} onClick={() => { setIdx(i); setZoomed(false); setScale(1); }}
+            <div key={i} onClick={() => { setIdx(i); reset(); }}
               style={{ width: i === idx ? '16px' : '5px', height: '5px', borderRadius: i === idx ? '3px' : '50%', background: i === idx ? '#fff' : 'rgba(255,255,255,0.2)', transition: 'all 0.2s', cursor: 'pointer' }} />
           ))}
         </div>

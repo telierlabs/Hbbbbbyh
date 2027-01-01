@@ -40,15 +40,8 @@ export const productShowsIn = (p: Product, category: string) =>
 const COL = 'products';
 export const PRODUCT_CATEGORIES = ['Semua', 'Gadget', 'Fashion', 'Lifestyle', 'Buku', 'AI Tools', 'Sport'];
 
-// Aturan Firestore supaya semua orang bisa melihat produk, tapi hanya admin yang bisa mengubah.
-export const PRODUCT_RULES = `match /products/{id} {
-  allow read: if true;
-  allow write: if request.auth != null && request.auth.token.email == 'yatumnn@gmail.com';
-}
-match /subscribers/{id} {
-  allow create: if true;
-  allow read, delete: if request.auth != null && request.auth.token.email == 'yatumnn@gmail.com';
-}`;
+// Pesan bantuan di Admin. Aturan lengkapnya sengaja tidak disimpan di kode.
+export const PRODUCT_RULES = 'Pasang aturan Firestore yang terbaru (ganti seluruh isi tab Rules, lalu Publish).';
 
 // Produk lama, dipakai hanya kalau database produk belum bisa dibaca
 export const OLD_PRODUCT: Omit<Product, 'id'> = {

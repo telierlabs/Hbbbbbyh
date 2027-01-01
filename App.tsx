@@ -22,7 +22,7 @@ import Quiz from './pages/Quiz';
 import Category from './pages/Category';
 import TimelinePage from './pages/Timeline';
 import Admin from './pages/Admin';
-import AdminLogin from './pages/AdminLogin';
+import AdminGate from './pages/AdminLogin';
 import Login from './pages/Login';
 import Profile from './pages/Profile';
 import Subscribe from './pages/Subscribe';
@@ -42,6 +42,10 @@ import ProductPage from './pages/Product';
 import Opini from './pages/Opini';
 import { NewsArticle } from './types';
 import { fetchArticles, addArticle, deleteArticle, updateArticle } from './services/articleService';
+import { useTopicArticles } from './services/topics';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from './services/firebase';
+import { syncUser } from './services/userService';
 import PageTracker from './components/PageTracker';
 import { isDarkPath } from './theme';
 import { useTheme } from './services/themeMode';
@@ -80,12 +84,16 @@ const ChromeLayer = React.memo<ChromeLayerProps>(({ showChrome, onSearch, notif 
   );
 });
 
+// Alamat satu kata yang bukan halaman situs = halaman admin
+const PAGES = ['about', 'careers', 'category', 'contact', 'cookies', 'deep-dive', 'editorial', 'help', 'instagram', 'jam', 'login', 'news', 'newsletter', 'notifikasi', 'opini', 'privacy', 'profile', 'quiz', 'shop', 'subscribe', 'team', 'terms', 'tiktok', 'timeline', 'top-stories', 'world'];
+
 const AppContent = () => {
   // `location` di sini = halaman yang sedang tampil (ganti lewat crossfade)
   const [articles,     setArticles]     = useState<NewsArticle[]>([]);
   const [loading,      setLoading]      = useState(true);
   const [searchQuery,  setSearchQuery]  = useState('');
   const location = useSmoothLocation();
+  const feed = useTopicArticles(articles); // mengikuti filter kategori di Profil
   const notif = useNotifications(articles, location.pathname);
   useEffect(() => {
     const id = location.pathname.match(/^\/news\/([^/]+)/)?.[1];
@@ -93,6 +101,7 @@ const AppContent = () => {
   }, [location.pathname]);
 
   const isHomePage   = location.pathname === '/';
+  const isAdminArea  = /^\/[^/]+\/?$/.test(location.pathname) && !PAGES.includes(location.pathname.split('/')[1]);
   const isNewsDetail = location.pathname.startsWith('/news/');
   const isInstagram  = location.pathname === '/instagram';
   const isTikTok     = location.pathname === '/tiktok';
@@ -108,6 +117,7 @@ const AppContent = () => {
   const isSearching  = searchQuery.trim().length > 0;
 
   useEffect(() => { loadArticles(); }, []);
+  useEffect(() => onAuthStateChanged(auth, u => { if (u) syncUser(u); }), []);
   useEffect(() => { setSearchQuery(''); }, [location.pathname]);
   useEffect(() => () => stopSpeech(), [location.pathname]);
 
@@ -160,10 +170,10 @@ const AppContent = () => {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)', color: 'var(--text)' }}>
-      <PageTracker articles={articles} />
-      <ChromeLayer showChrome={!isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} notif={notif} />
+      {!isAdminArea && <PageTracker articles={articles} />}
+      <ChromeLayer showChrome={!isAdminArea && !isInstagram && !isTikTok && !isShop && !isProfile} onSearch={setSearchQuery} notif={notif} />
 
-      <main className={`flex-grow ${isDarkPage ? 'tn-dark' : 'tn-light'} ${isSearching || (!isHomePage && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
+      <main className={`flex-grow ${isDarkPage ? 'tn-dark' : 'tn-light'} ${isSearching || (!isHomePage && !isAdminArea && !isDeepDive && !isWorld && !isQuiz && !isCategory && !isTimeline && !isInstagram && !isTikTok && !isShop && !isProfile) ? headerOffset : ''}`}>
         <div key={location.pathname} className="tn-page">
         {/* Database gagal dimuat: jangan tampilkan "berita tidak ditemukan" / "belum ada berita" */}
         {articles.length === 0 && (isHomePage || isCategory || isNewsDetail) ? (
@@ -173,29 +183,29 @@ const AppContent = () => {
           </div>
         ) : (
         <Routes location={location}>
-          <Route path="/"                element={<Home articles={articles} searchQuery={searchQuery} />} />
+          <Route path="/"                element={<Home articles={feed} searchQuery={searchQuery} />} />
           {/* Kategori punya halaman sendiri; kalau sedang search, tetap pakai hasil pencarian di Home */}
           <Route path="/category/:categoryName" element={searchQuery.trim() ? <Home articles={articles} searchQuery={searchQuery} /> : <Category articles={articles} />} />
-          <Route path="/news/:id"        element={<NewsDetail articles={articles} />} />
-          <Route path="/top-stories"     element={<TopStoriesPage articles={articles} />} />
-          <Route path="/deep-dive"       element={<DeepDive articles={articles} />} />
-          <Route path="/world"           element={<World articles={articles} />} />
-          <Route path="/world/:countryCode" element={<CountryNews articles={articles} />} />
+          <Route path="/news/:id"        element={<NewsDetail articles={articles} feed={feed} />} />
+          <Route path="/top-stories"     element={<TopStoriesPage articles={feed} />} />
+          <Route path="/deep-dive"       element={<DeepDive articles={feed} />} />
+          <Route path="/world"           element={<World articles={feed} />} />
+          <Route path="/world/:countryCode" element={<CountryNews articles={feed} />} />
           <Route path="/timeline/:id"    element={<TimelinePage articles={articles} />} />
           <Route path="/quiz"            element={<Quiz />} />
           <Route path="/jam"             element={<Clock />} />
           <Route path="/notifikasi"      element={<Notifications items={notif.items} markRead={notif.markRead} />} />
           <Route path="/quiz/:kind"      element={<Quiz />} />
-          <Route path="/instagram"       element={<Instagram articles={articles} />} />
-          <Route path="/tiktok"          element={<TikTok articles={articles} />} />
+          <Route path="/instagram"       element={<Instagram articles={feed} />} />
+          <Route path="/tiktok"          element={<TikTok articles={feed} />} />
           <Route path="/shop"            element={<Shop />} />
           <Route path="/shop/:id"        element={<ProductPage />} />
           <Route path="/opini"           element={<Opini />} />
           <Route path="/login"           element={<Login />} />
           <Route path="/profile"         element={<Profile />} />
-          <Route path="/newsletter"      element={<Newsletter articles={articles} />} />
-          <Route path="/newsletter/:topic" element={<Newsletter articles={articles} />} />
-          <Route path="/timeline"        element={<Timelines articles={articles} />} />
+          <Route path="/newsletter"      element={<Newsletter articles={feed} />} />
+          <Route path="/newsletter/:topic" element={<Newsletter articles={feed} />} />
+          <Route path="/timeline"        element={<Timelines articles={feed} />} />
           <Route path="/subscribe"       element={<Subscribe />} />
           <Route path="/about"           element={<About />} />
           <Route path="/editorial"       element={<Editorial />} />
@@ -206,15 +216,15 @@ const AppContent = () => {
           <Route path="/contact"         element={<Contact />} />
           <Route path="/careers"         element={<Careers />} />
           <Route path="/team"            element={<Team />} />
-          <Route path="/admin"           element={<div className="tn-admin"><Admin articles={articles} onAddArticle={handleAddArticle} onUpdateArticle={handleUpdateArticle} onDeleteArticle={handleDeleteArticle} /></div>} />
-          <Route path="/admin/login"     element={<div className="tn-admin"><AdminLogin /></div>} />
+          {/* Alamat admin tidak ditulis di kode: AdminGate mencocokkannya di server */}
+          <Route path="/:slug"           element={<div className="tn-admin"><AdminGate><Admin articles={articles} onAddArticle={handleAddArticle} onUpdateArticle={handleUpdateArticle} onDeleteArticle={handleDeleteArticle} /></AdminGate></div>} />
           <Route path="*"                element={<Navigate to="/" replace />} />
         </Routes>
         )}
         </div>
       </main>
 
-      {!isNewsDetail && !isInstagram && !isTikTok && !location.pathname.startsWith('/shop/') && <Footer />}
+      {!isAdminArea && !isNewsDetail && !isInstagram && !isTikTok && !location.pathname.startsWith('/shop/') && <Footer />}
     </div>
   );
 };

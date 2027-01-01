@@ -5,6 +5,7 @@ import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import { fetchBookmarks } from '../services/articleService';
 import { setMode, useTheme, ThemeMode } from '../services/themeMode';
+import { defaultName, saveMe, uploadAvatar, useMe } from '../services/userService';
 
 type Props = {
   user?: { name: string; email: string; photo?: string };
@@ -141,8 +142,16 @@ function ProfileView({
 }: Props & { guest?: boolean }) {
   const navigate = useNavigate();
   const { mode } = useTheme();
-  const [name, setName] = useStored(`pf-name:${user.email}`, user.name);
-  const [photo, setPhoto] = useStored(`pf-photo:${user.email}`, user.photo ?? '');
+  // Login: nama dan foto disimpan di akun (ikut tampil di komentar). Tamu: hanya di HP ini.
+  const me = useMe();
+  const [localName, setLocalName] = useStored(`pf-name:${user.email}`, user.name);
+  const [localPhoto, setLocalPhoto] = useStored(`pf-photo:${user.email}`, user.photo ?? '');
+  const name = guest ? localName : me?.name || user.name;
+  const photo = guest ? localPhoto : me?.photo ?? user.photo ?? '';
+  const baseName = !guest && auth.currentUser ? defaultName({ ...auth.currentUser, displayName: auth.currentUser.providerData[0]?.displayName || null } as any) : user.name;
+  const saveFail = () => window.alert('Gagal menyimpan. Coba lagi.');
+  const setName = (v: string) => { if (guest) setLocalName(v); else saveMe({ name: v.slice(0, 40) }).catch(saveFail); };
+  const setPhoto = (v: string) => { if (guest) setLocalPhoto(v); else saveMe({ photo: v }).catch(saveFail); };
   const [breaking, setBreaking] = useStored(`pf-breaking:${user.email}`, false);
   const [newsletter, setNewsletter] = useStored(`pf-news:${user.email}`, false);
   const [picked, setPicked] = useStored<string[]>('tn_topics', []);
@@ -168,7 +177,8 @@ function ProfileView({
         const side = Math.min(img.width, img.height);
         const c = document.createElement('canvas'); c.width = c.height = 256;
         c.getContext('2d')?.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
-        setPhoto(c.toDataURL('image/jpeg', 0.85));
+        if (guest) setPhoto(c.toDataURL('image/jpeg', 0.85));
+        else c.toBlob(blob => { if (blob) uploadAvatar(blob).then(setPhoto).catch(saveFail); }, 'image/jpeg', 0.85);
       };
       img.src = String(reader.result);
     };
@@ -211,6 +221,7 @@ function ProfileView({
               ) : (
                 <div className="pf-name">
                   <h2>{name}</h2>
+                  {(me?.plan === 'elite' || me?.plan === 'pro') && <span style={{ fontSize: 12, padding: '2px 10px', borderRadius: 999, background: me.plan === 'elite' ? 'linear-gradient(120deg,#f5d77a,#c99a2e)' : 'var(--surface2)', color: me.plan === 'elite' ? '#1c1400' : 'var(--text)' }}>{me.plan === 'elite' ? 'Elite' : 'Pro'}</span>}
                   <button className="pf-icon" aria-label="Ganti nama"
                     onClick={() => { setDraft(name); setEditing(true); }}>
                     <Icon name="pen" />
@@ -220,10 +231,10 @@ function ProfileView({
               <div className="pf-email">{user.email}</div>
             </div>
           </div>
-          {(photo || name !== user.name) && (
+          {(photo || name !== baseName) && (
             <div className="pf-reset">
               {photo && <button type="button" onClick={() => setPhoto('')}>Hapus foto</button>}
-              {name !== user.name && <button type="button" onClick={() => { setName(user.name); setEditing(false); }}>Hapus nama</button>}
+              {name !== baseName && <button type="button" onClick={() => { setName(baseName); setEditing(false); }}>Hapus nama</button>}
             </div>
           )}
         </div>
@@ -237,8 +248,8 @@ function ProfileView({
 
           <div className="pf-plan">
             <div>
-              <strong>Paket Gratis</strong>
-              <span>Upgrade untuk akses penuh &amp; tanpa iklan</span>
+              <strong>Paket {me?.plan === 'elite' ? 'Elite' : me?.plan === 'pro' ? 'Pro' : 'Gratis'}</strong>
+              <span>{me?.plan && me.plan !== 'gratis' ? 'Badge tampil di komentar lu' : <>Upgrade untuk akses penuh &amp; tanpa iklan</>}</span>
             </div>
             <button className="pf-up" onClick={onUpgrade ?? (() => navigate('/subscribe'))}>Upgrade</button>
           </div>

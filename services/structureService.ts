@@ -5,10 +5,9 @@
 //                    kalau tidak, blok itu dibuang (AI tidak boleh mengarang data).
 //  2) Aturan biasa : tanpa AI. Hanya menangkap pola jelas: urutan tanggal, kutipan bertanda kutip, banyak lokasi.
 //
-// Memakai kunci Gemini yang sama dengan services/geminiService.ts (GEM_KEY, GEM_KEY2, GEM_KEY3) dan model gemini-2.5-flash.
-// Kalau semua key gagal, otomatis pakai mode aturan dan memberi tahu alasannya.
+// AI dipanggil lewat /api/ai (khusus admin). Kalau gagal, otomatis pakai mode aturan dan memberi tahu alasannya.
 
-import { GoogleGenAI } from '@google/genai';
+import { callApi } from './api';
 import { PLACE_OPTIONS } from '../components/DataBlocks';
 
 export type SuggestType = 'stats' | 'table' | 'chart' | 'timeline' | 'quote' | 'cause' | 'map';
@@ -142,30 +141,8 @@ export const ruleSuggest = (paras: Para[]): Suggestion[] => {
   return out;
 };
 
-/* ───────── MODE AI (Gemini) ───────── */
-const GEMINI_KEYS = [
-  import.meta.env.GEM_KEY || '',
-  import.meta.env.GEM_KEY2 || '',
-  import.meta.env.GEM_KEY3 || '',
-].filter((k: string) => k !== '');
-
-const callGemini = async (prompt: string): Promise<string> => {
-  if (!GEMINI_KEYS.length) throw new Error('Key Gemini (GEM_KEY) tidak terbaca di sisi browser');
-  let last: any = null;
-  for (const key of GEMINI_KEYS) {
-    try {
-      const ai = new GoogleGenAI({ apiKey: key });
-      const response: any = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        config: { temperature: 0.2, responseMimeType: 'application/json' },
-      });
-      const text = (response.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('');
-      if (text) return text;
-    } catch (e) { last = e; }
-  }
-  throw new Error(last?.message ? `Gemini error: ${String(last.message).slice(0, 80)}` : 'Gemini tidak menjawab');
-};
+/* ───────── MODE AI (Gemini, lewat server) ───────── */
+const callGemini = async (prompt: string): Promise<string> => (await callApi('/api/ai', { task: 'structure', prompt })).text;
 
 const buildPrompt = (title: string, paras: Para[]) => {
   const list = paras.map((p, i) => `[${i}] ${p.heading ? '(SUBJUDUL) ' : ''}${p.text}`).join('\n');

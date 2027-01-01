@@ -1,3 +1,4 @@
+import { useAuthorName } from '../services/author';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { NewsArticle } from '../types';
@@ -36,6 +37,7 @@ const SecTitle: React.FC<{ label: string; right?: string }> = ({ label, right })
 
 // Halaman "home" tiap kategori: hero berita terbaru kategori itu, Top Stories, Berita Terbaru, Deep Dive, kategori lain.
 const Category: React.FC<CategoryProps> = ({ articles }) => {
+  const authorName = useAuthorName();
   const navigate = useNavigate();
   const { categoryName } = useParams<{ categoryName: string }>();
   const key = slug(decodeURIComponent(categoryName || ''));
@@ -86,7 +88,7 @@ const Category: React.FC<CategoryProps> = ({ articles }) => {
             summary={hero.summary}
             cta="Baca Berita"
             articleId={hero.id}
-            meta={`${hero.author}, ${formatDate(hero.publishedAt)}`}
+            meta={`${authorName(hero.author)}, ${formatDate(hero.publishedAt)}`}
             backLabel="Beranda"
             onClick={() => navigate(`/news/${hero.id}`)}
           />

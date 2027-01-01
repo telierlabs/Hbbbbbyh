@@ -83,11 +83,15 @@ const AdminAds: React.FC<{ onUpload: (file: File) => Promise<string> }> = ({ onU
             {PLACES.map(([v, l]) => <button key={v} type="button" aria-pressed={form.placements.includes(v)} onClick={() => toggle(v)} style={form.placements.includes(v) ? solid : btn}>{l}</button>)}
           </div>
         </div>
-        <button type="button" aria-pressed={form.active} onClick={() => setForm({ ...form, active: !form.active })} style={btn}>Iklan: {form.active ? 'tayang' : 'disembunyikan'}</button>
+        <div><span style={lbl}>Status iklan</span>
+          <div style={{ display: 'flex', gap: '6px' }}>
+            {([[true, 'Nyala'], [false, 'Mati']] as const).map(([v, l]) => <button key={l} type="button" aria-pressed={form.active === v} onClick={() => setForm({ ...form, active: v })} style={{ ...(form.active === v ? solid : btn), flex: 1 }}>{l}</button>)}
+          </div>
+        </div>
         {error && <p role="alert" style={{ margin: 0, fontSize: '13px', color: '#ff6b6b' }}>{error}</p>}
         <div style={{ display: 'flex', gap: '8px' }}>
           {editing && <button type="button" style={btn} onClick={reset}>Batal</button>}
-          <button type="submit" disabled={busy} style={{ ...solid, flex: 1 }}>{editing ? 'Simpan perubahan' : 'Pasang iklan'}</button>
+          <button type="submit" disabled={busy} style={{ ...solid, flex: 1 }}>{editing ? 'Simpan perubahan' : 'Simpan iklan'}</button>
         </div>
       </form>
 

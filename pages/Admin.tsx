@@ -1,8 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../services/firebase';
 import { generateInsightPoints } from '../services/geminiService';
+import AdminReports from '../components/AdminReports';
+import AdminUsers from '../components/AdminUsers';
+import AdminProfile from '../components/AdminProfile';
+import { useAuthorProfile, DEFAULT_AUTHOR } from '../services/author';
+import { paginate } from '../services/paginate';
+import ImageViewer from '../components/ImageViewer';
+import { setMode as setThemeMode, useTheme } from '../services/themeMode';
 import { NewsArticle, Category, ContentBlock, ArticlePage, CarouselItem, ArticleType } from '../types';
 import { COUNTRIES, GLOBAL_CODE, getArticleCountry } from '../countries';
 import { getTimelines } from '../timeline';
@@ -23,7 +28,6 @@ interface AdminProps {
 
 const CLOUDINARY_CLOUD_NAME = 'dwtxsn7zo';
 const CLOUDINARY_UPLOAD_PRESET = 'teliernews';
-const ADMIN_SECRET_CODE = '21122109';
 
 const uploadToCloudinary = async (file: File): Promise<string> => {
   const data = new FormData();
@@ -35,9 +39,11 @@ const uploadToCloudinary = async (file: File): Promise<string> => {
   return json.secure_url;
 };
 
+const adminHeaders = async (): Promise<Record<string, string>> => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${(await auth.currentUser?.getIdToken()) || ''}` });
+
 const sendNotification = async (title: string, body: string, articleId: string, imageUrl: string) => {
   const res = await fetch('/api/notify', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: await adminHeaders(),
     body: JSON.stringify({ title, body, articleId, imageUrl }),
   });
   if (!res.ok) throw new Error('Gagal kirim notifikasi');
@@ -47,7 +53,7 @@ const sendNotification = async (title: string, body: string, articleId: string, 
 const submitToIndexing = async (articleId: string, type: 'URL_UPDATED' | 'URL_DELETED' = 'URL_UPDATED') => {
   try {
     const res = await fetch('/api/indexing', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: await adminHeaders(),
       body: JSON.stringify({ articleId, type }),
     });
     const data = await res.json();
@@ -252,21 +258,15 @@ const RichEditor: React.FC<RichEditorProps> = ({ value, onChange, placeholder = 
 };
 
 const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, onDeleteArticle }) => {
-  const navigate = useNavigate();
   const [mode, setMode] = useState<'list' | 'add' | 'edit'>('list');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [showNotifPopup, setShowNotifPopup] = useState(false);
-  const [lastPublished, setLastPublished] = useState<NewsArticle | null>(null);
-  const [lastPublishedId, setLastPublishedId] = useState<string | null>(null);
-  const [sendingNotif, setSendingNotif] = useState(false);
-  const [notifResult, setNotifResult] = useState<string | null>(null);
 
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
   const [category, setCategory] = useState<Category>(Category.TECH);
-  const [author, setAuthor] = useState('Muhamad rivaldy');
+  const [author, setAuthor] = useState(DEFAULT_AUTHOR);
   const [articleType, setArticleType] = useState<ArticleType>('regular');
   const [country, setCountry] = useState('');
   const [timelineName, setTimelineName] = useState('');
@@ -278,24 +278,24 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
   const [uploadingCarousel, setUploadingCarousel] = useState(false);
   const [pages, setPages] = useState<ArticlePage[]>([emptyPage()]);
   const [activePageIdx, setActivePageIdx] = useState(0);
-  const [view, setView] = useState<'artikel' | 'statistik' | 'shop' | 'iklan' | 'konten'>('artikel'); // tab di halaman daftar
+  const [view, setView] = useState<'artikel' | 'statistik' | 'shop' | 'iklan' | 'konten' | 'user' | 'laporan' | 'profil'>('artikel'); // tab di halaman daftar
   const [menuAt, setMenuAt] = useState<number | null>(null); // posisi menu "sisipkan blok"
+  const [q, setQ] = useState('');
+  const [fcat, setFcat] = useState('');
+  const [askNotif, setAskNotif] = useState('');
+  const [notifMsg, setNotifMsg] = useState<Record<string, string>>({});
+  const [photoView, setPhotoView] = useState('');
+  const { mode: themeMode } = useTheme();
+  const profile = useAuthorProfile();
+  const profileName = profile?.name || DEFAULT_AUTHOR;
   const [aiInsight, setAiInsight] = useState<string[]>([]);
   const [generatingInsight, setGeneratingInsight] = useState(false);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, user => {
-      if (!user) { navigate('/admin/login'); return; }
-      const code = localStorage.getItem('admin_secret_code');
-      if (code !== ADMIN_SECRET_CODE) { alert('Kode admin salah!'); auth.signOut(); navigate('/admin/login'); return; }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, [navigate]);
+  useEffect(() => { setLoading(false); }, []); // pengecekan login ada di AdminGate
 
   const resetForm = () => {
     setTitle(''); setSummary(''); setCategory(Category.TECH);
-    setAuthor('Muhamad rivaldy'); setThumbnailUrl('');
+    setAuthor(profileName); setThumbnailUrl('');
     setArticleType('regular'); setCountry('');
     setTimelineName(''); setNewTimeline(false);
     setCarouselItems([]); setPages([emptyPage()]);
@@ -429,9 +429,9 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
       // tanpa API key, jadi selalu gagal dan jatuh ke fallback potong-kalimat.
       const result = await generateInsightPoints(title, summary, allText);
       if (!result || result.length === 0) throw new Error('insight kosong');
-      setAiInsight(result);
+      setAiInsight(result.slice(0, 3));
     } catch {
-      const sentences = (summary + '. ' + allText).split(/[.!?]+(?:\s+|$)/).filter(s => s.trim().length > 15).slice(0, 4);
+      const sentences = (summary + '. ' + allText).split(/[.!?]+(?:\s+|$)/).filter(s => s.trim().length > 15).slice(0, 3);
       setAiInsight(sentences.map(s => s.trim()));
     }
     setGeneratingInsight(false);
@@ -463,8 +463,10 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
     if (!thumb) { alert('Upload minimal 1 foto di header!'); return; }
     setSaving(true);
     try {
+      const firstText = pages.flatMap(p => p.blocks).filter(b => b.type === 'text').map(b => htmlToText(b.content)).join(' ').replace(/\s+/g, ' ').trim();
+      const autoSummary = firstText.length > 160 ? firstText.slice(0, 160).replace(/\s+\S*$/, '') + '…' : firstText;
       const articleData: Partial<NewsArticle> = {
-        title, summary, category, author,
+        title, summary: summary.trim() || autoSummary || title, category, author,
         articleType, country, timeline: timelineName.trim(),
         imageUrl: thumb,
         carouselItems: carouselItems.length > 0 ? carouselItems : [{ type: 'image', url: thumb }],
@@ -483,22 +485,21 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
         const newId = await onAddArticle(newArticle);
         if (!newId) return; // gagal simpan: form tetap terisi
         submitToIndexing(newId, 'URL_UPDATED');
-        setLastPublishedId(newId);
-        setLastPublished(newArticle);
-        setShowNotifPopup(true); setNotifResult(null);
+        alert('✅ Artikel terbit. Kirim notifikasi lewat tombol Notif di daftar artikel.');
         setMode('list'); resetForm();
       }
     } finally { setSaving(false); }
   };
 
-  const handleKirimNotif = async () => {
-    if (!lastPublished) return;
-    setSendingNotif(true); setNotifResult(null);
+  // Notifikasi hanya dikirim kalau tombolnya ditekan dua kali (tanpa popup, tanpa otomatis)
+  const kirimNotif = async (a: NewsArticle) => {
+    if (askNotif !== a.id) { setAskNotif(a.id); return; }
+    setAskNotif('');
+    setNotifMsg(m => ({ ...m, [a.id]: 'Mengirim...' }));
     try {
-      const result = await sendNotification(`[BREAKING] ${lastPublished.title}`, lastPublished.summary, lastPublishedId || '', lastPublished.imageUrl);
-      setNotifResult(`✅ Terkirim ke ${result.sent} subscriber`);
-    } catch { setNotifResult('❌ Gagal kirim notifikasi'); }
-    finally { setSendingNotif(false); }
+      const result = await sendNotification(`[BREAKING] ${a.title}`, a.summary, a.id, a.imageUrl);
+      setNotifMsg(m => ({ ...m, [a.id]: `Notif terkirim ke ${result.sent} orang` }));
+    } catch { setNotifMsg(m => ({ ...m, [a.id]: 'Gagal kirim notifikasi' })); }
   };
 
   const handleDelete = async (id: string) => {
@@ -518,28 +519,16 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
   const secLabel = s({ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase' as const, color: 'var(--mute)' });
 
   return (
-    <div style={{ maxWidth: '640px', margin: '0 auto', padding: '20px 16px 100px', fontFamily: "'Montserrat', sans-serif" }}>
+    <div style={{ maxWidth: '640px', margin: '0 auto', padding: '20px 16px 100px', fontFamily: "'Montserrat', sans-serif" }}
+      onClick={e => { const t = e.target as HTMLElement; if (t.tagName === 'IMG' && !t.closest('button,label,[contenteditable]')) setPhotoView((t as HTMLImageElement).src); }}>
 
-      {showNotifPopup && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: 'var(--surface)', borderRadius: '24px', padding: '28px', maxWidth: '360px', width: '100%' }}>
-            <div style={{ textAlign: 'center', marginBottom: '18px' }}>
-              <div style={{ width: '48px', height: '48px', background: 'var(--text)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
-                <svg width="22" height="22" fill="none" stroke="var(--bg)" viewBox="0 0 24 24" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-              </div>
-              <p style={{ fontSize: '16px', fontWeight: 700, marginBottom: '4px' }}>Artikel Dipublish!</p>
-              <p style={{ fontSize: '12px', color: 'var(--mute)' }}>Kirim notifikasi ke subscriber?</p>
-            </div>
-            {notifResult && <div style={{ textAlign: 'center', padding: '9px', borderRadius: '10px', fontSize: '12px', fontWeight: 500, marginBottom: '12px', background: notifResult.startsWith('✅') ? 'rgba(34,197,94,.14)' : 'rgba(255,68,68,.14)', color: notifResult.startsWith('✅') ? '#15803d' : '#dc2626' }}>{notifResult}</div>}
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button onClick={() => { setShowNotifPopup(false); setNotifResult(null); }} style={{ flex: 1, padding: '11px', border: 'none', borderRadius: '12px', background: 'transparent', color: 'var(--mute)', fontSize: '13px', fontWeight: 500, cursor: 'pointer' }}>Tidak</button>
-              <button onClick={handleKirimNotif} disabled={sendingNotif || !!notifResult?.startsWith('✅')} style={{ flex: 1, padding: '11px', border: 'none', borderRadius: '12px', background: 'var(--text)', color: 'var(--bg)', fontSize: '13px', fontWeight: 700, cursor: 'pointer', opacity: sendingNotif ? 0.6 : 1 }}>
-                {sendingNotif ? 'Mengirim...' : notifResult?.startsWith('✅') ? 'Terkirim ✓' : 'Kirim Notif'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {photoView && <ImageViewer items={[{ type: 'image', url: photoView }]} onClose={() => setPhotoView('')} />}
+
+      <div role="group" aria-label="Tampilan" style={{ display: 'flex', background: 'var(--surface)', borderRadius: '999px', padding: '4px', gap: '4px', marginBottom: '14px' }}>
+        {([['system', 'Sistem'], ['light', 'Terang'], ['dark', 'Gelap']] as const).map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={themeMode === k} onClick={() => setThemeMode(k)} style={{ flex: 1, minHeight: '36px', border: 'none', borderRadius: '999px', background: themeMode === k ? 'var(--text)' : 'transparent', color: themeMode === k ? 'var(--bg)' : 'var(--mute)', fontSize: '13px', cursor: 'pointer' }}>{label}</button>
+        ))}
+      </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <div>
@@ -554,14 +543,17 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
       </div>
 
       {mode === 'list' && (
-        <div style={{ display: 'flex', background: 'var(--surface2)', borderRadius: '12px', padding: '3px', gap: '2px', marginBottom: '14px' }}>
-          {([['artikel', 'Artikel'], ['shop', 'Shop'], ['iklan', 'Iklan'], ['konten', 'Konten'], ['statistik', 'Statistik']] as const).map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setView(k)} style={{ flex: 1, padding: '9px 0', border: 'none', borderRadius: '10px', background: view === k ? 'var(--text)' : 'transparent', color: view === k ? 'var(--bg)' : 'var(--mute)', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>{label}</button>
+        <div style={{ display: 'flex', background: 'var(--surface2)', borderRadius: '999px', padding: '3px', gap: '2px', marginBottom: '14px', overflowX: 'auto' }}>
+          {([['artikel', 'Artikel'], ['shop', 'Shop'], ['iklan', 'Iklan'], ['konten', 'Konten'], ['statistik', 'Statistik'], ['user', 'User'], ['laporan', 'Laporan'], ['profil', 'Profil']] as const).map(([k, label]) => (
+            <button key={k} type="button" onClick={() => setView(k)} style={{ flex: 1, padding: '9px 8px', whiteSpace: 'nowrap', border: 'none', borderRadius: '10px', background: view === k ? 'var(--text)' : 'transparent', color: view === k ? 'var(--bg)' : 'var(--mute)', fontSize: '12px', fontWeight: 700, cursor: 'pointer', fontFamily: "'Montserrat', sans-serif" }}>{label}</button>
           ))}
         </div>
       )}
 
       {mode === 'list' && view === 'statistik' && <AdminAnalytics articles={articles} />}
+      {mode === 'list' && view === 'user' && <AdminUsers />}
+      {mode === 'list' && view === 'laporan' && <AdminReports articles={articles} />}
+      {mode === 'list' && view === 'profil' && <AdminProfile onUpload={uploadToCloudinary} />}
       {mode === 'list' && view === 'shop' && <AdminShop onUpload={uploadToCloudinary} />}
       {mode === 'list' && view === 'iklan' && <AdminAds onUpload={uploadToCloudinary} />}
       {mode === 'list' && view === 'konten' && <AdminContent onUpload={uploadToCloudinary} />}
@@ -580,15 +572,24 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
       {mode === 'list' && view === 'artikel' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {articles.length === 0 && <div style={{ textAlign: 'center', padding: '60px 0', fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)', letterSpacing: '0.2em' }}>BELUM ADA ARTIKEL</div>}
-          {articles.map(article => (
+          <input type="search" aria-label="Cari berita" placeholder="Cari berita..." value={q} onChange={e => setQ(e.target.value)} style={{ width: '100%', boxSizing: 'border-box', padding: '12px 18px', background: 'var(--surface)', border: 'none', outline: 'none', color: 'var(--text)', fontSize: '14px' }} />
+          <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', flexShrink: 0 }}>
+            {['', ...Array.from(new Set(articles.map(a => a.category)))].map(c => (
+              <button key={c || 'all'} type="button" aria-pressed={fcat === c} onClick={() => setFcat(c)} style={{ flexShrink: 0, minHeight: '36px', padding: '0 14px', border: 'none', background: fcat === c ? 'var(--text)' : 'var(--surface)', color: fcat === c ? 'var(--bg)' : 'var(--dim)', fontSize: '13px', cursor: 'pointer' }}>{c || 'Semua'}</button>
+            ))}
+          </div>
+          {articles.length > 0 && !articles.some(a => (!fcat || a.category === fcat) && a.title.toLowerCase().includes(q.trim().toLowerCase())) && <div style={{ textAlign: 'center', padding: '30px 0', fontSize: '13px', color: 'var(--mute)' }}>Tidak ada berita yang cocok</div>}
+          {articles.filter(a => (!fcat || a.category === fcat) && a.title.toLowerCase().includes(q.trim().toLowerCase())).map(article => (
             <div key={article.id} style={{ background: 'var(--surface)', borderRadius: '14px', border: 'none', padding: '12px 14px', display: 'flex', alignItems: 'center', gap: '12px' }}>
               <img src={article.imageUrl} alt="" referrerPolicy="no-referrer" style={{ width: '60px', height: '44px', borderRadius: '8px', objectFit: 'cover', flexShrink: 0 }} />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--mute)', marginBottom: '3px' }}>{article.category}{article.articleType === 'deepdive' ? ', DEEP DIVE' : ''}{article.timeline ? ', TIMELINE: ' + article.timeline.toUpperCase() : ''}{(() => { const c = getArticleCountry(article); return c ? ', ' + c.toUpperCase() + (article.country ? '' : ' (auto)') : ''; })()}</div>
                 <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)', lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', marginBottom: '3px' }}>{article.title}</div>
                 <div style={{ fontFamily: "'Montserrat', sans-serif", fontSize: '11px', color: 'var(--mute)' }}>{new Date(article.publishedAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                {notifMsg[article.id] && <div role="status" style={{ fontSize: '12px', color: 'var(--text)', marginTop: '4px' }}>{notifMsg[article.id]}</div>}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', flexShrink: 0 }}>
+                <button type="button" onClick={() => kirimNotif(article)} style={{ padding: '5px 10px', border: 'none', background: askNotif === article.id ? 'var(--text)' : 'var(--surface2)', color: askNotif === article.id ? 'var(--bg)' : 'var(--dim)', borderRadius: '7px', fontSize: '11px', cursor: 'pointer' }}>{askNotif === article.id ? 'Kirim?' : 'Notif'}</button>
                 <button onClick={() => startEdit(article)} style={{ padding: '5px 10px', border: 'none', background: 'var(--surface2)', color: 'var(--dim)', borderRadius: '7px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>Edit</button>
                 <button onClick={() => handleDelete(article.id)} style={{ padding: '5px 10px', border: 'none', background: 'rgba(255,68,68,.14)', color: '#ff4444', borderRadius: '7px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>Hapus</button>
               </div>
@@ -633,7 +634,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
                 {newTimeline && <input style={{ ...inp, marginTop: '8px' }} type="text" value={timelineName} onChange={e => setTimelineName(e.target.value)} placeholder="Nama timeline, mis. Konflik Iran–Israel 2026" />}
                 {timelineName && !newTimeline && <div style={{ fontSize: '11px', color: 'var(--mute)', marginTop: '4px' }}>Artikel ini akan masuk ke lini masa "{timelineName}" sesuai waktu terbitnya.</div>}
               </div>
-              <div><span style={lbl}>Ringkasan</span><textarea required style={{ ...inp, resize: 'none' } as React.CSSProperties} rows={2} value={summary} onChange={e => setSummary(e.target.value)} placeholder="Ringkasan singkat..." /></div>
+              <div><span style={lbl}>Ringkasan (tampil di Google, boleh kosong)</span><textarea style={{ ...inp, resize: 'none' } as React.CSSProperties} rows={2} value={summary} onChange={e => setSummary(e.target.value)} placeholder="Kosongkan: diambil otomatis dari paragraf pertama" /></div>
             </div>
           </div>
 
@@ -714,6 +715,15 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
                 )}
               </div>
 
+              <div style={{ background: 'var(--surface2)', borderRadius: '18px', padding: '12px' }}>
+                <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'var(--dim)', lineHeight: 1.5 }}>Bagi halaman otomatis. Tempel seluruh artikel, jalankan Susun otomatis kalau mau tabel atau grafik, lalu pilih:</p>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {([[200, '200 kata'], [300, '300 kata'], [500, '500 kata'], [0, 'Gabung 1 halaman']] as const).map(([n, l]) => (
+                    <button key={n} type="button" onClick={() => { setPages(prev => paginate(prev, n)); setActivePageIdx(0); }} style={{ minHeight: '36px', padding: '0 14px', border: 'none', background: 'var(--surface)', color: 'var(--text)', fontSize: '12px', cursor: 'pointer' }}>{l}</button>
+                  ))}
+                </div>
+              </div>
+
               <AutoStructure
                 blocks={pages[activePageIdx]?.blocks || []}
                 title={title}
@@ -721,7 +731,7 @@ const Admin: React.FC<AdminProps> = ({ articles, onAddArticle, onUpdateArticle, 
               />
 
               {pages[activePageIdx]?.blocks.map((block, bi) => (
-                <React.Fragment key={`${activePageIdx}-${bi}`}>
+                <React.Fragment key={`${pages.length}-${activePageIdx}-${bi}`}>
                 {insertBar(bi)}
                 <div style={{ border: 'none', borderRadius: '10px', overflow: 'hidden', marginBottom: '2px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--surface2)', borderBottom: 'none' }}>

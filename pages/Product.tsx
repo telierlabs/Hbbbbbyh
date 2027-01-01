@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Product, fetchProducts, safeLink } from '../services/productService';
 import { FlashPill, PriceLine, ProductImage } from './Shop';
 import { UI, TX } from '../theme';
+import { trackClick } from '../services/track';
 
 const font = { fontFamily: UI.font };
 const round: React.CSSProperties = { ...font, border: 'none', borderRadius: '999px', minHeight: '40px', padding: '0 18px', fontSize: '13px', background: 'var(--surface)', color: 'var(--text)', cursor: 'pointer' };
@@ -36,7 +37,7 @@ const ProductPage: React.FC = () => {
           </div>
           {safeLink(product.affiliateUrl) && (
             <div className="tn-buybar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))', background: 'var(--bg)', zIndex: 30 }}>
-              <a href={product.affiliateUrl} target="_blank" rel="noopener noreferrer sponsored"
+              <a href={product.affiliateUrl} target="_blank" rel="noopener noreferrer sponsored" onClick={() => trackClick(product.id!)}
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', maxWidth: '528px', margin: '0 auto', height: '52px', borderRadius: '999px', background: 'var(--text)', color: 'var(--bg)', fontSize: '16px', textDecoration: 'none' }}>
                 Beli
               </a>

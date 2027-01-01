@@ -1,10 +1,11 @@
 import BackPill from '../components/BackPill';
 import React, { useState } from 'react';
 import { UI } from '../theme';
+import { useMe } from '../services/userService';
 
 const PLANS = [
   { id: 'free', name: 'Gratis', desc: 'Untuk pembaca umum', m: 0, y: 0, items: ['Semua berita umum', 'Komentar dan diskusi'] },
-  { id: 'pro', name: 'Pro', desc: 'Untuk yang ingin lebih dalam', m: 15000, y: 120000, items: ['Artikel investigasi dan eksklusif', 'Deep Dive terbatas', 'Timeline terbatas', 'Newsletter Pro', 'Tanya Cylen AI tanpa batas', 'Breaking news prioritas', 'Tanpa iklan'] },
+  { id: 'pro', name: 'Pro', desc: 'Untuk yang ingin lebih dalam', m: 15000, y: 120000, items: ['Artikel investigasi dan eksklusif', 'Deep Dive terbatas', 'Timeline terbatas', 'Newsletter Pro', 'Tanya Cylen AI tanpa batas', 'Breaking news prioritas', 'Tanpa banner iklan'] },
   { id: 'elite', name: 'Elite', desc: 'Untuk pembaca serius', m: 35000, y: 300000, items: ['Semua fitur Pro', 'Deep Dive tanpa batas', 'Timeline tanpa batas', 'Newsletter Elite: rangkuman analisis mingguan', 'Akses lebih awal Deep Dive dan fitur baru', 'Usulkan topik Deep Dive', 'Badge Elite di profil dan komentar', 'Bantuan prioritas'] },
 ];
 const FAQ = [
@@ -24,6 +25,8 @@ const Subscribe: React.FC = () => {
   const [picked, setPicked] = useState('pro');
   const [open, setOpen] = useState<number | null>(null);
   const [note, setNote] = useState(false);
+  const me = useMe();
+  const mine = me?.plan === 'pro' || me?.plan === 'elite' ? me.plan : 'free';
   const plan = PLANS.find(p => p.id === picked)!;
   const price = (p: typeof PLANS[number]) => (yearly ? p.y : p.m);
   const per = (p: typeof PLANS[number]) => (p.m === 0 ? 'selamanya' : yearly ? 'per tahun' : 'per bulan');
@@ -64,8 +67,8 @@ const Subscribe: React.FC = () => {
       ))}
       </div>
 
-      <button type="button" disabled={plan.m === 0} onClick={() => setNote(true)} style={{ ...btn, width: '100%', height: '50px', marginTop: '8px', fontSize: '14px', background: plan.m === 0 ? 'var(--surface)' : 'var(--text)', color: plan.m === 0 ? UI.textMute : 'var(--bg)' }}>
-        {plan.m === 0 ? 'Paket kamu saat ini' : `Langganan ${plan.name}, ${rp(price(plan))}`}
+      <button type="button" disabled={plan.m === 0 || plan.id === mine} onClick={() => setNote(true)} style={{ ...btn, width: '100%', height: '50px', marginTop: '8px', fontSize: '14px', background: plan.m === 0 || plan.id === mine ? 'var(--surface)' : 'var(--text)', color: plan.m === 0 || plan.id === mine ? UI.textMute : 'var(--bg)' }}>
+        {plan.id === mine ? 'Paket kamu saat ini' : plan.m === 0 ? 'Gratis selamanya' : `Langganan ${plan.name}, ${rp(price(plan))}`}
       </button>
       {note && <p role="status" style={{ fontSize: '13px', color: UI.textDim, textAlign: 'center', margin: '12px 0 0' }}>Pembayaran belum aktif. Segera hadir.</p>}
 

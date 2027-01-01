@@ -1,9 +1,10 @@
-import { addDoc, collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase';
+import { callApi } from './api';
 
-// Email dari kotak langganan di Home
+// Email dari kotak langganan di Home (ditulis oleh server)
 export const saveSubscriber = async (email: string) => {
-  await addDoc(collection(db, 'subscribers'), { email: email.trim().toLowerCase(), createdAt: new Date().toISOString() });
+  await callApi('/api/public', { type: 'subscribe', email: email.trim().toLowerCase() });
 };
 
 export const listSubscribers = async (): Promise<string[]> => {

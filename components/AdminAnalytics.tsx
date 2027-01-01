@@ -17,7 +17,6 @@ const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 
 const MON_S = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const DAYS_S = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const pad = (n: number) => String(n).padStart(2, '0');
-const dim = (y: number, m: number) => new Date(y, m, 0).getDate(); // m = 1..12
 
 const clock = (ts: number, sec = false) => new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', ...(sec ? { second: '2-digit' } : {}), hour12: false, timeZone: 'Asia/Jakarta' }).replace(/\./g, ':');
 const ago = (ts: number, now: number) => {
@@ -71,61 +70,38 @@ const BarList: React.FC<{ title: string; items: { label: string; value: number }
 };
 
 /* ───────── grafik yang bisa digeser ───────── */
-interface Bucket { key: string; label: string; long: string; views: number; visitors: number; sessions: number; newVisitors: number; docs: DailyDoc[] }
+interface Bucket { key: string; sub?: string; label: string; long: string; views: number; visitors: number; sessions: number; newVisitors: number; docs: DailyDoc[] }
 
-const StatsChart: React.FC<{ buckets: Bucket[]; sel: number; onSel: (i: number) => void; onSwipe: (dir: -1 | 1) => void }> = ({ buckets, sel, onSel, onSwipe }) => {
+// Semua periode digambar berderet; geser ke kiri untuk melihat data sebelumnya. Posisi awal di data terbaru.
+const StatsChart: React.FC<{ buckets: Bucket[]; sel: number; onSel: (i: number) => void; gran: string }> = ({ buckets, sel, onSel, gran }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(320);
-  const t0 = useRef({ x: 0, y: 0 });
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const measure = () => setW(Math.max(240, Math.round(el.clientWidth)));
-    measure();
-    if (typeof ResizeObserver === 'undefined') { window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); }
-    const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect();
-  }, []);
-
-  const H = 210, padL = 38, padR = 8, padT = 12, padB = 26;
+  const SLOT = 48, H = 200, padT = 22, padB = 40;
+  useEffect(() => { const el = ref.current; if (el) el.scrollLeft = el.scrollWidth; }, [gran, buckets.length]);
   const maxV = Math.max(1, ...buckets.map(b => Math.max(b.views, b.visitors)));
-  const step = niceStep(maxV);
-  const yMax = Math.ceil(maxV / step - 1e-9) * step;
-  const ticks: number[] = []; for (let t = 0; t <= yMax + step / 2; t += step) ticks.push(Math.round(t * 100) / 100);
-  const plotW = w - padL - padR, plotH = H - padT - padB, n = buckets.length;
-  const slot = plotW / n;
-  const bw = Math.max(2, Math.min(26, slot * 0.62));
-  const x = (i: number) => padL + (i + 0.5) * slot;
-  const y = (v: number) => padT + plotH - (v / yMax) * plotH;
-  const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(plotW / 24))));
-  const todayK = dayKey(Date.now());
-  const past = buckets.map((b, i) => (b.key <= todayK.slice(0, b.key.length) ? i : -1)).filter(i => i >= 0); // garis hanya sampai hari ini
-  const line = past.map((i, k) => `${k ? 'L' : 'M'}${x(i).toFixed(1)},${y(buckets[i].visitors).toFixed(1)}`).join(' ');
-
+  const w = buckets.length * SLOT;
+  const x = (i: number) => (i + 0.5) * SLOT;
+  const y = (v: number) => padT + (H - padT - padB) * (1 - v / maxV);
+  const line = buckets.map((b, i) => `${i ? 'L' : 'M'}${x(i)},${y(b.visitors).toFixed(1)}`).join(' ');
   return (
-    <div ref={ref}
-      onTouchStart={e => { t0.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
-      onTouchEnd={e => { const dx = e.changedTouches[0].clientX - t0.current.x, dy = e.changedTouches[0].clientY - t0.current.y; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) onSwipe(dx < 0 ? 1 : -1); }}
-      style={{ width: '100%', touchAction: 'pan-y', userSelect: 'none' }}>
-      <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} style={{ display: 'block' }}>
-        {ticks.map(t => (
-          <g key={t}>
-            <line x1={padL} x2={w - padR} y1={y(t)} y2={y(t)} stroke={t === 0 ? 'var(--line)' : 'transparent'} />
-            <text x={padL - 6} y={y(t) + 3.5} textAnchor="end" fontSize="9.5" fill="#999" style={f}>{t >= 1000 ? `${t / 1000}rb` : t}</text>
-          </g>
-        ))}
-        {buckets.map((b, i) => (
-          <g key={b.key} onClick={() => onSel(i)} style={{ cursor: 'pointer' }}>
-            <rect x={x(i) - slot / 2} y={padT} width={slot} height={plotH + padB} fill="transparent" />
-            <rect x={x(i) - bw / 2} y={y(b.views)} width={bw} height={Math.max(0, y(0) - y(b.views))} rx={Math.min(3, bw / 2)} fill={i === sel ? 'var(--text)' : 'var(--mute)'} />
-            {i % every === 0 && <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="9.5" fill={i === sel ? 'var(--text)' : 'var(--mute)'} fontWeight={i === sel ? 700 : 400} style={f}>{b.label}</text>}
-          </g>
-        ))}
-        <path d={line} fill="none" stroke="#2a9d5c" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
-        {buckets.map((b, i) => (b.visitors > 0 && (n <= 31) && past.includes(i) ? <circle key={b.key} cx={x(i)} cy={y(b.visitors)} r={i === sel ? 3.6 : 2.2} fill="#2a9d5c" stroke="var(--bg)" strokeWidth="1" /> : null))}
-      </svg>
-      <div style={{ display: 'flex', gap: '14px', ...f, fontSize: '11px', color: 'var(--mute)', padding: '2px 4px 0 38px' }}>
+    <div>
+      <div ref={ref} style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', overscrollBehaviorX: 'contain' }}>
+        <svg width={w} height={H} style={{ display: 'block', margin: '0 auto' }}>
+          {buckets.map((b, i) => (
+            <g key={b.key} onClick={() => onSel(i)} style={{ cursor: 'pointer' }}>
+              <rect x={x(i) - SLOT / 2} y={0} width={SLOT} height={H} fill="transparent" />
+              <rect x={x(i) - 12} y={y(b.views)} width={24} height={Math.max(2, y(0) - y(b.views))} rx={8} fill={i === sel ? 'var(--text)' : 'var(--mute)'} />
+              <text x={x(i)} y={y(b.views) - 6} textAnchor="middle" fontSize="11" fill="var(--text)" style={f}>{b.views >= 10000 ? `${Math.round(b.views / 1000)}rb` : b.views}</text>
+              <text x={x(i)} y={H - 22} textAnchor="middle" fontSize="12" fill={i === sel ? 'var(--text)' : 'var(--mute)'} style={f}>{b.label}</text>
+              {b.sub && <text x={x(i)} y={H - 7} textAnchor="middle" fontSize="11" fill="var(--mute)" style={f}>{b.sub}</text>}
+            </g>
+          ))}
+          <path d={line} fill="none" stroke="#2a9d5c" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" pointerEvents="none" />
+        </svg>
+      </div>
+      <div style={{ display: 'flex', gap: '14px', ...f, fontSize: '12px', color: 'var(--mute)', paddingTop: '6px' }}>
         <span><i style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '2px', background: 'var(--text)', marginRight: '5px' }} />Tayangan</span>
         <span><i style={{ display: 'inline-block', width: '12px', height: '3px', borderRadius: '2px', background: '#2a9d5c', marginRight: '5px', verticalAlign: '2px' }} />Pengunjung</span>
-        <span style={{ marginLeft: 'auto', color: 'var(--mute)' }}>geser ← →</span>
+        <span style={{ marginLeft: 'auto' }}>geser grafiknya</span>
       </div>
     </div>
   );
@@ -209,8 +185,6 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
   const [now, setNow] = useState(Date.now());
   const todayKey = dayKey(now);
   const [gran, setGran] = useState<Gran>('day');
-  const [ym, setYm] = useState(todayKey.slice(0, 7));
-  const [yr, setYr] = useState(todayKey.slice(0, 4));
   const [docs, setDocs] = useState<DailyDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [denied, setDenied] = useState(false);
@@ -223,6 +197,7 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
   const [sel, setSel] = useState(-1);
   const [topMode, setTopMode] = useState<'window' | 'all'>('window');
   const [copied, setCopied] = useState(false);
+  const [all, setAll] = useState(false);
 
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30000); return () => window.clearInterval(t); }, []);
 
@@ -241,63 +216,58 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
     return () => un.forEach(u => u());
   }, [todayKey]);
 
-  // data jendela grafik
+  // semua data harian (satu dokumen per hari), dipakai grafik
   useEffect(() => {
     let dead = false;
     (async () => {
       setLoading(true); setErr('');
       try {
-        const db = getFirestore();
-        const from = gran === 'day' ? `${ym}-01` : gran === 'month' ? `${yr}-01-01` : '0000-01-01';
-        const to = gran === 'day' ? `${ym}-31` : gran === 'month' ? `${yr}-12-31` : '9999-12-31';
-        const snap = await getDocs(query(collection(db, COL_DAILY), where('day', '>=', from), where('day', '<=', to), orderBy('day')));
+        const snap = await getDocs(query(collection(getFirestore(), COL_DAILY), orderBy('day')));
         if (!dead) setDocs(snap.docs.map(d => ({ ...(d.data() as DailyDoc), day: d.id })));
       } catch (e: any) {
         if (!dead) { if (e?.code === 'permission-denied') setDenied(true); else setErr(e?.message || 'Gagal memuat'); setDocs([]); }
       } finally { if (!dead) setLoading(false); }
     })();
     return () => { dead = true; };
-  }, [gran, ym, yr, tick]);
+  }, [tick]);
 
-  // ember grafik
+  // ember grafik: dari data pertama sampai hari ini, tidak ada yang dilewati
   const buckets: Bucket[] = useMemo(() => {
-    const mk = (key: string, label: string, long: string, ds: DailyDoc[]): Bucket => ({ key, label, long, docs: ds, views: sumNum(ds, 'views'), visitors: sumNum(ds, 'visitors'), sessions: sumNum(ds, 'sessions'), newVisitors: sumNum(ds, 'newVisitors') });
+    const mk = (key: string, label: string, long: string, ds: DailyDoc[], sub = ''): Bucket => ({ key, sub, label, long, docs: ds, views: sumNum(ds, 'views'), visitors: sumNum(ds, 'visitors'), sessions: sumNum(ds, 'sessions'), newVisitors: sumNum(ds, 'newVisitors') });
+    const first = docs.length && docs[0].day < todayKey ? docs[0].day : todayKey;
+    const out: Bucket[] = [];
+    const [Y0, M0, D0] = first.split('-').map(Number);
     if (gran === 'day') {
-      const [Y, M] = ym.split('-').map(Number);
-      return Array.from({ length: dim(Y, M) }, (_, i) => {
-        const k = `${ym}-${pad(i + 1)}`; const wd = new Date(Y, M - 1, i + 1).getDay();
-        return mk(k, String(i + 1), `${DAYS_S[wd]}, ${i + 1} ${MON_S[M - 1]} ${Y}`, docs.filter(d => d.day === k));
-      });
+      const d = new Date(Date.UTC(Y0, M0 - 1, D0));
+      // minimal 7 hari supaya grafik tidak kosong
+      const min = new Date(Date.parse(todayKey) - 6 * 86400000);
+      if (d > min) d.setTime(min.getTime());
+      for (let k = d.toISOString().slice(0, 10); k <= todayKey; d.setUTCDate(d.getUTCDate() + 1), k = d.toISOString().slice(0, 10)) {
+        const M = d.getUTCMonth(), D = d.getUTCDate();
+        out.push(mk(k, String(D), `${DAYS_S[d.getUTCDay()]}, ${D} ${MON_S[M]} ${d.getUTCFullYear()}`, docs.filter(x => x.day === k), MON_S[M]));
+      }
+    } else if (gran === 'month') {
+      for (let Y = Y0, M = M0; `${Y}-${pad(M)}` <= todayKey.slice(0, 7); M === 12 ? (M = 1, Y++) : M++) {
+        const k = `${Y}-${pad(M)}`; out.push(mk(k, MON_S[M - 1], `${MONTHS[M - 1]} ${Y}`, docs.filter(x => x.day.startsWith(k)), String(Y)));
+      }
+    } else {
+      for (let Y = Y0; Y <= Number(todayKey.slice(0, 4)); Y++) out.push(mk(String(Y), String(Y), `Tahun ${Y}`, docs.filter(x => x.day.startsWith(String(Y)))));
     }
-    if (gran === 'month') return Array.from({ length: 12 }, (_, i) => { const k = `${yr}-${pad(i + 1)}`; return mk(k, MON_S[i], `${MONTHS[i]} ${yr}`, docs.filter(d => d.day.startsWith(k))); });
-    const years = docs.map(d => Number(d.day.slice(0, 4))).filter(Boolean);
-    const lo = years.length ? Math.min(...years) : Number(todayKey.slice(0, 4));
-    const hi = Number(todayKey.slice(0, 4));
-    return Array.from({ length: hi - lo + 1 }, (_, i) => { const k = String(lo + i); return mk(k, k, `Tahun ${k}`, docs.filter(d => d.day.startsWith(k))); });
-  }, [docs, gran, ym, yr, todayKey]);
+    return out;
+  }, [docs, gran, todayKey]);
 
-  // pilih ember bawaan: hari ini / terakhir yang ada data
-  useEffect(() => {
-    let idx = buckets.findIndex(b => b.key === todayKey || (gran === 'month' && b.key === todayKey.slice(0, 7)) || (gran === 'year' && b.key === todayKey.slice(0, 4)));
-    if (idx < 0) { for (let i = buckets.length - 1; i >= 0; i--) if (buckets[i].views > 0) { idx = i; break; } }
-    setSel(idx < 0 ? buckets.length - 1 : idx);
-  }, [gran, ym, yr, buckets.length, loading]); // eslint-disable-line
+  // pilih ember bawaan: yang terbaru
+  useEffect(() => { setSel(buckets.length - 1); }, [gran, buckets.length]);
 
-  const winDocs = docs;
-  const wViews = sumNum(winDocs, 'views'), wVisitors = sumNum(winDocs, 'visitors'), wSessions = sumNum(winDocs, 'sessions');
-  const activeBuckets = buckets.filter(b => b.key <= todayKey.slice(0, b.key.length) );
+  // ringkasan dan rincian mengikuti batang yang dipilih: Harian = bulannya, Bulanan = tahunnya
+  const selB = buckets[sel] || buckets[buckets.length - 1];
+  const prefix = !selB || gran === 'year' ? '' : selB.key.slice(0, gran === 'day' ? 7 : 4);
+  const winDocs = useMemo(() => docs.filter(d => d.day.startsWith(prefix)), [docs, prefix]);
+  const wViews = sumNum(winDocs, 'views'), wVisitors = sumNum(winDocs, 'visitors');
+  const activeBuckets = buckets.filter(b => b.key.startsWith(prefix));
   const avg = activeBuckets.length ? wViews / activeBuckets.length : 0;
-  const peak = buckets.reduce((a, b) => (b.views > (a?.views || 0) ? b : a), null as Bucket | null);
-  const selB = buckets[sel];
-
-  const periodLabel = gran === 'day' ? `${MONTHS[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}` : gran === 'month' ? yr : 'Semua tahun';
-  const atEnd = gran === 'day' ? ym >= todayKey.slice(0, 7) : gran === 'month' ? yr >= todayKey.slice(0, 4) : true;
-  const shift = (dir: -1 | 1) => {
-    if (gran === 'year') return;
-    if (dir === 1 && atEnd) return;
-    if (gran === 'day') { const [Y, M] = ym.split('-').map(Number); const d = new Date(Y, M - 1 + dir, 1); setYm(`${d.getFullYear()}-${pad(d.getMonth() + 1)}`); }
-    else setYr(String(Number(yr) + dir));
-  };
+  const peak = activeBuckets.reduce((a, b) => (b.views > (a?.views || 0) ? b : a), null as Bucket | null);
+  const periodLabel = !prefix ? 'Semua tahun' : gran === 'day' ? `${MONTHS[Number(prefix.slice(5)) - 1]} ${prefix.slice(0, 4)}` : prefix;
 
   const byArt = useMemo(() => sorted(sumMap(winDocs, 'byArticle')), [winDocs]);
   const artMap = useMemo(() => new Map(articles.map(a => [a.id, a])), [articles]);
@@ -340,6 +310,18 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
   const trend = (a: number, b: number) => (b > 0 ? `${a >= b ? '▲' : '▼'} ${Math.abs(Math.round(((a - b) / b) * 100))}% vs kemarin` : '');
   const tabBtn = (active: boolean): React.CSSProperties => ({ ...f, flex: 1, padding: '8px 0', border: 'none', borderRadius: '9px', background: active ? 'var(--text)' : 'transparent', color: active ? 'var(--bg)' : 'var(--mute)', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer' });
   const arrow = (dis: boolean): React.CSSProperties => ({ width: '34px', height: '34px', borderRadius: '10px', border: 'none', background: 'var(--surface)', color: dis ? 'var(--mute)' : 'var(--text)', fontSize: '16px', cursor: dis ? 'default' : 'pointer' });
+
+  if (all) return (
+    <div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+        <span style={cap}>Pengunjung masuk ({sessions.length} sesi)</span>
+        <button type="button" onClick={() => setAll(false)} style={{ ...f, minHeight: '38px', padding: '0 16px', border: 'none', borderRadius: '999px', background: 'var(--surface)', color: 'var(--text)', fontSize: '13px', cursor: 'pointer' }}>Kembali</button>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingBottom: '20px' }}>
+        {sessions.map(s => <SessionCard key={s.sid} s={s} now={now} />)}
+      </div>
+    </div>
+  );
 
   return (
     <div>
@@ -389,18 +371,14 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
           <button type="button" onClick={() => setGran('month')} style={tabBtn(gran === 'month')}>Bulanan</button>
           <button type="button" onClick={() => setGran('year')} style={tabBtn(gran === 'year')}>Tahunan</button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-          <button type="button" aria-label="Sebelumnya" disabled={gran === 'year'} onClick={() => shift(-1)} style={arrow(gran === 'year')}>‹</button>
-          <span style={{ ...f, fontSize: '14px', fontWeight: 800, color: 'var(--text)' }}>{periodLabel}</span>
-          <button type="button" aria-label="Berikutnya" disabled={atEnd} onClick={() => shift(1)} style={arrow(atEnd)}>›</button>
-        </div>
+        <div style={{ ...f, fontSize: '14px', color: 'var(--text)', textAlign: 'center', marginBottom: '8px' }}>{periodLabel}</div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
           <Kpi label="Tayangan" value={fmtN(wViews)} />
           <Kpi label="Pengunjung" value={fmtN(wVisitors)} sub="unik per hari, dijumlah" />
           <Kpi label={gran === 'day' ? 'Rata-rata/hari' : gran === 'month' ? 'Rata-rata/bulan' : 'Rata-rata/tahun'} value={fmtN(avg)} sub={peak && peak.views > 0 ? `puncak ${peak.long.replace(/^\w+, /, '')}: ${fmtN(peak.views)}` : ''} />
         </div>
         {loading ? <div style={{ ...f, fontSize: '12px', color: 'var(--mute)', textAlign: 'center', padding: '60px 0' }}>Memuat…</div>
-          : <StatsChart buckets={buckets} sel={sel} onSel={setSel} onSwipe={shift} />}
+          : <StatsChart buckets={buckets} sel={sel} onSel={setSel} gran={gran} />}
         {!loading && wViews === 0 && <div style={{ ...f, fontSize: '11.5px', color: 'var(--mute)', textAlign: 'center', paddingTop: '8px' }}>Belum ada data di periode ini. Data mulai terkumpul sejak pelacak di situs utama aktif.</div>}
 
         {selB && (
@@ -479,7 +457,8 @@ const AdminAnalytics: React.FC<{ articles: NewsArticle[] }> = ({ articles: artic
         </div>
         {sessions.length === 0 ? <div style={{ ...f, fontSize: '11.5px', color: 'var(--mute)', padding: '10px 0' }}>Belum ada kunjungan tercatat. Buka situs dari HP lain atau tab penyamaran, lalu lihat di sini (kunjungan dari perangkat admin tidak dihitung).</div> : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {sessions.slice(0, 30).map(s => <SessionCard key={s.sid} s={s} now={now} />)}
+            {sessions.slice(0, 3).map(s => <SessionCard key={s.sid} s={s} now={now} />)}
+            {sessions.length > 3 && <button type="button" onClick={() => { setAll(true); window.scrollTo(0, 0); }} style={{ ...f, minHeight: '42px', border: 'none', borderRadius: '999px', background: 'var(--text)', color: 'var(--bg)', fontSize: '13px', cursor: 'pointer' }}>Lihat semua pengunjung</button>}
           </div>
         )}
       </div>
