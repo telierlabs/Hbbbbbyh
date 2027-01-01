@@ -57,14 +57,14 @@ const AdminGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     setBusy(true); setError('');
     try {
       const { data } = await call({ action: 'login', pin }, user);
-      if (data.session) { localStorage.setItem(KEY, data.session); setPin(''); setOpen(true); }
+      if (data.session) { localStorage.setItem(KEY, data.session); localStorage.setItem('tn_admin_uid', user!.uid); setPin(''); setOpen(true); }
       else setError(data.error || 'Gagal masuk.');
     } catch { setError('Server tidak bisa dihubungi.'); }
     finally { setBusy(false); }
   };
 
   if (gate === 'error') return <div style={box}>Server admin tidak bisa dihubungi. Muat ulang halaman.</div>;
-  if (gate === 'setup') return <div style={box}>Admin belum disetel. Isi ADMIN_PATH dan ADMIN_PIN di Vercel, lalu Redeploy.</div>;
+  if (gate === 'setup') return <div style={box}>Admin belum disetel. Isi ADMIN_PATH, ADMIN_PIN, dan ADMIN_EMAIL di Vercel, lalu Redeploy.</div>;
   if (gate === 'cek' || open === null) return <div style={box}>Memeriksa...</div>;
   if (open && user) return <>{children}</>;
 

@@ -5,7 +5,7 @@ import {
 } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { db, auth } from '../services/firebase';
-import { ADMIN_EMAIL, useMe } from '../services/userService';
+import { useMe } from '../services/userService';
 import { useAuthorProfile } from '../services/author';
 import Avatar from './Avatar';
 
@@ -54,7 +54,8 @@ const ArticleComments: React.FC<ArticleCommentsProps> = ({ articleId }) => {
   const me = useMe();
   const writer = useAuthorProfile();
   const isLoggedIn = !!me;
-  const isAdminUser = auth.currentUser?.email === ADMIN_EMAIL;
+  // hanya untuk tampilan; yang menjaga tetap aturan Firestore
+  const isAdminUser = !!auth.currentUser && localStorage.getItem('tn_admin_uid') === auth.currentUser.uid;
   const [failed, setFailed] = useState('');
 
   useEffect(() => {

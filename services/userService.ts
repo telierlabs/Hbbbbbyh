@@ -6,7 +6,6 @@ import { auth, db } from './firebase';
 
 export type Plan = 'gratis' | 'pro' | 'elite';
 export interface Reader { uid: string; name: string; email: string; photo: string; plan?: Plan; createdAt?: string; lastSeen?: string }
-export const ADMIN_EMAIL = 'karmayuga33@gmail.com'; // hanya untuk tampilan; yang menjaga tetap aturan Firestore
 
 export const defaultName = (u: User) => (u.displayName || u.email?.split('@')[0] || 'Pengguna').slice(0, 50);
 const httpsOnly = (url?: string | null) => (url && url.startsWith('https://') && url.length <= 500 ? url : '');

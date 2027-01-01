@@ -23,7 +23,7 @@ const allow = (name: string, max: number) => db.runTransaction(async t => {
 const isAdmin = async (req: VercelRequest) => {
   try {
     const u = await getAuth().verifyIdToken(String(req.headers.authorization || '').replace('Bearer ', ''));
-    return !!u.email_verified && u.email?.toLowerCase() === (process.env.ADMIN_EMAIL || 'karmayuga33@gmail.com').toLowerCase();
+    return !!u.email_verified && u.email?.toLowerCase() === (process.env.ADMIN_EMAIL || '').toLowerCase();
   } catch { return false; }
 };
 

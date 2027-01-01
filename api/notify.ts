@@ -18,7 +18,7 @@ const verifyApp = getApps().find(a => a.name === 'verify') || initializeApp({ pr
 const isAdmin = async (req: VercelRequest) => {
   try {
     const user = await getAuth(verifyApp).verifyIdToken(String(req.headers.authorization || '').replace('Bearer ', ''));
-    return !!user.email_verified && user.email?.toLowerCase() === (process.env.ADMIN_EMAIL || 'karmayuga33@gmail.com').toLowerCase();
+    return !!user.email_verified && user.email?.toLowerCase() === (process.env.ADMIN_EMAIL || '').toLowerCase();
   } catch { return false; }
 };
 

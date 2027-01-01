@@ -101,4 +101,4 @@ export const trackPageview = async (path: string): Promise<void> => {
 };
 
 /* ───────── ATURAN FIRESTORE (ditampilkan di Admin kalau akses ditolak) ───────── */
-export const RULES_TEXT = 'Pakai file firestore.rules yang terbaru (ganti seluruh isi tab Rules, lalu Publish).';
+export const RULES_TEXT = 'Pasang aturan Firestore yang terbaru (ganti seluruh isi tab Rules, lalu Publish).';

@@ -4,7 +4,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
 
 // Pintu admin. Alamat halaman dan PIN hanya ada di Environment Variables Vercel
-// (ADMIN_PATH, ADMIN_PIN, opsional ADMIN_EMAIL), tidak ada di kode.
+// (ADMIN_PATH, ADMIN_PIN, ADMIN_EMAIL), tidak ada di kode.
 const app = getApps().find(a => a.name === 'verify') || initializeApp({ projectId: process.env.FB_PID }, 'verify');
 const sha = (s: string) => createHash('sha256').update(s).digest();
 const same = (a: string, b: string) => !!b && timingSafeEqual(sha(a), sha(b));
@@ -15,12 +15,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { action, slug, pin, session } = req.body || {};
   const PATH = (process.env.ADMIN_PATH || '').replace(/^\/+|\/+$/g, '');
   const PIN = process.env.ADMIN_PIN || '';
-  const EMAIL = (process.env.ADMIN_EMAIL || 'karmayuga33@gmail.com').toLowerCase();
+  const EMAIL = (process.env.ADMIN_EMAIL || '').toLowerCase();
 
   if (action === 'gate') {
-    if (!PATH || !PIN) return res.status(200).json({ ok: false, setup: slug === 'admin' });
+    if (!PATH || !PIN || !EMAIL) return res.status(200).json({ ok: false, setup: slug === 'admin' });
     return res.status(200).json({ ok: same(String(slug || ''), PATH) });
   }
+
+  if (!EMAIL) return res.status(500).json({ error: 'ADMIN_EMAIL belum diisi di Vercel.' });
 
   let uid = '';
   try {
