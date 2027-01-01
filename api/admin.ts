@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { initializeApp, getApps } from 'firebase-admin/app';
+import { initializeApp, cert, getApps } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
 
@@ -41,6 +41,26 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (action === 'check') {
     const [exp, mac] = String(session || '').split('.');
     return res.status(200).json({ ok: Number(exp) > Date.now() && same(mac || '', sign(Number(exp))) });
+  }
+  if (action === 'users') {
+    // daftar semua akun dari Firebase Authentication, hanya dengan sesi admin yang sah
+    const [exp, mac] = String(session || '').split('.');
+    if (!(Number(exp) > Date.now() && same(mac || '', sign(Number(exp))))) return res.status(403).json({ error: 'Sesi admin habis. Masuk lagi.' });
+    try {
+      const full = getApps().find(a => a.name === 'users') || initializeApp({ credential: cert(JSON.parse(process.env.FCM_SA_KEY || '{}')) }, 'users');
+      const iso = (s?: string | null) => (s ? new Date(s).toISOString() : '');
+      const users: object[] = [];
+      let page: string | undefined;
+      do {
+        const list = await getAuth(full).listUsers(1000, page);
+        for (const u of list.users) users.push({ uid: u.uid, email: u.email || '', name: u.displayName || '', photo: u.photoURL || '', createdAt: iso(u.metadata.creationTime), lastSeen: iso(u.metadata.lastRefreshTime || u.metadata.lastSignInTime) });
+        page = list.pageToken;
+      } while (page && users.length < 5000);
+      return res.status(200).json({ users });
+    } catch (err: any) {
+      console.error('admin users:', err?.message);
+      return res.status(500).json({ error: 'Daftar akun tidak bisa dibaca. Cek FCM_SA_KEY.' });
+    }
   }
   return res.status(400).json({ error: 'Aksi tidak dikenal' });
 }

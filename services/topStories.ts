@@ -3,7 +3,8 @@ import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
 import { db } from './firebase';
 import { NewsArticle } from '../types';
 
-// Top Stories = paling banyak dibaca HARI INI (WIB). Kalau belum cukup, diisi yang paling banyak dibaca total.
+// Top Stories = berita yang terbit dalam 24 jam terakhir, urut paling banyak dibaca.
+// Kalau belum ada berita baru, yang terakhir tetap tampil (24 jam sebelum berita paling baru).
 export const todayKey = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
 
 type Stats = Record<string, { today: number; total: number }>;
@@ -37,8 +38,11 @@ export const useTopStories = (articles: NewsArticle[], excludeIds: string[] = []
   const skip = excludeIds.join(',');
   return useMemo(() => {
     const v = (a: NewsArticle) => stats[a.id] || { today: 0, total: a.views || 0 };
-    return articles
-      .filter(a => a.articleType !== 'deepdive' && !skip.split(',').includes(a.id))
+    const time = (a: NewsArticle) => new Date(a.publishedAt).getTime() || 0;
+    const list = articles.filter(a => a.articleType !== 'deepdive' && !skip.split(',').includes(a.id));
+    const since = list.reduce((max, a) => Math.max(max, time(a)), 0) - 24 * 3600 * 1000;
+    return list
+      .filter(a => time(a) >= since)
       .sort((a, b) => (v(b).today - v(a).today) || (v(b).total - v(a).total))
       .slice(0, limit);
   }, [articles, stats, skip, limit]);

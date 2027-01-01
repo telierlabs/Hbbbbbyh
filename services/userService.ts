@@ -55,11 +55,18 @@ export const uploadAvatar = async (file: Blob): Promise<string> => {
   return json.secure_url;
 };
 
-// Khusus admin
+// Khusus admin: semua akun dari Authentication, digabung dengan paket dan nama dari database
 export const listUsers = async (): Promise<Reader[]> => {
-  const snap = await getDocs(collection(db, 'users'));
-  const out: Reader[] = [];
-  snap.forEach((d: any) => out.push({ name: '', email: '', photo: '', ...d.data(), uid: d.id }));
+  const token = await auth.currentUser?.getIdToken();
+  const res = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action: 'users', session: localStorage.getItem('admin_secret_code') }) });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.users) throw new Error(json.error || 'Daftar akun tidak bisa dimuat.');
+  const saved = new Map<string, Partial<Reader>>();
+  (await getDocs(collection(db, 'users'))).forEach((d: any) => saved.set(d.id, d.data()));
+  const out: Reader[] = (json.users as Reader[]).map(u => {
+    const s = saved.get(u.uid) || {};
+    return { ...u, ...s, uid: u.uid, email: u.email, name: s.name || u.name || u.email.split('@')[0] || 'Pengguna', photo: s.photo || httpsOnly(u.photo), createdAt: s.createdAt || u.createdAt, lastSeen: [s.lastSeen || '', u.lastSeen || ''].sort()[1] };
+  });
   return out.sort((a, b) => (b.lastSeen || '').localeCompare(a.lastSeen || ''));
 };
-export const setPlan = (uid: string, plan: Plan) => updateDoc(doc(db, 'users', uid), { plan });
+export const setPlan = (u: Reader, plan: Plan) => setDoc(doc(db, 'users', u.uid), { plan, name: u.name.slice(0, 50), email: u.email, photo: u.photo, createdAt: u.createdAt || '' }, { merge: true });

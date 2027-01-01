@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PRODUCT_RULES, listByType, saveContent, removeProduct, safeLink } from '../services/productService';
 import { RATIOS, parseSocial } from '../services/social';
+import { BANK } from './Games';
 
 // Kartu media sosial, pengumuman (masuk ke Notifikasi), dan soal kuis harian.
 const font = "'Montserrat', sans-serif";
@@ -52,6 +53,16 @@ const AdminContent: React.FC<{ onUpload: (file: File) => Promise<string> }> = ({
     finally { setBusy(false); }
   };
 
+  const importBank = async () => {
+    setBusy(true); setError('');
+    try {
+      const have = new Set(items.map(x => x.question));
+      for (const [question, right, wrong1, wrong2] of BANK) if (!have.has(question)) await saveContent({ type: 'quiz', question, right, wrong1, wrong2, createdAt: new Date().toISOString() });
+      await load('quiz');
+    } catch (err) { fail(err); }
+    finally { setBusy(false); }
+  };
+
   const upload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]; if (!f) return;
     setBusy(true);
@@ -99,13 +110,14 @@ const AdminContent: React.FC<{ onUpload: (file: File) => Promise<string> }> = ({
         {kind === 'notice' && (<>
           {field('title', 'Isi pengumuman')}
           {field('link', 'Link (boleh kosong)', '/subscribe atau https://...')}
+          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6, color: 'var(--mute)' }}>Info singkat dari redaksi. Muncul di halaman Notifikasi di web, bukan notif ke HP.</p>
         </>)}
         {kind === 'quiz' && (<>
           {field('question', 'Pertanyaan')}
           {field('right', 'Jawaban benar')}
           {field('wrong1', 'Jawaban salah 1')}
           {field('wrong2', 'Jawaban salah 2')}
-          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6, color: 'var(--mute)' }}>Kuis harian memakai 3 soal terbaru. Kalau kurang dari 3, sisanya diisi soal bawaan.</p>
+          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6, color: 'var(--mute)' }}>Kuis harian menampilkan 3 soal per hari, bergiliran dari daftar di bawah. Kalau daftar kurang dari 3, sisanya diisi soal bawaan.</p>
         </>)}
         {error && <p role="alert" style={{ margin: 0, fontSize: 13, color: '#ff6b6b' }}>{error}</p>}
         <div style={{ display: 'flex', gap: 8 }}>
@@ -114,6 +126,9 @@ const AdminContent: React.FC<{ onUpload: (file: File) => Promise<string> }> = ({
         </div>
       </form>
 
+      {kind === 'quiz' && BANK.some(b => !items.some(x => x.question === b[0])) && (
+        <button type="button" disabled={busy} style={{ ...btn, width: '100%', marginBottom: 10 }} onClick={importBank}>{busy ? 'Tunggu...' : 'Masukkan soal bawaan ke daftar'}</button>
+      )}
       {items.map(x => (
         <div key={x.id} style={{ ...box, display: 'flex', gap: 12, alignItems: 'center', padding: 12 }}>
           <div style={{ flex: 1, minWidth: 0, fontSize: 13, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.title || x.question || x.url}</div>

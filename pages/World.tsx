@@ -34,18 +34,18 @@ const World: React.FC<{ articles: NewsArticle[] }> = ({ articles }) => {
       <div style={{ marginBottom: 14 }}><BackPill /></div>
       <Globe counts={counts} title="Peta Dunia" />
 
-      <Title label="Berita Terbaru" />
-      {latest.length === 0 && <p style={{ ...TX.desc, background: 'var(--surface)', borderRadius: 24, padding: 24, textAlign: 'center', margin: 0 }}>Belum ada berita.</p>}
-      <div className="tn-cards" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {latest.slice(0, 3).map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}
-      </div>
-
       {top.length > 0 && (<>
         <Title label="Top News" />
         <div style={{ display: 'flex', gap: 12, overflowX: 'auto', scrollSnapType: 'x proximity' }}>
           {top.map((a, i) => <TopStoryCard key={a.id} article={a} rank={i + 1} />)}
         </div>
       </>)}
+
+      <Title label="Berita Terbaru" />
+      {latest.length === 0 && <p style={{ ...TX.desc, background: 'var(--surface)', borderRadius: 24, padding: 24, textAlign: 'center', margin: 0 }}>Belum ada berita.</p>}
+      <div className="tn-cards" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {latest.slice(0, 3).map(a => <NewsCard key={a.id} article={a} variant="horizontal" />)}
+      </div>
 
       <Title label="Pilih Negara" />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', gap: 10 }}>
